@@ -2,15 +2,16 @@
 /** How far off each sound can be heard by somebody awake, in metres, in the open. Walls and floors take some of it away. */
 export const LOUD: Record<string, number> = {
   step: 9, thud: 10, punch: 9, wood: 10, metal: 14, china: 8, glass: 26, smash: 20, door: 8, latch: 4.5, lock: 5, rattle: 9, drawer: 4, slide: 6, switch: 2, click: 2.5, cloth: .8, whoosh: 1.2, eat: 1, drink: 1, flush: 12, squeak: 6, bell: 24,
-  shutter: 3, strum: 14, crack: 28, coin: 1, bark: 34, growl: 5, beep: 9, siren: 75, ring: 16, radio: 11, pick: 1.6, slip: 5.5, shout: 24, whine: 5,
+  shutter: 3, strum: 14, crack: 28, coin: 1, bark: 34, growl: 5, beep: 9, siren: 75, ring: 16, radio: 11, pick: 1.6, slip: 5.5, shout: 24, whine: 5, crash: 34, horn: 30, gong: 22, chime: 8, starter: 9, gobble: 12, scrape: 14,
 };
 /** Sounds nobody expects at any hour. */
-export const ALARMING = new Set(['glass', 'smash', 'crack', 'siren', 'shout']);
-export type CrimeKind = 'trespass' | 'prowl' | 'glass' | 'force' | 'pick' | 'theft' | 'assault' | 'knockout' | 'officer' | 'found' | 'alarm' | 'threat' | 'robbery' | 'stalk';
+export const ALARMING = new Set(['glass', 'smash', 'crack', 'siren', 'shout', 'crash']);
+export type CrimeKind = 'trespass' | 'prowl' | 'glass' | 'force' | 'pick' | 'theft' | 'assault' | 'knockout' | 'officer' | 'found' | 'alarm' | 'threat' | 'robbery' | 'stalk' | 'carjack' | 'cartheft' | 'runover' | 'wreck';
 /** How much each one adds once it has been reported, and how the caller puts it. */
 export const CRIMES: Record<CrimeKind, { heat: number; name: string }> = {
   trespass: { heat: 14, name: 'somebody in the house' }, prowl: { heat: 8, name: 'somebody climbing about' }, glass: { heat: 14, name: 'broken glass' }, force: { heat: 24, name: 'a forced door' }, pick: { heat: 20, name: 'a picked lock' }, theft: { heat: 20, name: 'a theft' },
   assault: { heat: 24, name: 'an assault' }, knockout: { heat: 34, name: 'somebody knocked out' }, officer: { heat: 46, name: 'an attack on an officer' }, found: { heat: 10, name: 'signs of a break-in' }, alarm: { heat: 10, name: 'a burglar alarm' }, threat: { heat: 14, name: 'somebody making threats' }, robbery: { heat: 38, name: 'a robbery' }, stalk: { heat: 8, name: 'somebody being followed' },
+  carjack: { heat: 42, name: 'a driver pulled out of a car' }, cartheft: { heat: 24, name: 'a stolen car' }, runover: { heat: 40, name: 'somebody hit by a car' }, wreck: { heat: 12, name: 'a car being wrecked' },
 };
 /** Heat needed for each wanted level. */
 export const LEVELS = [1, 34, 70, 120, 185];

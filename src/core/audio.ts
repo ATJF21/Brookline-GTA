@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 /** Every sound is made here from noise and tones, so there are no sound files. Sounds get quieter with distance and come from their side. */
-type Loop = { stop(): void; move(p: THREE.Vector3): void };
+type Loop = { stop(): void; move(p: THREE.Vector3): void; /** How hard it is working: pitch and loudness, 0 to 1. */ set(rate: number, v: number): void };
 export class Audio {
   ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private ear = new THREE.Vector3(); private right = new THREE.Vector3(1, 0, 0); private loops = new Set<{ p: THREE.Vector3; g: GainNode; s: StereoPannerNode; v: number }>(); volume = .8; count = 0; /** Who is making the noise. Empty for the player. */ by = ''; /** Everything that makes a sound at a place can be heard by people there too. */ heard: (name: string, p: THREE.Vector3, v: number, by: string) => void = () => {};
   /** Browsers only allow sound after a click, so this is called from Play. */
@@ -53,15 +53,23 @@ export class Audio {
       case 'pick': T(0, .02, 2600, .1, 'square', 1500); H(0, .03, 3300, 2, .06); break;
       case 'slip': T(0, .05, 1500, .16, 'square', 400); H(.01, .06, 2300, 1, .16); break;
       case 'squawk': H(0, .05, 2100, 2, .2); for (let i = 0; i < 9; i++) H(.06 + i * .075, .07, 700 + Math.random() * 1300, 4, .22 + Math.random() * .12); H(.78, .08, 2600, 2, .16); break;
+      case 'crash': H(0, .3, 900, .5, 1.3, 'lowpass', 160); T(0, .22, 95, .9, 'sine', 38); for (let i = 0; i < 7; i++) T(.02 + Math.random() * .25, .12, 700 + Math.random() * 2600, .1, 'square'); H(.05, .5, 4200, .7, .25, 'highpass'); break;
+      case 'horn': for (const f of [392, 494]) T(0, .55, f / r, .2, 'sawtooth', f / r); break;
+      case 'gong': for (const d of [0, .32]) for (const [f, k] of [[1180, .3], [2360, .12], [3170, .08]]) T(d, .5, f / r, k); break;
+      case 'chime': T(0, .3, 660 / r, .2); T(.28, .5, 523 / r, .2); break;
+      case 'starter': for (let i = 0; i < 6; i++) T(i * .1, .08, 95, .4, 'sawtooth', 70); break;
+      case 'gobble': for (let i = 0; i < 11; i++) T(i * .055, .05, 620 + Math.sin(i * 1.7) * 160 - i * 14, .22, 'sawtooth', 360); H(0, .6, 1500, 2, .07); break;
+      case 'scrape': H(0, .8, 1500, .7, .5, 'bandpass', 800); T(0, .7, 140, .12, 'sawtooth', 120); break;
       case 'coin': T(0, .18, 1900, .16); T(.07, .3, 2550, .18); break;
     }
   }
   /** A sound that goes on until stopped. `make` may add its own nodes; it returns a function that ends them. */
-  loop(kind: 'water' | 'hum' | 'sizzle' | 'radio' | 'tv' | 'alarm' | 'fan' | 'siren', p: THREE.Vector3, v = 1): Loop {
-    if (!this.ctx) return { stop() {}, move() {} }; const c = this.ctx, { g, s } = this.bus(p, v), e = { p: p.clone(), g, s, v }, live: AudioScheduledSourceNode[] = []; this.loops.add(e); let timer = 0;
+  loop(kind: 'water' | 'hum' | 'sizzle' | 'radio' | 'tv' | 'alarm' | 'fan' | 'siren' | 'engine' | 'skid' | 'rail' | 'wind', p: THREE.Vector3, v = 1): Loop {
+    if (!this.ctx) return { stop() {}, move() {}, set() {} }; const c = this.ctx, { g, s } = this.bus(p, v), e = { p: p.clone(), g, s, v }, live: AudioScheduledSourceNode[] = []; this.loops.add(e); let timer = 0, tune = (_: number) => {};
     const noise = (f: number, q: number, vol: number, ty: BiquadFilterType = 'bandpass') => { const n = c.createBufferSource(), b = c.createBiquadFilter(), k = c.createGain(); n.buffer = this.noise; n.loop = true; b.type = ty; b.frequency.value = f; b.Q.value = q; k.gain.value = vol; n.connect(b).connect(k).connect(g); n.start(); live.push(n); return b; };
     const osc = (f: number, vol: number, ty: OscillatorType = 'sine') => { const o = c.createOscillator(), k = c.createGain(); o.type = ty; o.frequency.value = f; k.gain.value = vol; o.connect(k).connect(g); o.start(); live.push(o); };
-    if (kind === 'water') { noise(2400, .5, .35); noise(700, .8, .15); } else if (kind === 'hum') { osc(60, .06); osc(120, .03); } else if (kind === 'sizzle') noise(5200, .7, .05); else if (kind === 'fan') noise(240, .7, .14, 'lowpass');
+    if (kind === 'water') { noise(2400, .5, .35); noise(700, .8, .15); } else if (kind === 'hum') { osc(60, .06); osc(120, .03); } else if (kind === 'sizzle') noise(5200, .7, .05); else if (kind === 'fan') noise(240, .7, .14, 'lowpass'); else if (kind === 'skid') noise(1250, 3, .5); else if (kind === 'wind') { const b = noise(420, .6, .3); tune = r => { b.frequency.value = 260 + r * 700; }; } else if (kind === 'rail') { const b = noise(360, .8, .5, 'lowpass'); osc(98, .05, 'triangle'); tune = r => { b.frequency.value = 140 + r * 900; }; }
+    else if (kind === 'engine') { const L: OscillatorNode[] = [], f = c.createBiquadFilter(); f.type = 'lowpass'; f.connect(g); for (const [m, k, ty] of [[1, .22, 'sawtooth'], [.5, .3, 'triangle'], [2.02, .06, 'square']] as [number, number, OscillatorType][]) { const o = c.createOscillator(), q = c.createGain(); o.type = ty; o.frequency.value = 46 * m; q.gain.value = k; o.connect(q).connect(f); o.start(); live.push(o); L.push(o); o.detune.value = m * 7; } tune = r => { f.frequency.value = 220 + r * 1500; const h = 40 + r * 115; [1, .5, 2.02].forEach((m, i) => L[i].frequency.setTargetAtTime(h * m, c.currentTime, .06)); }; tune(0); }
     else if (kind === 'tv') { const b = noise(700, 1.4, .1); let i = 0; timer = window.setInterval(() => { b.frequency.value = 350 + Math.random() * 1300; b.Q.value = 1 + Math.random() * 6; if (i++ % 23 === 0) this.tone(g, c.currentTime, .5, 440 + Math.random() * 400, .05, 'triangle'); }, 110); }
     else if (kind === 'siren') { const o = c.createOscillator(), k = c.createGain(), l = c.createOscillator(), m = c.createGain(); o.type = 'square'; o.frequency.value = 950; l.type = 'triangle'; l.frequency.value = 2.6; m.gain.value = 330; k.gain.value = .22; l.connect(m).connect(o.frequency); o.connect(k).connect(g); o.start(); l.start(); live.push(o, l); }
     else if (kind === 'alarm') { const ring = () => { for (let i = 0; i < 12; i++) this.tone(g, c.currentTime + i * .06, .05, 2150, .3, 'square'); }; ring(); timer = window.setInterval(ring, 1000); }
@@ -69,8 +77,8 @@ export class Audio {
       const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 207.7, 246.9]], tune = [440, 523.3, 587.3, 659.3, 784, 880]; let beat = 0, m = 2, next = c.currentTime + .05;
       const run = () => { while (next < c.currentTime + .5) { const ch = chords[(beat >> 3) % 4], t = next; if (beat % 2 === 0) this.tone(g, t, .5, ch[(beat >> 1) % 3] / 2, .28, 'triangle'); if (beat % 8 === 3 || beat % 8 === 6) for (const f of ch) this.tone(g, t, .26, f, .07, 'sawtooth'); if ((beat * 7 + (beat >> 3) * 3) % 5 < 3) { m = THREE.MathUtils.clamp(m + [1, -1, 2, -2, 1][(beat * 3) % 5], 0, 5); this.tone(g, t, .3, tune[m], .1, 'square', tune[m]); } this.hiss(g, t, .04, 7000, 1, beat % 2 ? .07 : .03, 'highpass'); beat++; next += .24; } }; run(); timer = window.setInterval(run, 150);
     }
-    return { stop: () => { clearInterval(timer); this.loops.delete(e); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => { for (const n of live) n.stop(); g.disconnect(); }, 250); }, move: q => { e.p.copy(q); } };
+    return { stop: () => { clearInterval(timer); this.loops.delete(e); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => { for (const n of live) n.stop(); g.disconnect(); }, 250); }, move: q => { e.p.copy(q); }, set: (r, v2) => { e.v = v2; tune(r); } };
   }
 }
-export type Sound = 'step' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk';
+export type Sound = 'step' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk' | 'crash' | 'horn' | 'gong' | 'chime' | 'starter' | 'gobble' | 'scrape';
 export const audio = new Audio();

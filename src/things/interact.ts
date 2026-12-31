@@ -29,7 +29,7 @@ export class Interact {
   get dir() { return this.cam.cam.getWorldDirection(new THREE.Vector3()); }
   private find(): Target | null {
     const p = this.p, eye = this.cam.cam.position, dir = this.dir, head = p.pos.clone().setY(p.pos.y + (p.stance === 'stand' ? 1.35 : p.stance === 'crouch' ? .8 : .4)); let best: Target | null = null, score = .42; if (p.mode !== 'ground') return null;
-    const ray = new RAPIER.Ray(eye, dir), direct = this.T.world.castRay(ray, 6, true, undefined, undefined, p.collider)?.collider.handle, near: Target[] = [...this.T.targets(head, 2.05)]; for (const t of this.people()) if (t.at.distanceTo(head) < 2.1) near.push(t); for (const d of this.doors) { d.at.copy(d['d'].handleAt()); if (d.at.distanceTo(head) < 1.7) near.push(d); }
+    const ray = new RAPIER.Ray(eye, dir), direct = this.T.world.castRay(ray, 6, true, undefined, undefined, p.collider)?.collider.handle, near: Target[] = [...this.T.targets(head, 2.05), ...this.more(head)]; for (const t of this.people()) if (t.at.distanceTo(head) < 2.1) near.push(t); for (const d of this.doors) { d.at.copy(d['d'].handleAt()); if (d.at.distanceTo(head) < 1.7) near.push(d); }
     for (const t of near) {
       const to = t.at.clone().sub(eye), L = to.length(), off = Math.acos(THREE.MathUtils.clamp(to.dot(dir) / L, -1, 1)), a = Math.max(0, off - Math.atan(t.size / L) * .8), d = t.at.distanceTo(head), s = a + off * .35 + d * .05 - (direct !== undefined && t.own(direct) ? .08 : 0) - (t === this.focus ? .025 : 0); if (s >= score) continue;
       const line = t.at.clone().sub(head), hit = this.T.world.castRay(new RAPIER.Ray(head, line.clone().normalize()), Math.max(0, line.length() - .12), true, undefined, SEE, p.collider, undefined, c => !t.own(c.handle)); if (hit) continue; if (!t.acts().length) continue; score = s; best = t;
@@ -37,10 +37,10 @@ export class Interact {
     return best;
   }
   private actions(): Act[] {
-    const H = this.T.hands, p = this.p; if (p.mode === 'sit') { const L: Act[] = []; if (p.seat?.lie) L.push({ label: 'Sleep until morning', run: () => this.sleep(7) }, { label: 'Sleep until night', run: () => this.sleep(22) }); return L; }
+    const H = this.T.hands, p = this.p, ride = this.ride(); if (ride) return ride; if (p.mode === 'sit') { const L: Act[] = []; if (p.seat?.lie) L.push({ label: 'Sleep until morning', run: () => this.sleep(7) }, { label: 'Sleep until night', run: () => this.sleep(22) }); return L; }
     const L = this.focus?.acts() ?? []; if (H.held && this.place && !this.focus) L.push({ label: `Put ${H.held.name.toLowerCase()} here`, run: () => H.putDown(this.place) }); else if (H.held && this.place) L.push({ label: `Put ${H.held.name.toLowerCase()} here`, run: () => H.putDown(this.place) }); return L;
   }
-  sleep: (hour: number) => void = () => {}; /** People can be looked at too. */ people: () => Target[] = () => [];
+  sleep: (hour: number) => void = () => {}; /** What there is to do while in a car or on a trolley, or null. */ ride: () => Act[] | null = () => null; /** Cars and suchlike. */ more: (head: THREE.Vector3) => Iterable<Target> = () => []; /** People can be looked at too. */ people: () => Target[] = () => [];
   /** True while the choice list is open, so the camera holds still. */
   step(dt: number, input: Input) {
     const H = this.T.hands, p = this.p; H.eye.copy(this.cam.cam.position); this.wait = Math.max(0, this.wait - dt); if (!this.open) { this.focus = this.find(); this.place = H.held && p.mode === 'ground' ? H.spot(this.cam.cam.position, this.dir) : null; this.acts = this.actions(); }

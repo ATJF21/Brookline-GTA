@@ -104,7 +104,7 @@ export class Avatar {
         const k: Clip = m.kind === 'mantle' ? 'climb' : 'vault'; T[k] = 1; rate = 16; clipT = m.kind === 'mantle' ? curve([[0, .1], [.5, 1.3], [.78, 1.95], [1, 2.7]], m.t) : m.kind === 'vault' ? curve([[0, .1], [.55, .5], [1, 1.15]], m.t) : curve([[0, .1], [.75, .5], [1, .72]], m.t);
         this.act[k].time = clipT; snapTo = k; hands = m.kind === 'mantle' ? curve([[0, m.keys[0].p.y > m.ledge!.y - 2.1 && m.keys[0].p.y < m.ledge!.y - 1.9 ? 1 : 0], [.12, 1], [.5, 1], [.68, 0], [1, 0]], m.t) : curve([[0, 0], [.2, 1], [.45, 1], [.6, 0], [1, 0]], m.t);
       }
-    } else if (p.mode === 'sit') { T[p.seat!.lie ? 'sleep' : 'sit'] = 1; rate = 9; } else if (p.mode === 'hang') { T.hang = 1; hands = 1; rate = 16; }
+    } else if (p.mode === 'sit' && p.seat!.stand) { T.idle = 1; rate = 12; } else if (p.mode === 'sit') { T[p.seat!.lie ? 'sleep' : 'sit'] = 1; rate = 9; } else if (p.mode === 'hang') { T.hang = 1; hands = 1; rate = 16; }
     else if (p.mode === 'pole') { T.ladder = 1; rate = 14; this.poleT += p.climbing * dt * (p.pole!.ladder ? 1.45 : 1.3); }
     else if (p.mode === 'air' && p.airTime > .1) { T.air = 1; rate = 9; }
     else if (p.landed > .1 && p.stance === 'stand') { T.land = 1; rate = 20; }
@@ -126,7 +126,7 @@ export class Avatar {
     this.lean += ((p.mode === 'ground' ? THREE.MathUtils.clamp(-p.turnRate * sp * .006, -.14, .14) : 0) - this.lean) * Math.min(1, dt * 7); this.root.rotation.z = 0;
     this.root.updateMatrixWorld(true); if (Math.abs(this.lean) > .002) { const h = this.bone('Hips'); this.turnWorld(h, q.setFromAxisAngle(d.copy(p.forward), this.lean)); }
     if (this.crawl > 0) this.poseCrawl(sp, dt);
-    if (p.mode === 'sit') this.poseSeat(p, pos);
+    if (p.mode === 'sit' && !p.seat?.stand) this.poseSeat(p, pos);
     // Carrying something: both arms round a big thing, or the right fist closed on a small one.
     this.carry += ((this.load ? 1 : 0) - this.carry) * Math.min(1, dt * 9); this.grip += ((this.holding ? 1 : 0) - this.grip) * Math.min(1, dt * 12);
     if (this.carry > .01 && this.load) for (const [n, s] of [['Left', 1], ['Right', -1]] as const) { const l = this.load; this.reach(n, this.root.localToWorld(new THREE.Vector3(s * Math.min(.34, l.x + .02), 1.02 - Math.min(.1, l.y * .5), .24 + Math.min(.4, l.z) * .8)), this.carry, V().set(p.forward.z * s * .7 - p.forward.x * .4, -1, -p.forward.x * s * .7 - p.forward.z * .4)); }

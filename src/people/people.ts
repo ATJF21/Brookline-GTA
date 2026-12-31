@@ -26,7 +26,7 @@ import type { Thing } from '../things/things';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), HEAVY = .24;
 /** A crime somebody saw, as something they will remember. */
-const AS: Partial<Record<Crime['kind'], Deed>> = { theft: 'thief', force: 'breakin', pick: 'breakin', trespass: 'breakin', glass: 'breakin', threat: 'threat', robbery: 'robbed', assault: 'hit', knockout: 'floored' };
+const AS: Partial<Record<Crime['kind'], Deed>> = { theft: 'thief', force: 'breakin', pick: 'breakin', trespass: 'breakin', glass: 'breakin', threat: 'threat', robbery: 'robbed', assault: 'hit', knockout: 'floored', cartheft: 'thief', carjack: 'robbed', runover: 'floored' };
 /** Everybody on the street, and the player's own fists. */
 export class People implements Neighbours {
   /** Set by the game: an officer has taken the player in. */ busted: () => void = () => {}; inside: () => { id: string; out: () => void } | null = () => null; officers: Officer[] = []; dispatch!: Dispatch; dog!: Dog; people: Person[] = []; all: Fighter[] = []; player: Fighter; trail: THREE.Vector3[] = []; private seed = 7; private press = -1; private pushed = false; private mouse2 = false; line: { who: string; text: string; t: number } | null = null; mark: () => void = () => {}; private flown = new WeakSet<object>(); private feet = new Map<Person, number>();

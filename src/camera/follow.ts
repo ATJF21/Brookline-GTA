@@ -15,11 +15,17 @@ export class FollowCamera {
   yaw = 0; pitch = .16; dist = 3; readonly cam: THREE.PerspectiveCamera; private y = 0; private eye = 1.5; private shoulder = .4; private idle = 9; sensitivity = .0023; invertY = false; private ball = new RAPIER.Ball(.16);
   head = new THREE.Vector3(); private init = false; private swing = false; private want = 2.9;
   /** Somebody she is talking to: stand so that both faces show, unless the mouse says otherwise. */ mate: THREE.Vector3 | null = null;
+  /** Riding in something: watch it from behind and above, and drift round to follow where it goes. */ ride: { at: THREE.Vector3; yaw: number; speed: number; far: number; up: number } | null = null; private lift = 0;
   constructor(private world: RAPIER.World) { this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); }
   reset(yaw: number) { this.yaw = yaw; this.pitch = .16; this.init = false; }
   look(input: Input, dt: number) { const l = input.takeLook(dt); this.yaw = wrap(this.yaw - l.x * this.sensitivity); this.pitch = THREE.MathUtils.clamp(this.pitch + l.y * this.sensitivity * (this.invertY ? -1 : 1), -1.15, 1.3); this.idle = l.x || l.y ? 0 : this.idle + dt; }
   private sweep(from: THREE.Vector3, to: THREE.Vector3, self: RAPIER.Collider, g = CAMERA) { const d = to.clone().sub(from), L = d.length(); if (L < 1e-4) return 0; d.divideScalar(L); const h = this.world.castShape(from, Q0, d, this.ball, .0, L, true, undefined, g, self); return h ? Math.max(0, h.time_of_impact - .02) : L; }
+  private follow(r: NonNullable<FollowCamera['ride']>, p: Player, dt: number) {
+    const e = (k: number) => 1 - Math.exp(-k * dt); if (this.idle > 1.1 && Math.abs(r.speed) > 1.5) { const off = wrap((r.speed < -1.5 ? r.yaw + Math.PI : r.yaw) - this.yaw); this.yaw = wrap(this.yaw + off * e(Math.min(3.2, .8 + Math.abs(r.speed) * .16))); this.pitch += (.2 - this.pitch) * e(1.4); } this.pitch = Math.max(-.12, this.pitch);
+    this.lift += (r.up - this.lift) * e(6); this.head.set(r.at.x, r.at.y + this.lift, r.at.z); this.y = r.at.y; const cp = Math.cos(this.pitch), back = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp), far = r.far + Math.min(1.6, Math.abs(r.speed) * .07), free = this.sweep(this.head, this.head.clone().addScaledVector(back, far), p.collider); this.dist = free < this.dist ? free : this.dist + (free - this.dist) * e(3); this.cam.position.copy(this.head).addScaledVector(back, this.dist); this.cam.rotation.set(-this.pitch, this.yaw + Math.PI, 0, 'YXZ'); const fov = 62 + Math.min(12, Math.abs(r.speed) * .45); if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(3); this.cam.updateProjectionMatrix(); } return 1;
+  }
   update(p: Player, alpha: number, dt: number) {
+    if (this.ride) return this.follow(this.ride, p, dt); this.lift = 1.5;
     const at = new THREE.Vector3().lerpVectors(p.prev, p.pos, alpha), eye = p.mode === 'hang' || p.mode === 'pole' ? 1.6 : p.stance === 'crawl' || p.mode === 'down' ? .55 : p.stance === 'crouch' ? .95 : 1.52;
     if (!this.init) { this.init = true; this.y = at.y; this.eye = eye; this.dist = 3; }
     const e = (r: number) => 1 - Math.exp(-r * dt);

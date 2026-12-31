@@ -4,7 +4,7 @@ import type { Keys } from '../core/input';
 import { Probe, R, STAND, LOW, type Ledge, type Pole, type Spot } from './probe';
 
 export type Mode = 'ground' | 'air' | 'hang' | 'pole' | 'move' | 'sit' | /** Knocked over: the body goes where the ragdoll goes. */ 'down';
-export interface Seat { /** Where the hips go. */ at: THREE.Vector3; yaw: number; lie: boolean; /** The floor is level with the seat, as in a bath. */ deep: boolean; from: THREE.Vector3; }
+export interface Seat { /** Where the hips go. */ at: THREE.Vector3; yaw: number; lie: boolean; /** The floor is level with the seat, as in a bath. */ deep: boolean; from: THREE.Vector3; /** In something that moves: getting up is not just a matter of walking off. */ ride?: boolean; /** Standing up, holding on. */ stand?: boolean; }
 export type Stance = 'stand' | 'crouch' | 'crawl';
 export type MoveKind = 'vault' | 'step' | 'mantle' | 'grab' | 'lower';
 interface Key { t: number; p: THREE.Vector3 }
@@ -42,7 +42,7 @@ export class Player {
     switch (this.mode) {
       case 'move': this.stepMove(dt); break;
       case 'hang': this.stepHang(dt, f, s, crouch, want); break;
-      case 'sit': this.vel.set(0, 0, 0); if (f < 0 || s !== 0 || f > 0 || this.jumpBuffer > 0 || crouch) { this.jumpBuffer = 0; this.stand(); } break;
+      case 'sit': if (this.seat?.ride) { this.jumpBuffer = 0; break; } this.vel.set(0, 0, 0); if (f < 0 || s !== 0 || f > 0 || this.jumpBuffer > 0 || crouch) { this.jumpBuffer = 0; this.stand(); } break;
       case 'pole': this.stepPole(dt, f, crouch); break;
       case 'down': this.vel.set(0, 0, 0); this.jumpBuffer = 0; break;
       default: this.stepFree(dt, input, want, crouch, crawl);
@@ -85,9 +85,11 @@ export class Player {
     }
     if (this.stance === 'crawl') { const p = this.crawlPush(); mx += p.x; mz += p.z; }
     // Follow the slope underfoot, so stairs and roofs are walked at walking speed.
-    let my = -.004; if (this.mode === 'ground') { const g = this.probe.ray(this.pos.x, this.pos.y + .3, this.pos.z, { x: 0, y: -1, z: 0 }, .7, ALL); if (g && g.timeOfImpact > 0 && g.normal.y > .65 && g.normal.y < .995) { const y = -(g.normal.x * mx + g.normal.z * mz) / g.normal.y, k = 1 / Math.hypot(1, y / Math.max(1e-5, Math.hypot(mx, mz))), f = .5 + .5 * k; mx *= f; mz *= f; my = y * f - .003; } }
-    this.kcc.computeColliderMovement(this.collider, { x: mx, y: this.mode === 'ground' ? my : this.vel.y * dt, z: mz }, undefined, SOLID);
-    const m = this.kcc.computedMovement(), was = this.mode, on = this.kcc.computedGrounded() && this.vel.y <= .01; this.pos.x += m.x; this.pos.y += m.y; this.pos.z += m.z;
+    let my = -.004, deck: number | null = null, deckY = 0; if (this.mode === 'ground' && this.vel.y <= 0) { // Things that move have flat tops that the sweep would catch on: leave them out of it, and stand on them directly.
+      const h = this.probe.ray(this.pos.x, this.pos.y + .3, this.pos.z, { x: 0, y: -1, z: 0 }, .5, ALL); if (h && h.timeOfImpact > 0 && h.normal.y > .97 && (h.collider.collisionGroups() >>> 16) & G.CAR) { deck = h.collider.handle; deckY = this.pos.y + .3 - h.timeOfImpact; my = 0; } }
+    if (deck === null && this.mode === 'ground') { const g = this.probe.ray(this.pos.x, this.pos.y + .3, this.pos.z, { x: 0, y: -1, z: 0 }, .7, ALL); if (g && g.timeOfImpact > 0 && g.normal.y > .65 && g.normal.y < .995) { const y = -(g.normal.x * mx + g.normal.z * mz) / g.normal.y, k = 1 / Math.hypot(1, y / Math.max(1e-5, Math.hypot(mx, mz))), f = .5 + .5 * k; mx *= f; mz *= f; my = y * f - .003; } }
+    this.kcc.computeColliderMovement(this.collider, { x: mx, y: this.mode === 'ground' ? my : this.vel.y * dt, z: mz }, undefined, SOLID, deck === null ? undefined : c => c.handle !== deck);
+    const m = this.kcc.computedMovement(), was = this.mode, on = deck !== null || this.kcc.computedGrounded() && this.vel.y <= .01; this.pos.x += m.x; this.pos.y += m.y; this.pos.z += m.z; if (deck !== null) this.pos.y = Math.max(this.pos.y, deckY + .012);
     if (this.mode === 'air' && this.vel.y > 0 && m.y < this.vel.y * dt * .5) this.vel.y = 0; // bumped a ceiling
     if (Math.hypot(this.vel.x, this.vel.z) > .1) { const r = Math.min(1, Math.hypot(m.x, m.z) / Math.max(1e-5, Math.hypot(mx, mz))); if (r < .6 && this.mode === 'ground') { this.vel.x *= .6 + r * .4; this.vel.z *= .6 + r * .4; } }
     if (on) { this.wedged = 0; if (was === 'air') this.land(); this.mode = 'ground'; this.coyote = .1; this.airTime = 0; this.fallFrom = this.pos.y; }

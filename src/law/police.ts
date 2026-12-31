@@ -10,6 +10,8 @@ import type { Law } from './law';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** The ends of the block, where the police walk in from and back out to. */
 export const ENDS: [number, number][] = [[-32.8, -6.1], [-32.8, 6.1], [32.8, -6.1], [32.8, 6.1], [-32.8, -38.5], [32.8, -38.5]];
+/** Round about: the ends of the block on Larkin Street, and otherwise wherever somebody could walk up from. */
+const ways = (N: Neighbours, p: THREE.Vector3): [number, number][] => { if (Math.abs(p.x) < 31 && p.z > -42 && p.z < 14) return [...ENDS]; const L: [number, number][] = []; for (const r of [24, 34]) for (let i = 0; i < 12; i++) { const a = i * .5236 + r, n = N.town.nav.near({ x: p.x + Math.sin(a) * r, y: .15, z: p.z + Math.cos(a) * r }, 3); if (n < 0) continue; const q = N.town.nav.point(n); if (q.y < 1) L.push([q.x, q.z]); } return L; };
 const spec = (o: OfficerSpec): PersonSpec => ({ ...o, age: 40, job: 'Police officer', nerve: .95, temper: .35, climbs: true, start: ENDS[0], route: [{ at: ENDS[0] }], cares: ['peg', 'imani', 'gus', 'osei', 'lind', 'quan'], lines: {} as PersonSpec['lines'] });
 /** A police officer: goes to where she was last seen, looks round, chases, takes hold, and gives up in the end. */
 export class Officer extends Person {
@@ -25,7 +27,7 @@ export class Officer extends Person {
   }
   protected mind(dt: number) {
     const L = this.law, P = this.N.player, b = this.body, f = this.f; if (this.away) return true; this.look -= dt; if (this.look <= 0) { this.perceive(.1 - this.look); this.look = .1; } this.yell -= dt; this.lately = this.sees ? 0 : this.lately + dt; b.pace = this.spec.pace * (L.level >= 3 ? 1.06 : 1);
-    if (!L.level && this.job !== 'leaving') { this.job = 'leaving'; this.state = 'walking'; this.foe = null; f.aim = null; f.let(); this.cuffs = 0; this.say('leave', true); const e = [...ENDS].sort((p, q) => Math.hypot(p[0] - b.pos.x, p[1] - b.pos.z) - Math.hypot(q[0] - b.pos.x, q[1] - b.pos.z))[0]; this.exit.set(e[0], .15, e[1]); }
+    if (!L.level && this.job !== 'leaving') { this.job = 'leaving'; this.state = 'walking'; this.foe = null; f.aim = null; f.let(); this.cuffs = 0; this.say('leave', true); const e = ways(this.N, b.pos).sort((p, q) => Math.hypot(p[0] - b.pos.x, p[1] - b.pos.z) - Math.hypot(q[0] - b.pos.x, q[1] - b.pos.z) - (Math.hypot(p[0] - P.body.pos.x, p[1] - P.body.pos.z) - Math.hypot(q[0] - P.body.pos.x, q[1] - P.body.pos.z)) * .8)[0] ?? ENDS[0]; this.exit.set(e[0], .15, e[1]); }
     if (this.job === 'leaving') { if (this.travel(this.exit, false, .8) || this.lost) { const d = f.dist(P); if (d > 24 || !L.spotClear(P.chest, f.chest)) this.leaveNow(); else f.square(f.bearing(P), .3); } return true; }
     this.cool = Math.max(0, this.cool - dt); if (f.holds === P) return this.arrest(dt); if (this.cuffs > 0) this.cool = 1.9; this.cuffs = 0;
     // Knocked down, or worn out on the ground: that is an arrest too.
@@ -59,10 +61,11 @@ export class Dispatch {
   private wait = 0; private sent = 0; constructor(public officers: Officer[], private law: Law, private N: Neighbours, private looking: (p: THREE.Vector3) => boolean) {
     for (const o of officers) law.ears.push({ id: o.id, ear: () => o.f.chest, keen: 1, hear: n => { if (n.by || n.k < 1.1) return; o.heard(n.at); } });
   }
+  /** On wheels: leave it to the cars. */ rolling: () => boolean = () => false;
   report(was: number) { if (!was) { this.wait = 9; this.sent = 0; } }
   step(dt: number) {
-    const L = this.law, here = this.officers.filter(o => !o.away); L.onScene = here.filter(o => o.job !== 'leaving').length; if (!L.level) return; this.wait -= dt; if (this.wait > 0 || L.onScene >= HUNT[L.level].men) return; const o = here.find(o => o.job === 'leaving') ?? this.officers.find(o => o.away); if (!o) return; if (!o.away) { o.job = 'going'; this.wait = 5; return; }
-    const P = this.N.player.body.pos, ends = ENDS.map(e => ({ e, d: Math.hypot(e[0] - P.x, e[1] - P.z), hid: !this.looking(V(e[0], 1.2, e[1])) })).filter(x => x.d > 14 && (x.hid || x.d > 40)).sort((a, b) => +b.hid - +a.hid || a.d - b.d); const pick = ends[this.sent % Math.max(1, Math.min(2, ends.length))]; if (!pick) { this.wait = .5; return; } o.arrive(pick.e); this.sent++; this.wait = 5;
+    const L = this.law, here = this.officers.filter(o => !o.away); L.onScene = here.filter(o => o.job !== 'leaving').length; if (!L.level || this.rolling()) return; this.wait -= dt; if (this.wait > 0 || L.onScene >= HUNT[L.level].men) return; const o = here.find(o => o.job === 'leaving') ?? this.officers.find(o => o.away); if (!o) return; if (!o.away) { o.job = 'going'; this.wait = 5; return; }
+    const P = this.N.player.body.pos, ends = ways(this.N, P).map(e => ({ e, d: Math.hypot(e[0] - P.x, e[1] - P.z), hid: !this.looking(V(e[0], 1.2, e[1])) })).filter(x => x.d > 14 && (x.hid || x.d > 40)).sort((a, b) => +b.hid - +a.hid || a.d - b.d); const pick = ends[this.sent % Math.max(1, Math.min(2, ends.length))]; if (!pick) { this.wait = .5; return; } o.arrive(pick.e); this.sent++; this.wait = 5;
   }
   clear() { for (const o of this.officers) o.leaveNow(); this.wait = 0; }
 }
