@@ -7,6 +7,7 @@ const packs = new Map<number, Promise<Record<string, string>>>(); let index: Pro
 export async function loadBytes(url: string): Promise<ArrayBuffer> {
   if (!import.meta.env.PROD) return (await get(url)).arrayBuffer();
   const name = url.replace(/^\.\//, ''); index ??= get('./packs/index.json').then(r => r.json()); const n = (await index)[name]; if (n === undefined) throw new Error(`${name} is not in the build`);
-  let p = packs.get(n); if (!p) packs.set(n, p = get(`./packs/${n}.json`).then(r => r.json())); const pack = await p, text = atob(pack[name]); delete pack[name];
+  // Two people can share a body, so a pack stays for a while, and is fetched again if it is needed after that.
+  let p = packs.get(n); if (!p) { packs.set(n, p = get(`./packs/${n}.json`).then(r => r.json())); setTimeout(() => packs.delete(n), 120e3); } const pack = await p, text = atob(pack[name]);
   const out = new Uint8Array(text.length); for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i); return out.buffer;
 }
