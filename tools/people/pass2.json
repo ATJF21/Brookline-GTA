@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "overcoat",
+  "gender": 0,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.6,
+  "height": 0.5,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "middleage_african_female",
+  "eyes": "brown",
+  "hair": "afro01",
+  "hairTint": "#241a16",
+  "top": "silk_blouse",
+  "bottom": "trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "silk_blouse": {
+    "pattern": "solid",
+    "color": "#c98a3a",
+    "color2": "#c98a3a"
+   },
+   "overcoat": {
+    "pattern": "solid",
+    "color": "#7a5a44",
+    "color2": "#7a5a44"
+   },
+   "trousers": {
+    "pattern": "solid",
+    "color": "#2f2a28",
+    "color2": "#2f2a28"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

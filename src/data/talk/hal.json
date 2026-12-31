@@ -1,0 +1,51 @@
+{
+ "lines": {
+  "hello": ["You're standing on my clean part.", "Building's full. Boiler's broke. That's all the news there is."],
+  "again": ["You again. Wipe your feet. I know it's outside.", "What now?"],
+  "nice": ["Hmph. ...Which part did you like?"],
+  "niceNo": ["Don't butter me."],
+  "flirtNo": ["I'm sixty-three and I smell of boiler. What's wrong with you?"],
+  "insult": ["My tenants say that to me every morning. You'll have to try harder."],
+  "threatYes": ["All right. All right. I've got a bad heart. Go on, I saw nothing."],
+  "threatNo": ["I've thrown out bigger than you, with their furniture."],
+  "bribeYes": ["That'll fix the boiler. Till Thursday."],
+  "bribeNo": ["What do I look like, the council?"],
+  "robYes": ["There. That's the plunger fund. I hope it haunts you."],
+  "robNo": ["I've got a broom and thirty years of anger!"],
+  "comeYes": ["Fine. I could look at the gutters."],
+  "comeNo": ["These leaves don't sweep themselves."],
+  "go": ["Good. Leaves don't wait."],
+  "giveYes": ["What's this for? ...Well. All right. Thanks."],
+  "giveNo": ["More trash. Wonderful."],
+  "helped": ["Hmph. My back says thank you. I didn't say it."],
+  "hiLike": ["Oh, it's you. I swept that bit special."],
+  "hiHate": ["Off my sidewalk."],
+  "hiFear": ["I don't want trouble. I just sweep."],
+  "bye": ["Watch the leaves.", "Yeah, yeah."],
+  "tailed": ["You following me? You can carry the bag, then."]
+ },
+ "hub": [
+  ["What's between you and Peg?", "peg"],
+  ["Peg has an offer for you.", "offer", "fact:peace & !flag:peace", "flag:peace"],
+  ["Happy birthday, Hal.", "bday", "fact:halBirthday & !flag:bday", "flag:bday"],
+  ["You see much, out here with the broom?", "see"]
+ ],
+ "nodes": {
+  "peg": {"say": ["A crack. In the sidewalk. My side, her side. Eleven years ago she swept over it."], "pick": [["That's it? A crack?", "crack"], ["Do you miss talking to her?", "miss", "like>=8"]]},
+  "crack": {"say": ["It's the principle of the crack."]},
+  "miss": {"say": ["She used to tell me the end of the bobsled before I'd seen it. ...No. Mind your business."], "pick": [["That sounds like yes.", "yes", "", "like+5;fact:halPeg"], ["Okay, okay.", ""]]},
+  "yes": {"say": ["It sounds like leaves. Go away."]},
+  "offer": {"say": ["She said what? 'Keep to my side of the crack'? ...That's more words than she's said to me since the Olympics."], "pick": [["So you accept?", "accept", "", "like+10;fact:truce"], ["I can take back a counteroffer.", "counter"]]},
+  "accept": {"say": ["You tell her... no. No, I'll tell her. I've got a mouth. I'll do it Friday."]},
+  "counter": {"say": ["Tell her the broom's not loud. Tell her I was wrong about the broom."], "pick": [["That's big of you, Hal.", "accept", "", "like+12;fact:truce"]]},
+  "bday": {"say": ["Who told you? The mailman. That man's got a mouth like a letter slot. ...Sixty-four. Thanks. Nobody's said it out loud yet."]},
+  "see": {"say": ["I see feet. Peg's, slow. The runner's, fast. And a pair of new boots, orange laces, every night I can't sleep. Carrying a ladder."], "pick": [["Orange laces. Eddie?", "eddie", "", "fact:signs;fact:eddie"], ["Why can't you sleep?", "sleep"]]},
+  "eddie": {"say": ["The boy with Gus? Huh. He says 'sorry' to the pole when he bumps it."]},
+  "sleep": {"say": ["The boiler. It sounds like my brother."]}
+ },
+ "news": [
+  [0, "The roof over there's got a loose pipe on the back corner. Kids will be up it. I've written two letters."],
+  [15, "Lena in 3B pays on the first, in cash, new bills. They stick together. Who's got new bills?"]
+ ],
+ "want": {"kind": "wrench", "ask": "Boiler wants a wrench and mine's walked off. You see a wrench lying about, it's wanted here.", "thanks": "That's a proper wrench. Tenants'll be warm tonight, and not one of them'll notice. Thanks.", "like": 25, "do": "cash+15"}
+}

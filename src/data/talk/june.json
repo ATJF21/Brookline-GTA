@@ -1,0 +1,52 @@
+{
+ "lines": {
+  "phone": ["No, the listing says 'cozy.' Cozy is legal.", "Tell him it's not a basement, it's a garden level.", "I can do Thursday. I can do any Thursday.", "She said no again. No, a nice no. A no with a door in it."],
+  "hello": ["June Park, Park and Harbor Realty. Are you renting, buying, or lost?", "One sec, I'm on with escrow. Okay, they hung up. Hi!"],
+  "again": ["You're still pre-approved for this conversation.", "Hi again! Thought any more about equity?"],
+  "nice": ["Can I use that as a testimonial?"],
+  "niceNo": ["We're past that."],
+  "flirtYes": ["Is that an offer? Because I'd counter.", "Bold. Good location, strong first impression."],
+  "flirtHot": ["I'm taking this off the market for tonight. Call me."],
+  "flirtNo": ["I never mix business and sidewalks."],
+  "insult": ["I've had my face drawn on a bus bench with horns. You'll have to do better."],
+  "threatYes": ["Okay! Okay. Whatever you want. I was never here."],
+  "threatNo": ["I negotiate with contractors. You're adorable."],
+  "bribeYes": ["Consider it a deposit on my discretion."],
+  "bribeNo": ["That's below asking."],
+  "robYes": ["Take it, take the wallet, please don't touch the phone!"],
+  "robNo": ["Help! I'm being devalued!"],
+  "comeYes": ["A walk-through! Love it."],
+  "comeNo": ["I've got a showing."],
+  "go": ["Great! Circle back!"],
+  "giveYes": ["A closing gift! And we haven't even closed."],
+  "giveNo": ["That's not staging, that's clutter."],
+  "helped": ["Thank you. These heels aren't up to code."],
+  "hiLike": ["My favorite lead! Walk with me."],
+  "hiHate": ["I'm on a call. I'll be on a call all year."],
+  "hiFear": ["Please. I have a showing at four. Please."],
+  "bye": ["Tell your friends!", "Ciao. I'm late, I'm always late."],
+  "tailed": ["If you're following me to a listing, sign in at the door."]
+ },
+ "hub": [
+  ["What's Peg's place worth?", "worth"],
+  ["Who's your cash buyer?", "buyer"],
+  ["Is this street a good buy?", "street"]
+ ],
+ "nodes": {
+  "worth": {"say": ["One point nine. Two point one if the dog's gone. Two-family, original staircase, owner in her sixties with stairs she can't do much longer. I'm not being mean, that's the actual paragraph."], "pick": [["That's cold.", "cold"], ["What would you need to sell it?", "need"]]},
+  "cold": {"say": ["That's what the heating disclosure says, too. ...Okay. It is a little cold."]},
+  "need": {"say": ["Her. She has to want to. My client says she'll want to by spring. He was very sure about it."], "pick": [["Sure how?", "sure", "", "fact:pressure"], ["Who's the client?", "buyer"]]},
+  "sure": {"say": ["He said, 'Parking gets to people.' And laughed. I didn't get it. ...Should I get it?"]},
+  "buyer": {"say": ["Confidential."], "pick": [["Whit Carmody.", "carm", "flag2:peg:june|fact:letters|fact:signs"], ["Of course. How much is your commission?", "comm"]]},
+  "comm": {"say": ["Six percent of two million is a condo in Quincy. I'd tell you anything except his name."]},
+  "carm": {"say": ["I didn't say that. You said that. I'm making a face, but it's a neutral face."], "pick": [["What does he want with a whole street?", "whole"], ["Your face says yes.", "", "", "fact:buyer;like+3"]]},
+  "whole": {"say": ["He's got four of the six buildings optioned. You don't need a street unless you want to put something where the street is."], "pick": [["Like a parking lot.", "lot", "", "fact:lot;fact:buyer"]]},
+  "lot": {"say": ["...Oh, that's awful. That's so awful. That's such a good investment."]},
+  "street": {"say": ["Quiet, walkable, historic. Zero parking. We say 'car-optional lifestyle.'"]}
+ },
+ "news": [
+  [0, "Sofia and I shared a flat for two years. She painted the fridge. I lost the deposit. We're fine."],
+  [20, "I did a walk-through of number fourteen's twin on Harvard. Same layout! There's always a safe in the upstairs study with these."]
+ ],
+ "want": {"kind": "camera", "ask": "My phone camera makes everything look like a hostage video. If you ever come across a real camera, I'd pay.", "thanks": "Oh, this is vintage! Forty dollars, final offer, sold. You're a natural.", "like": 18, "do": "cash+40"}
+}

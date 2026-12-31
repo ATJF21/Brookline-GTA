@@ -1,0 +1,49 @@
+{
+ "lines": {
+  "hello": ["Good afternoon. I'm Abby Stein, Larkin Street Neighborhood Watch. It's mostly me.", "You're new. I'm not suspicious, I'm organized."],
+  "again": ["Two forty-one, green jacket, again. Hello.", "You do come by a lot. That's an observation, not an accusation."],
+  "nice": ["How kind. I'll put that in the 'positive' column. It needs the company."],
+  "niceNo": ["I've already written it down the other way."],
+  "flirtNo": ["Goodness. I'll have to look that up."],
+  "insult": ["Would you spell that for the log?"],
+  "threatYes": ["I'm closing the binder. See? It's closed."],
+  "threatNo": ["I've been shushing people for thirty years. Shh."],
+  "bribeYes": ["The library roof does leak. I'll note an anonymous donor."],
+  "bribeNo": ["That's going in the log. With the amount."],
+  "robYes": ["Take it, but it's mostly overdue notices!"],
+  "robNo": ["Citizen's emergency! Citizen's emergency!"],
+  "comeYes": ["A patrol! I've never had a second person."],
+  "comeNo": ["I patrol alone. I've had to."],
+  "go": ["Back to solo patrol."],
+  "giveYes": ["That's thoughtful. I'll record it as thoughtful."],
+  "giveNo": ["I couldn't accept that without a form."],
+  "helped": ["Thank you. I'll be sending the town a note about that curb."],
+  "hiLike": ["Oh, it's you! I've moved you to the 'regulars' page."],
+  "hiHate": ["I have a page on you. Two sides."],
+  "hiFear": ["I won't write anything. I promise I won't write anything."],
+  "bye": ["Be visible. Be safe.", "I'll put down that you left calmly."],
+  "tailed": ["Subject is following me. Hello, subject."]
+ },
+ "hub": [
+  ["What's in the binder?", "binder"],
+  ["Peg says you write everything down.", "peg"],
+  ["Can I join the watch?", "join", "!flag:join"]
+ ],
+ "nodes": {
+  "binder": {"say": ["Eleven months of Larkin Street. Cats, bulbs, bins, and every parking sign."], "pick": [["Every parking sign?", "sign"], ["Cats?", "cats"]]},
+  "cats": {"say": ["There are four. One of them is two different cats."]},
+  "peg": {"say": ["She's a treasure. She brings me times I'd have slept through."]},
+  "sign": {"say": ["I noticed they weren't where I'd put them down. I thought I'd made an error. I don't make errors. So now I log them twice a night."], "pick": [["Could I see that page?", "page", "like>=15"], ["Have you told anyone?", "told"]]},
+  "page": {"say": ["Here. Dates down, poles across. Every night the X moves, and every morning it moves back. I thought it looked like dancing."], "pick": [["That's proof, Abby.", "proof", "", "fact:signs;fact:log;like+8"], ["It does look like dancing.", "", "", "fact:signs;like+5"]]},
+  "proof": {"say": ["Proof. Oh my. I've always wanted to have some."]},
+  "told": {"say": ["I wrote to the town four times. They sent me a fridge magnet."]},
+  "join": {"say": ["There are requirements. One: can you stay awake? Two: are you honest?"], "pick": [["Yes and yes.", "yes", "", "flag:join;like+8"], ["Yes and mostly.", "mostly", "", "flag:join;like+12"]]},
+  "yes": {"say": ["Wonderful. You're deputy vice chair. Don't tell Hal, he applied."]},
+  "mostly": {"say": ["That's the most honest answer I've had. You're deputy vice chair."]}
+ },
+ "news": [
+  [0, "I go round at eight with the big flashlight. If you see a light, it's me. If you see two, call somebody."],
+  [15, "Officer Osei writes back to my letters. The others don't. He has lovely handwriting."]
+ ],
+ "want": {"kind": "notebook", "ask": "I'm on my last page. If you come across a notebook, a proper one, the watch would be very grateful.", "thanks": "Oh, there's writing in it. A combination, it looks like? I'll just start from the back. Thank you, deputy.", "like": 22, "do": "fact:abby"}
+}

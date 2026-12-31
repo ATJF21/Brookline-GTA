@@ -1,0 +1,54 @@
+{
+ "lines": {
+  "sing": ["They came for my car in the night, la la, they came for my car in the night...", "Oh, the P on the pole was a lie, was a lie...", "Forty a day, forty a day, doo doo, storage is forty a day..."],
+  "hello": ["This next one's called 'My Guitar Got Towed.' It's sad, and it's all true.", "Any requests? I know four songs. One's in Latin."],
+  "again": ["Encore, huh?", "Back row's all yours."],
+  "nice": ["Ah, come on. Say it again for the people in the back.", "You've got good ears. Or no ears. Either way, thank you."],
+  "niceNo": ["Tough crowd."],
+  "flirtYes": ["Okay. That one was in tune."],
+  "flirtHot": ["I'm writing a verse about you. It doesn't rhyme yet. Neither do we."],
+  "flirtNo": ["You're kind. There's, uh, somebody who runs past here."],
+  "insult": ["That's going in the second verse."],
+  "threatYes": ["Whoa, whoa. I'm just a guy on a bench."],
+  "threatNo": ["You're in the wrong key, friend."],
+  "bribeYes": ["For that much I'll forget my own name."],
+  "bribeNo": ["I'm broke, not for sale. It's a fine line and I'm standing on it."],
+  "robYes": ["It's eleven dollars and a pick. Leave the pick."],
+  "robNo": ["You're robbing a busker? What's next, a scarecrow?"],
+  "comeYes": ["A walk? I could use a chorus."],
+  "comeNo": ["This bench has my name on it. Literally, I scratched it in."],
+  "go": ["Back to the stage."],
+  "giveYes": ["For me? You're too much."],
+  "giveNo": ["I can't play that."],
+  "helped": ["Thanks. The ground here's flat, and I'd know."],
+  "hiLike": ["Ladies and gentlemen, my entire audience!"],
+  "hiHate": ["Show's over."],
+  "hiFear": ["I don't have anything, man. Look at me."],
+  "bye": ["You've been a wonderful audience.", "Tip the coffee guy."],
+  "tailed": ["Is this a groupie situation?"]
+ },
+ "hub": [
+  ["What happened to your guitar?", "guitar"],
+  ["What are you studying?", "study"],
+  ["You and Imani?", "imani", "like>=8"]
+ ],
+ "nodes": {
+  "guitar": {"say": ["It was in my car. My car was on Larkin Street. It is no longer on Larkin Street. A hundred and ninety to get it out, and forty a day on top."], "pick": [["Did you see a sign?", "sign"], ["Was it worth it?", "worth"]]},
+  "sign": {"say": ["There was no sign. I've got a picture of the moon from that night, and the pole's in it. Bare as a branch."], "pick": [["Keep that picture.", "keep", "", "fact:signs;fact:photo;like+4"], ["The moon?", "moon"]]},
+  "keep": {"say": ["Why, is it evidence? It's a really good moon."]},
+  "moon": {"say": ["I was having an evening."]},
+  "worth": {"say": ["The car, no. The guitar was my grandfather's. He played it on the boat over."]},
+  "study": {"say": ["Medieval canon law. Before you say anything, my mother already did."], "pick": [["What do you do with that?", "dowhat"], ["Say something medieval.", "med"]]},
+  "dowhat": {"say": ["Sit on benches. The bench is a canonical tradition."]},
+  "med": {"say": ["'Whoso moves his neighbor's mark is cursed.' That's Deuteronomy, technically. But the monks loved it."], "pick": [["Somebody around here moves marks.", "marks", "", "fact:signs"], ["Catchy.", "", "", "like+2"]]},
+  "marks": {"say": ["Yeah. And he's got a tow truck instead of a curse."]},
+  "imani": {"say": ["I play slow songs and she runs fast laps. That's the whole relationship. It's the best one I've had."], "pick": [["Ask her to stop for a minute.", "ask"], ["She slows down by the bench.", "slows", "flag2:imani:marcus", "like+12;fact:pair"]]},
+  "ask": {"say": ["And say what? 'Hello, I own a box'?"]},
+  "slows": {"say": ["She does? She DOES? Okay. Okay. I need an instrument."]}
+ },
+ "news": [
+  [0, "Sofia repainted the bakery sign for a year of bread. That's the only honest contract I've ever read."],
+  [15, "There's a ukulele in Peg's front room. I can see it through the window. Nobody plays it. That's a kind of crime, too."]
+ ],
+ "want": {"kind": "ukulele", "ask": "If I had anything with strings on it. A ukulele, even. I'd play that bench till it cried.", "thanks": "Is this... it's Peg's, isn't it? I'm going to pretend you said no. Listen to that! It's in tune!", "like": 40, "do": "fact:uke"}
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "stethoscope",
+   "watch_silver"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.46,
+  "african": 0,
+  "asian": 0.35,
+  "caucasian": 0.65,
+  "skin": "young_asian_female",
+  "eyes": "darkbrown",
+  "hair": "braid01",
+  "hairTint": "#17110f",
+  "top": "scrub_top",
+  "bottom": "uniform_trousers",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "scrub_top": {
+    "pattern": "solid",
+    "color": "#35607c",
+    "color2": "#2b4f67"
+   },
+   "uniform_trousers": {
+    "pattern": "solid",
+    "color": "#35607c",
+    "color2": "#35607c"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#f0ede6",
+    "color2": "#f0ede6"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

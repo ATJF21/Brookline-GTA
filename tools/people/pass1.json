@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "overcoat",
+  "gender": 1,
+  "age": 0.5,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.6,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "young_caucasian_male",
+  "eyes": "brown",
+  "hair": "short02",
+  "hairTint": "#4a3526",
+  "top": "suit_shirt_tie",
+  "bottom": "suit_trousers",
+  "shoes": "oxfords",
+  "garmentStyles": {
+   "suit_shirt_tie": {
+    "pattern": "solid",
+    "color": "#dfe4ea",
+    "color2": "#5a2f3a"
+   },
+   "overcoat": {
+    "pattern": "solid",
+    "color": "#3a3a40",
+    "color2": "#3a3a40"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#2f3138",
+    "color2": "#2f3138"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

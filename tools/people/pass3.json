@@ -1,0 +1,51 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "neck_scarf"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.8,
+  "muscle": 0.5,
+  "weight": 0.4,
+  "height": 0.4,
+  "african": 0,
+  "asian": 1,
+  "caucasian": 0,
+  "skin": "old_asian_male",
+  "eyes": "brown",
+  "hair": "short03",
+  "hairTint": "#cfcac4",
+  "top": "uniform_shirt_long",
+  "bottom": "trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#8a8f7a",
+    "color2": "#8a8f7a"
+   },
+   "trousers": {
+    "pattern": "solid",
+    "color": "#5a5348",
+    "color2": "#5a5348"
+   },
+   "neck_scarf": {
+    "pattern": "solid",
+    "color": "#6b2f2f",
+    "color2": "#6b2f2f"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

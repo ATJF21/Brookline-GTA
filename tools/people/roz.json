@@ -1,0 +1,51 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "apron"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.64,
+  "muscle": 0.5,
+  "weight": 0.62,
+  "height": 0.44,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "middleage_caucasian_female",
+  "eyes": "green",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "hairTint": "#7a3a22",
+  "top": "chef_jacket",
+  "bottom": "trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "chef_jacket": {
+    "pattern": "solid",
+    "color": "#f1ece2",
+    "color2": "#8c3b2e"
+   },
+   "trousers": {
+    "pattern": "solid",
+    "color": "#2c2b2d",
+    "color2": "#2c2b2d"
+   },
+   "apron": {
+    "pattern": "solid",
+    "color": "#8c3b2e",
+    "color2": "#8c3b2e"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

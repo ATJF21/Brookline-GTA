@@ -1,0 +1,49 @@
+{
+ "lines": {
+  "hello": ["C line, inbound, on time. Write that down, nobody'll believe you.", "I'm off the clock. If you missed the trolley, that's between you and it."],
+  "again": ["Doors are closing.", "You again. Got your fare?"],
+  "nice": ["You must've been on the 7:04. That was a good one."],
+  "niceNo": ["End of the line, friend."],
+  "flirtNo": ["I'm fifty-two, I've got a cat and a pension. Aim higher."],
+  "insult": ["I drive a trolley down Beacon Street. That's how people say good morning."],
+  "threatYes": ["All right, all right. I'm stepping back from the platform."],
+  "threatNo": ["I stop forty tons with one hand. Go ahead."],
+  "bribeYes": ["Never saw you board."],
+  "bribeNo": ["Exact change only, and that isn't it."],
+  "robYes": ["Take it. The cat can eat dry."],
+  "robNo": ["You picked the wrong stop!"],
+  "comeYes": ["Sure. It's nice to turn left for once."],
+  "comeNo": ["I've been moving all day. I'm going to stand."],
+  "go": ["Watch the gap."],
+  "giveYes": ["Well, look at that. Thank you."],
+  "giveNo": ["Lost and found's at Park Street."],
+  "helped": ["Thanks. I've got you, next time."],
+  "hiLike": ["All aboard! Good to see you."],
+  "hiHate": ["Not in service."],
+  "hiFear": ["I just want to get home, all right?"],
+  "bye": ["Mind the step.", "Next stop, supper."],
+  "tailed": ["You're following too close. That's how trolleys bunch up."]
+ },
+ "hub": [
+  ["You know Dez Pike?", "dez"],
+  ["What's it like, driving?", "drive"],
+  ["See anything strange from up there?", "strange"]
+ ],
+ "nodes": {
+  "dez": {"say": ["Dez! Best hands in the car house. They let him go in March, and the doors haven't closed right since. How is he?"], "pick": [["Cold. We lost the van.", "van"], ["He says hi.", "hi", "", "like+6"]]},
+  "van": {"say": ["Tow yard? ...You tell Dez the C line runs right past that back fence. Slowest stretch on the whole route. A man could step off there, if a driver happened to yawn."], "pick": [["Would a driver happen to yawn?", "yawn", "", "fact:trolley;like+6"], ["I didn't hear that.", "", "", "fact:trolley"]]},
+  "yawn": {"say": ["I'm yawning now, just thinking about it."]},
+  "hi": {"say": ["He doesn't say hi. He nods. But I'll take it."]},
+  "drive": {"say": ["You see everybody's morning. Same faces, same doors. I know when they get dumped, and I know when they get the job."], "pick": [["That's kind of beautiful.", "beaut", "", "like+4"], ["And you can't talk to the driver.", "notalk"]]},
+  "beaut": {"say": ["Don't put it on a poster. They'll put it on a poster."]},
+  "notalk": {"say": ["Sign says so. People talk to me anyway. I'm not made of wood."]},
+  "strange": {"say": ["Last run, quarter to one. There's a light on in the Carmody office every single night, and one woman in it, tearing paper."], "pick": [["Tearing it up?", "tear", "", "fact:books"], ["Maybe she works late.", "late"]]},
+  "tear": {"say": ["Down the middle, and then again. Then she turns off the light and she misses my trolley. Every night. I've started waiting."]},
+  "late": {"say": ["Nobody works that late on something honest."]}
+ },
+ "news": [
+  [0, "Tomás makes me a double and calls it a single. That's friendship."],
+  [10, "If you're ever running from something, the 12:45's never full."]
+ ],
+ "want": {"kind": "cake", "ask": "It's my cat's birthday. Don't laugh. I promised her a cake, and the bakery's shut by the time I'm off.", "thanks": "Carrot! She'll hate it. It's perfect. I'll eat it in front of her. You need a ride some night, you look for me.", "like": 25, "do": "fact:ride"}
+}

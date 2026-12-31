@@ -1,0 +1,57 @@
+{
+ "lines": {
+  "hello": ["Seven letters, 'uninvited guest.' Don't tell me. I'll get it.", "You're standing in my light. No, stay, it's good to have somebody to look at."],
+  "again": ["You were here at ten past. You had your hands in your pockets.", "Sit. You make the bench look unpopular."],
+  "nice": ["Let the record show the witness was charming.", "I took down flattery for thirty-one years. Yours was above average."],
+  "niceNo": ["Strike that."],
+  "flirtNo": ["I'm seventy-two. I'm not dead. But I am busy.", "Objection. But continue."],
+  "insult": ["I'll remember that. I mean word for word, with the date."],
+  "threatYes": ["I see. Then I saw nothing. It's a new experience for me."],
+  "threatNo": ["I have sat six feet from murderers, dear. They had better posture."],
+  "bribeYes": ["Off the record, then. It has been a dry month."],
+  "bribeNo": ["I am an officer of the court. Retired. It doesn't wash off."],
+  "robYes": ["There's thirty dollars and a library card. Leave the card. Please."],
+  "robNo": ["I will describe you so well they'll frame it!"],
+  "comeYes": ["A stroll? Give me your arm, then."],
+  "comeNo": ["I have eleven across to finish."],
+  "go": ["Back to my bench."],
+  "giveYes": ["Exhibit A: a kindness. Thank you."],
+  "giveNo": ["I have nowhere to put that."],
+  "helped": ["Thank you. Falling is easier than it looks."],
+  "hiLike": ["There's my favorite witness. Sit, sit."],
+  "hiHate": ["The bench is taken. All of it."],
+  "hiFear": ["I'd rather you didn't come any closer."],
+  "bye": ["Court is adjourned.", "I'll be here. I'm always here."],
+  "tailed": ["If you're going to follow me, carry something."]
+ },
+ "hub": [
+  ["Need help with the crossword?", "cross", "!flag:cross"],
+  ["You used to work in a court?", "court"],
+  ["What do you know about Carmody?", "carm"],
+  ["You're friends with Peg?", "peg"]
+ ],
+ "nodes": {
+  "cross": {"say": ["Seven letters. 'Uninvited guest.' Starts with a B."], "pick": [["Burglar.", "burglar", "", "flag:cross;like+10"], ["Brother.", "brother", "", "flag:cross;like+6"], ["Bailiff.", "bailiff", "", "flag:cross;like+4"]]},
+  "burglar": {"say": ["B, U, R... oh, it fits. It fits beautifully. How quickly you got that."]},
+  "brother": {"say": ["Ha! It doesn't fit the squares, but it fits the family. I'm writing it in the margin."]},
+  "bailiff": {"say": ["They were never uninvited, dear. They just never left."]},
+  "court": {"say": ["Stenographer. Thirty-one years at the Norfolk courthouse. I typed what people said, and I watched what their hands did."], "pick": [["Ever get it wrong?", "wrong"], ["What are my hands doing?", "hands"]]},
+  "wrong": {"say": ["Once. 1994. I put 'bored' for 'board.' A man's whole company was found to be bored."]},
+  "hands": {"say": ["Hiding."], "pick": [["Fair.", "", "", "like+4"], ["They're cold.", "cold"]]},
+  "cold": {"say": ["Then buy a coffee and hold it. It gives you an alibi."]},
+  "carm": {"say": ["Whitman Carmody. Small claims, nine times. He won all nine. The photographs always showed a sign."], "pick": [["Always?", "always"], ["Maybe there was a sign.", "maybe"]]},
+  "always": {"say": ["Always the same sign. There was a scratch on the P like a little smile. Nine streets, one sign. I noticed. It wasn't my place to say."], "pick": [["Would you say it now?", "now", "like>=20", "fact:signs;fact:bea"], ["Somebody should.", "should"]]},
+  "now": {"say": ["Under oath? I've waited eleven years for somebody to ask me."]},
+  "should": {"say": ["Somebody always should. Come back when we know each other better."]},
+  "maybe": {"say": ["Yes. That's what the judge said. He said it nine times."]},
+  "peg": {"say": ["Cards on Thursdays. She cheats, and I let her, and she knows I let her. That is what a friend is."], "pick": [["Do you look after her dog?", "dog", "like>=25"], ["Does she ever win?", "win"]]},
+  "win": {"say": ["Every week. Poor thing."]},
+  "dog": {"say": ["When she visits her boys. The spare key's under the mat and the number for that shrieking box is her wedding day. June the fourteenth. I don't know why I told you that. You have a listening face."], "pick": [["I won't tell anyone.", "", "", "known:alarm;note:You know the alarm code now: 0614.;like+3"]]}
+ },
+ "news": [
+  [0, "Hal Brodsky has been asking me what Peg likes to read. After eleven years. I said, books."],
+  [10, "The mail comes at ten and again at half past one. Winston hums when it's bills."],
+  [25, "Lena Voss sat here on Tuesday and cried for four minutes. Then she fixed her face and said the pollen was bad. In December."]
+ ],
+ "want": {"kind": "book", "ask": "I've read everything in my flat twice. If a book ever came my way, any book at all, I wouldn't ask where it had been.", "thanks": "Oh, it's an encyclopedia! Do you know how long this will last me? You're a dear, and I'll say so under oath.", "like": 30, "do": "fact:beaKind"}
+}

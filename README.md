@@ -24,6 +24,7 @@ That builds the game and opens it. `npm run dev` runs the version being worked o
 | Right click | Hold to block. Just in time, it turns the blow back. Space and a direction dodges |
 | R, F | Grab somebody, then throw them. Shove. R on somebody lying down drags them |
 | Tab, 1 to 8 | Show pockets and clothes, take something out. With the panel open, G takes off the coat and H the cap |
+| Talking | E starts it. Wheel or number keys pick what to say, E says it, Q walks away |
 | Picking a lock | Hold click to lift a pin, let go in the gap. E stops |
 | Held by an officer | Tap Space to break free |
 | F3, ` | Frame meter, debug menu: teleport, time of day, make an object, see and change how a person feels, set the wanted level, ring the alarm |
@@ -31,4 +32,16 @@ That builds the game and opens it. `npm run dev` runs the version being worked o
 
 The game saves by itself in the browser. Start over, on the first screen, erases it.
 
-Tests: `npm test` (scripted play, objects, people and fighting, break-ins and police, and whether every object can be reached), `npm run test:real` (mouse and keyboard), `npm run shots`, `npm run perf`. They need Playwright.
+## Voices
+
+**Record voices**, on the first screen and when paused, lists every fixed line each person can say. Press Record, read it, press it again. You can also use sound files. Recordings stay in the browser. "Save all to a file" makes one file; put it in the `voices` folder and the next build has the voices in it. Lines with somebody's name filled in are not on the list, because they are different each time.
+
+## Changing what people say and do
+
+- `src/data/talk/*.json`: each person's conversations. A choice is `[what you say, where it goes, when it is there, what it does]`.
+- `src/data/plans.ts`: where everybody is at each hour.
+- `src/data/people.ts`, `locals.ts`: who they are. `social.ts`: what they remember, how they gossip, small talk.
+
+## Tests
+
+Tests: `npm test` (scripted play, objects, people and fighting, break-ins and police, conversations and gossip, and whether every object can be reached), `npm run test:real` (mouse and keyboard), `npm run shots`, `npm run perf`. They need Playwright.

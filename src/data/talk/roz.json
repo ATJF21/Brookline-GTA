@@ -1,0 +1,49 @@
+{
+ "lines": {
+  "hello": ["If it's about the smell of butter, I can't turn it off.", "You want bread, the shop's around the corner. You want to talk, I've got four minutes."],
+  "again": ["Three minutes now.", "You again. You look thin. I say that to everyone."],
+  "nice": ["Say it louder, he's right there at the cart."],
+  "niceNo": ["Too late for sugar."],
+  "flirtNo": ["I've been up since three. If I close my eyes to flutter them, I'll fall asleep."],
+  "insult": ["I punch dough for a living. Every day. For hours."],
+  "threatYes": ["All right! All right. I didn't see your face."],
+  "threatNo": ["I carry two-hundred-degree trays with my bare hands. What have you got?"],
+  "bribeYes": ["Butter's six dollars a pound. I saw nothing."],
+  "bribeNo": ["I don't need your money. I need a new oven."],
+  "robYes": ["It's the flour money! Take it, then!"],
+  "robNo": ["You want dough? I'll give you dough!"],
+  "comeYes": ["Once around the block. I sit down, I'm done for."],
+  "comeNo": ["I've got something rising."],
+  "go": ["Good, my feet are killing me."],
+  "giveYes": ["Hm. Not bad. Thank you."],
+  "giveNo": ["What's this for?"],
+  "helped": ["Thanks. Flour in the knees."],
+  "hiLike": ["There you are. Eat something."],
+  "hiHate": ["Not one crumb. You hear me?"],
+  "hiFear": ["What do you want? I have forty dollars and a cake."],
+  "bye": ["Eat something!", "Go, go. I've got ovens."],
+  "tailed": ["Are you following me or the croissants?"]
+ },
+ "hub": [
+  ["You're up early.", "early"],
+  ["Tomás says you hate his coffee.", "tom"],
+  ["What do you see at three in the morning?", "three"]
+ ],
+ "nodes": {
+  "early": {"say": ["Three o'clock. The only people up at three are bakers, nurses and crooks."], "pick": [["Which kind am I?", "which"], ["And tow trucks.", "three"]]},
+  "which": {"say": ["You don't have flour on you and you don't have a badge from the hospital."]},
+  "tom": {"say": ["I don't hate it. I drink it every day, to make sure it's still bad."], "pick": [["He named a drink after you.", "drink"], ["You bring him croissants every morning.", "morn"]]},
+  "drink": {"say": ["I know. It's burnt. He gets the beans too hot because he's talking."], "pick": [["He says it wakes him up.", "wakes", "", "like+6;fact:roz"], ["That's an insult, then.", "ins"]]},
+  "wakes": {"say": ["He said that? ...Don't tell him I asked."]},
+  "ins": {"say": ["From him it's practically a sonnet."]},
+  "morn": {"say": ["He pays wholesale. I charge him wholesale. If I also walk them over myself, that's quality control."]},
+  "three": {"say": ["The orange vest kid, with a ladder, walking the signs down the block like dogs. I leave a roll on the step for him. He looks hungry."], "pick": [["He moves the signs?", "moves", "", "fact:signs;fact:eddie"], ["You feed him?", "feeds"]]},
+  "moves": {"say": ["Up the pole, down the pole. Then the truck comes. I thought it was the town. Is it not the town?"]},
+  "feeds": {"say": ["I'd feed the devil if he looked cold. That's how I've stayed poor."]}
+ },
+ "news": [
+  [0, "The oven's from 1961. When it dies I'm burying it in Peg's yard, it's got more friends here than I do."],
+  [20, "I took Eddie a roll last week and he told me he can't sleep. At his age! I said, whatever it is, stop doing it."]
+ ],
+ "want": {"kind": "lemon", "ask": "I'm one lemon short. One! I'd take a lemon from a stranger's kitchen right now, that's where I am.", "thanks": "That's the one. You've saved forty tarts. Here, this is for you, don't argue.", "like": 20, "do": "give:croissant;cash+10"}
+}

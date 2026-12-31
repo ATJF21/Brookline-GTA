@@ -17,6 +17,9 @@ export interface Joints { hinge: Record<string, 1 | -1>; middle: Record<string, 
 export interface Limp { apply(a: Avatar, alpha: number): void; }
 export type MoveName = keyof typeof MOVES; type Aim = THREE.Vector3 | 'mouth' | 'eyes' | 'chest';
 const UPPER = /^(Spine|Neck|Head|Left(Shoulder|Arm|ForeArm|Hand)|Right(Shoulder|Arm|ForeArm|Hand))/;
+/** Pictures shared by everybody who has the same skin, eyes or cloth. */
+const pictures = new Map<string, Promise<THREE.Texture>>();
+function picture(id: string, colour: boolean) { let p = pictures.get(id); if (!p) pictures.set(id, p = loadBytes(`./ptex/${id}.webp`).then(b => createImageBitmap(new Blob([b], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(i => { const t = new THREE.Texture(i); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; })); return p; }
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), t = V(), d = V(), e = V(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const curve = (k: number[][], x: number) => { for (let i = 1; i < k.length; i++) if (x <= k[i][0]) { const [p, r] = [k[i - 1], k[i]]; return p[1] + (r[1] - p[1]) * (x - p[0]) / (r[0] - p[0]); } return k[k.length - 1][1]; };
 export const fade = { value: 1 };
@@ -26,16 +29,16 @@ export class Avatar {
   root = new THREE.Group(); private bones = new Map<string, THREE.Bone>(); private mixer!: THREE.AnimationMixer; private act = {} as Record<Clip, THREE.AnimationAction>;
   private w = {} as Record<Clip, number>; private lift = {} as Partial<Record<Clip, number[]>>; private phase = 0; private crawl = 0; private crawlPhase = 0; private breath = 0; private poleT = 0; private visY = 0; private hand = 0; private stride = { walk: 1.4, run: 4, crouchWalk: 1.2, back: 1.2, left: .9, right: .9 }; private rest = new Map<string, { q: THREE.Quaternion; p: THREE.Quaternion }>(); private hipY = 1; private source: THREE.AnimationClip[] = [];
   /** Fades out when the camera is pushed into it. Only the player's does. */ joints!: Joints; limp: Limp | null = null; private was: { q: Map<string, THREE.Quaternion>; hips: THREE.Vector3; t: number; len: number } | null = null; /** Where the hands are holding somebody. */ clutch: [THREE.Vector3, THREE.Vector3] | null = null; private hug = 0; private guard = 0;
-  meshes: THREE.Mesh[] = []; private lean = 0; private extra = {} as Record<MoveName, THREE.AnimationAction>; private play: { k: MoveName; t: number; g: number; v: number } | null = null; private aims: { side: 'Left' | 'Right'; at: Aim; t: number; len: number }[] = []; private carry = 0; private grip = 0;
+  meshes: THREE.Mesh[] = []; /** A light body in one piece: what is drawn from a distance, and what casts the shadow. */ far: THREE.Mesh | null = null; private lean = 0; private extra = {} as Record<MoveName, THREE.AnimationAction>; private play: { k: MoveName; t: number; g: number; v: number } | null = null; private aims: { side: 'Left' | 'Right'; at: Aim; t: number; len: number }[] = []; private carry = 0; private grip = 0;
   /** Loads a person. `like` lends its movements: they are turned to fit this person's own bones. */
   static async load(url: string, like?: Avatar) {
-    const g = await new GLTFLoader().parseAsync(await loadBytes(url), ''), s = new Avatar(); s.root.add(g.scene);
+    const g = await new GLTFLoader().parseAsync(await loadBytes(url), ''), s = new Avatar(), wait: Promise<void>[] = []; s.root.add(g.scene);
     g.scene.traverse(o => {
       if ((o as THREE.Bone).isBone) s.bones.set(o.name, o as THREE.Bone);
-      const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; s.meshes.push(m); if (/Eye|Teeth|Tongue|details|Watch|laces|Buckle|sole/i.test((m.material as THREE.Material).name)) m.castShadow = false; { const k = m.material as THREE.MeshStandardMaterial; k.normalScale?.multiplyScalar(.3); } if (like) { const k = m.material as THREE.MeshStandardMaterial; if (/Hair|Beard|brow/.test(k.name)) { k.roughness = .95; k.envMapIntensity = .5; } return; }
+      const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; if ((m.material as THREE.Material).name === 'Far') { s.far = m; return; } s.meshes.push(m); { const k = m.material as THREE.MeshStandardMaterial, x = k.userData.tex as { map?: string; normalMap?: string; emissiveMap?: string; scale?: number } | undefined; if (x) for (const n of ['map', 'normalMap', 'emissiveMap'] as const) if (x[n]) wait.push(picture(x[n]!, n !== 'normalMap').then(t => { k[n] = t; if (n === 'normalMap') k.normalScale.setScalar((x.scale ?? 1) * .3); k.needsUpdate = true; })); } if (/Eye|Teeth|Tongue|details|Watch|laces|Buckle|sole/i.test((m.material as THREE.Material).name)) m.castShadow = false; { const k = m.material as THREE.MeshStandardMaterial; k.normalScale?.multiplyScalar(.3); } if (like) { const k = m.material as THREE.MeshStandardMaterial; if (/Hair|Beard|brow/.test(k.name)) { k.roughness = .95; k.envMapIntensity = .5; } return; }
       const mat = m.material as THREE.MeshStandardMaterial; mat.onBeforeCompile = sh => { sh.uniforms.uFade = fade; sh.fragmentShader = 'uniform float uFade;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(uFade<1.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>uFade)discard;'); };
     });
-    s.root.updateMatrixWorld(true); for (const [n, b] of s.bones) s.rest.set(n, { q: b.getWorldQuaternion(new THREE.Quaternion()), p: b.parent!.getWorldQuaternion(new THREE.Quaternion()) }); s.hipY = s.bone('Hips').position.y; if (like) g.animations = s.borrow(like); s.source = g.animations;
+    await Promise.all(wait); s.root.updateMatrixWorld(true); for (const [n, b] of s.bones) s.rest.set(n, { q: b.getWorldQuaternion(new THREE.Quaternion()), p: b.parent!.getWorldQuaternion(new THREE.Quaternion()) }); s.hipY = s.bone('Hips').position.y; if (like) g.animations = s.borrow(like); s.source = g.animations;
     s.mixer = new THREE.AnimationMixer(g.scene);
     for (const k of Object.keys(CLIPS) as Clip[]) { const clip = g.animations.find(x => x.name === CLIPS[k]); if (!clip) throw new Error('missing clip ' + CLIPS[k]); for (const tr of clip.tracks) if (tr.name.includes('morphTarget')) tr.name = tr.name; clip.tracks = clip.tracks.filter(tr => !tr.name.includes('morphTarget')); s.act[k] = s.mixer.clipAction(clip); s.act[k].play(); s.act[k].weight = 0; s.w[k] = 0; }
     for (const k of Object.keys(MOVES) as MoveName[]) { const src = g.animations.find(x => x.name === MOVES[k][0]); if (!src) throw new Error('missing clip ' + MOVES[k][0]); const clip = src.clone(); clip.name = 'over ' + k; clip.tracks = clip.tracks.filter(tr => !tr.name.includes('morphTarget') && (MOVES[k][4] || UPPER.test(tr.name))); s.extra[k] = s.mixer.clipAction(clip); s.extra[k].play(); s.extra[k].weight = 0; }
@@ -67,12 +70,15 @@ export class Avatar {
     // The crouched walk rolls its feet, so read its step length instead.
     { const D = this.act.crouchWalk.getClip().duration; let lo = 9, hi = -9; for (let i = 0; i < 32; i++) { this.pose('crouchWalk', D * i / 32); const z = this.bone('LeftFoot').getWorldPosition(V()).z; lo = Math.min(lo, z); hi = Math.max(hi, z); } this.stride.crouchWalk = (hi - lo) * 1.7 / D; }
   }
+  /** Full detail close by, the light body further off. */
+  detail(near: boolean) { const f = this.far; if (!f || f.userData.near === near) return; f.userData.near = near; const m = f.material as THREE.MeshStandardMaterial; m.colorWrite = m.depthWrite = !near; for (const k of this.meshes) { k.visible = near; k.castShadow = false; } }
   /** Start a one-off movement. */
   gesture(k: MoveName, rate = 1) { if (this.play) this.extra[this.play.k].weight = 0; this.play = { k, t: MOVES[k][1], g: this.play ? .5 : 0, v: rate }; }
   get acting() { return this.play?.k ?? null; }
   quiet() { if (this.play) this.extra[this.play.k].weight = 0; this.play = null; }
   /** Forget any fall or half-finished move, as when somebody is put somewhere new. */
-  reset() { this.quiet(); this.was = null; this.limp = null; this.clutch = null; this.shield = false; }
+  /** Where both hands go when they are busy with something. */ tool: [THREE.Vector3, THREE.Vector3] | null = null;
+  reset() { this.quiet(); this.was = null; this.limp = null; this.clutch = null; this.tool = null; this.shield = false; }
   /** The body has gone limp: from here the ragdoll poses it. */
   drop(l: Limp) { this.quiet(); this.was = null; this.limp = l; }
   /** Take the body back from the ragdoll, easing out of the pose it was left in. */
@@ -128,7 +134,7 @@ export class Avatar {
     this.aims = this.aims.filter(x => { x.t += dt / x.len; if (x.t >= 1) return false; const w = Math.sin(Math.PI * Math.min(1, x.t)) ** .7, h = this.bone('Head').getWorldPosition(V()), f = p.forward; const to = x.at === 'mouth' ? h.addScaledVector(f, .16).setY(h.y - .0) : x.at === 'eyes' ? h.addScaledVector(f, .3).setY(h.y + .06) : x.at === 'chest' ? h.addScaledVector(f, .24).setY(h.y - .42) : x.at; this.reach(x.side, to, w); return true; });
     // Fists stay up while guarding; both hands close on somebody being held.
     this.guard += ((this.shield ? 1 : 0) - this.guard) * Math.min(1, dt * 16); if (this.guard > .01) { const f = p.forward, h = this.bone('Head').getWorldPosition(V()); for (const [n, s] of [['Left', 1], ['Right', -1]] as const) this.reach(n, h.clone().addScaledVector(f, .2).add(V().set(f.z * s * .085, -.05, -f.x * s * .085)), this.guard * .9, V().set(f.z * s * .5, -1, -f.x * s * .5)); }
-    this.hug += ((this.clutch ? 1 : 0) - this.hug) * Math.min(1, dt * 14); if (this.clutch && this.hug > .01) { this.reach('Left', this.clutch[0], this.hug); this.reach('Right', this.clutch[1], this.hug); }
+    const C = this.clutch ?? this.tool; this.hug += ((C ? 1 : 0) - this.hug) * Math.min(1, dt * (this.clutch ? 14 : 6)); if (C && this.hug > .01) { this.reach('Left', C[0], this.hug); this.reach('Right', C[1], this.hug); }
     // Hands on the ledge.
     this.hand += (hands - this.hand) * Math.min(1, dt * 18); const l = m?.ledge ?? (p.mode === 'hang' ? p.ledge : null);
     if (l && this.hand > .01) { const sway = p.shimmy ? Math.sin(this.breath * 9) * .07 : 0; for (const [n, s] of [['Left', -1], ['Right', 1]] as const) { t.copy(l.edge); const body = d.copy(pos).sub(l.edge); t.x += -l.into.z * (body.x * -l.into.z + body.z * l.into.x); t.z += l.into.x * (body.x * -l.into.z + body.z * l.into.x); t.x += -l.into.z * (s * .21 + sway * s); t.z += l.into.x * (s * .21 + sway * s); t.addScaledVector(l.into, -.035); t.y = l.y + .025; this.reach(n, t, this.hand); } }

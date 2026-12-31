@@ -1,0 +1,53 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "belt",
+   "aviators"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.57,
+  "muscle": 0.5,
+  "weight": 0.4,
+  "height": 0.6,
+  "african": 0,
+  "asian": 0.3,
+  "caucasian": 0.7,
+  "skin": "middleage_asian_male",
+  "eyes": "brown",
+  "hair": "short01",
+  "hairTint": "#1b1614",
+  "top": "uniform_shirt_long",
+  "bottom": "uniform_trousers",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#d8d4c4",
+    "color2": "#3c4a3e"
+   },
+   "uniform_trousers": {
+    "pattern": "solid",
+    "color": "#2f3b33",
+    "color2": "#2f3b33"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#2f3b33",
+    "color2": "#2f3b33"
+   }
+  },
+  "hat": "baseball_cap"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

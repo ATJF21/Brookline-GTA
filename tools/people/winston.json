@@ -1,0 +1,58 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.66,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.62,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "old_african_male",
+  "eyes": "brown",
+  "hair": "buzz",
+  "hairTint": "#8d8a86",
+  "top": "uniform_shirt",
+  "bottom": "resort_shorts",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "uniform_shirt": {
+    "pattern": "solid",
+    "color": "#8fb0cf",
+    "color2": "#24344f"
+   },
+   "resort_shorts": {
+    "pattern": "solid",
+    "color": "#5b6470",
+    "color2": "#5b6470"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#1c1d20",
+    "color2": "#1c1d20"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#24344f",
+    "color2": "#24344f"
+   }
+  },
+  "hat": "baseball_cap",
+  "carry": "backpack",
+  "facialHair": "mustache",
+  "beardColor": "#a9a6a1"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

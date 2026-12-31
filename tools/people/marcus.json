@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.44,
+  "muscle": 0.5,
+  "weight": 0.4,
+  "height": 0.66,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "young_african_male",
+  "eyes": "brown",
+  "hair": "afro01",
+  "hairTint": "#1a1412",
+  "top": "camp_shirt",
+  "bottom": "baggy_jeans",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "camp_shirt": {
+    "pattern": "tropical",
+    "color": "#c9a44a",
+    "color2": "#7a4a2a"
+   },
+   "baggy_jeans": {
+    "pattern": "solid",
+    "color": "#3a3f49",
+    "color2": "#3a3f49"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#e9e4d8",
+    "color2": "#e9e4d8"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

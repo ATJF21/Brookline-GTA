@@ -65,7 +65,9 @@ static geometry per material. Resolution scales down by itself when a machine fa
 4. **Break-ins, noise, witnesses, police.** Every sound with a place goes through `src/law/law.ts`, which works out who hears it. Sight
    depends on light, distance, posture and speed. A crime counts once a witness has got through on the phone. Peg and Imani live by the
    clock, Chowder the dog hears best of all, neighbours come to their windows, and up to three officers search, chase and arrest.
-5. **Schedules, memory, dialogue** for about 20 named adults. Voice-recording page.
+5. **Schedules, memory, dialogue** for 20 named adults and 6 kinds of stranger. `src/data/plans.ts` says where each person is by the hour, and people
+   who are done for the day walk round the corner and are gone. A `Mind` (`src/people/mind.ts`) keeps what somebody saw or was told, and how they feel.
+   Neighbours who stand together pass it on (`gossip.ts`). Conversations (`talk.ts`) come from JSON files. Voice-recording page in the game.
 6. **The rest of Coolidge Corner:** vehicles, trolleys, the overnight ban, weather, turkeys.
 7. **Brookline High School and the blocks around it.** Open only at night and during breaks. No students, no weapons, no harm
    on school grounds. Invented interiors, never real floor plans or security details.

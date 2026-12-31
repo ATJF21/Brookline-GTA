@@ -1,0 +1,51 @@
+{
+ "lines": {
+  "hello": ["Afternoon. You're not on my route, so you must be new or you must be lost.", "If you're waiting on a check, so is everybody."],
+  "again": ["Still nothing for you. I looked twice.", "You walk almost as much as I do."],
+  "nice": ["Forty thousand steps a day, and that's the first kind word since Beacon Street."],
+  "niceNo": ["Return to sender."],
+  "flirtNo": ["My wife packs my lunch. She'd pack yours too, and you wouldn't like it."],
+  "insult": ["I've been bitten by better."],
+  "threatYes": ["Easy now. It's only mail. Nobody even likes most of it."],
+  "threatNo": ["You're threatening a federal employee in short pants. Think that through."],
+  "bribeYes": ["Well. Postage has gone up."],
+  "bribeNo": ["That's a federal crime, friend. I'd have to deliver my own subpoena."],
+  "robYes": ["The wallet's yours. The mail stays with me. That's the line."],
+  "robNo": ["You'd have to outwalk me, and nobody has since 1998."],
+  "comeYes": ["I'm walking anyway. Fall in."],
+  "comeNo": ["The route's the route."],
+  "go": ["Neither snow nor rain."],
+  "giveYes": ["A delivery for me. That doesn't happen."],
+  "giveNo": ["It needs a stamp and an address."],
+  "helped": ["Appreciate that. The bag's heavier than I am some days."],
+  "hiLike": ["There's my friend at no fixed address."],
+  "hiHate": ["I've got nothing for you, and I'm glad of it."],
+  "hiFear": ["Take what you want, just let me finish the block."],
+  "bye": ["Keep your hands warm.", "On I go."],
+  "tailed": ["Most folks only follow me when it's payday."]
+ },
+ "hub": [
+  ["What's in the bag?", "bag"],
+  ["Who gets the most mail?", "most"],
+  ["Any dogs on the route?", "dogs"],
+  ["Ever carry anything for Carmody?", "carm", "like>=10"]
+ ],
+ "nodes": {
+  "bag": {"say": ["Forty pounds of paper that thinks it's important. And one birthday card. There's always one."], "pick": [["Whose birthday?", "bday"], ["Shorts, in December?", "shorts"]]},
+  "bday": {"say": ["Hal Brodsky's. Sixty-four on Friday. From himself, I think. It's his handwriting."], "pick": [["That's sad.", "sad", "", "flag:bday;fact:halBirthday"], ["That's efficient.", "eff"]]},
+  "sad": {"say": ["So say happy birthday to the man. Costs less than a stamp."]},
+  "eff": {"say": ["That's what I tell myself, too."]},
+  "shorts": {"say": ["My knees haven't been cold since Reagan. They gave up."]},
+  "most": {"say": ["June Park, by weight. Bea, by quality. She still gets letters with ink in them."]},
+  "dogs": {"say": ["Chowder and I have an understanding. I bring him half a croissant, and he pretends I'm not there. It works on any day ending in a croissant."], "pick": [["He likes croissants?", "crois", "", "fact:dog"], ["Smart dog.", "smart"]]},
+  "crois": {"say": ["He'd let you carry the house off, if you left him one."]},
+  "smart": {"say": ["He's the only one on the block who reads people right."]},
+  "carm": {"say": ["I'm not supposed to say who writes to who. So I won't say that half of Larkin gets a letter from the same post office box, offering cash."], "pick": [["What box?", "box", "", "fact:letters"], ["You didn't say it.", "", "", "like+4"]]},
+  "box": {"say": ["Box 41. Same as the tow yard's. You'd think a man would spring for a second box."]}
+ },
+ "news": [
+  [0, "Priya Raman's packages all come from the same candle company. That's a woman who wants to sleep."],
+  [15, "June Park has a key box she hangs on doors. She was eyeing Peg's door the way I eye a loose dog."]
+ ],
+ "want": {"kind": "croissant", "ask": "If you pass the cart: one croissant. Half for me, half for a certain beagle.", "thanks": "You're a good soul. I'll go easy on the mailbox lid.", "like": 18}
+}

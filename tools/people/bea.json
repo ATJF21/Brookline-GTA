@@ -1,0 +1,56 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "neck_scarf"
+  ],
+  "jacket": "overcoat",
+  "gender": 0,
+  "age": 0.88,
+  "muscle": 0.5,
+  "weight": 0.42,
+  "height": 0.38,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "old_caucasian_female",
+  "eyes": "grey",
+  "hair": "toigo_blunt_bob_with_bangs",
+  "hairTint": "#e4e2dc",
+  "top": "silk_blouse",
+  "bottom": "trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "silk_blouse": {
+    "pattern": "solid",
+    "color": "#8fa3b8",
+    "color2": "#8fa3b8"
+   },
+   "overcoat": {
+    "pattern": "solid",
+    "color": "#2f4a43",
+    "color2": "#2f4a43"
+   },
+   "trousers": {
+    "pattern": "solid",
+    "color": "#55504a",
+    "color2": "#55504a"
+   },
+   "neck_scarf": {
+    "pattern": "solid",
+    "color": "#c7772f",
+    "color2": "#c7772f"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

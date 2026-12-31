@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "suit_jacket",
+  "gender": 0,
+  "age": 0.6,
+  "muscle": 0.5,
+  "weight": 0.4,
+  "height": 0.5,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "middleage_caucasian_female",
+  "eyes": "lightblue",
+  "hair": "bob01",
+  "hairTint": "#a98a5c",
+  "top": "silk_blouse",
+  "bottom": "suit_trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "silk_blouse": {
+    "pattern": "solid",
+    "color": "#5a4a6a",
+    "color2": "#5a4a6a"
+   },
+   "suit_jacket": {
+    "pattern": "suiting",
+    "color": "#6d6a66",
+    "color2": "#5c5a56"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#3d3b3a",
+    "color2": "#3d3b3a"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

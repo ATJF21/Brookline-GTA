@@ -1,0 +1,51 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "headphones"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.43,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.58,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "young_caucasian_female",
+  "eyes": "blue",
+  "hair": "ponytail01",
+  "hairTint": "#c49a5a",
+  "top": "oversized_tee",
+  "bottom": "baggy_jeans",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "oversized_tee": {
+    "pattern": "jersey",
+    "color": "#4a6a5a",
+    "color2": "#4a6a5a"
+   },
+   "baggy_jeans": {
+    "pattern": "solid",
+    "color": "#2b2f38",
+    "color2": "#2b2f38"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#d8d4cc",
+    "color2": "#d8d4cc"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

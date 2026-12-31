@@ -1,0 +1,51 @@
+{
+ "lines": {
+  "hello": ["I'm sorry, I'm in a hurry.", "Do I know you? Please say no."],
+  "again": ["You again. Are you with somebody?", "I only have a minute. I always only have a minute."],
+  "nice": ["That's... thank you. Nobody's been nice to me on purpose in a while."],
+  "niceNo": ["What do you want from me?"],
+  "flirtYes": ["Oh. You're serious. I've forgotten how this part goes."],
+  "flirtHot": ["Somewhere with no windows. For dinner, I mean. I've a reason."],
+  "flirtNo": ["You don't want to be near me just now. Trust me."],
+  "insult": ["You're probably right."],
+  "threatYes": ["Did he send you? Tell him I haven't said anything. I haven't!"],
+  "threatNo": ["You're not even the scariest person I'll see today."],
+  "bribeYes": ["Money. It's always money. All right."],
+  "bribeNo": ["I've got money. That's the whole problem."],
+  "robYes": ["Take it! They're all in order. The numbers. Take it, get them away from me."],
+  "robNo": ["Somebody! Please!"],
+  "comeYes": ["Yes. Don't walk fast. Don't look like we're walking fast."],
+  "comeNo": ["I can't be seen with anybody."],
+  "go": ["Of course. I should go in."],
+  "giveYes": ["Why are you being kind to me?"],
+  "giveNo": ["I can't have extra things on me."],
+  "helped": ["Thank you. I'm not usually on the ground."],
+  "hiLike": ["It's you. Good. Stand on that side of me."],
+  "hiHate": ["Leave me alone or I'll scream."],
+  "hiFear": ["Please. I'll do whatever he wants."],
+  "bye": ["You didn't talk to me.", "I have to go. I have to go."],
+  "tailed": ["Who sent you? Who sent you!"]
+ },
+ "hub": [
+  ["Lena. It's Nell, from the night window.", "nell", "!flag:nell", "flag:nell;like+10"],
+  ["You keep looking behind you.", "behind"],
+  ["Tell me about the books.", "books", "flag:nell & like>=20 | fact:books & like>=10"]
+ ],
+ "nodes": {
+  "nell": {"say": ["Nell. Oh God, Nell. You cut your hair. You asked about the receipts, and you were gone in a week."], "pick": [["What was in the receipts?", "rec"], ["Are you all right?", "ok", "", "like+6"]]},
+  "rec": {"say": ["The same car, towed twice in one night, from two streets. I thought it was a typing mistake. I typed it."]},
+  "ok": {"say": ["I have a dental plan. I have a dental plan, and I grind my teeth."]},
+  "behind": {"say": ["Habit."], "pick": [["From what?", "what"], ["There's nobody there.", "nobody", "", "like+4"]]},
+  "what": {"say": ["From working for a man who remembers everybody's birthday."]},
+  "nobody": {"say": ["You looked for me. Thank you. That's a nice thing to do for a person."]},
+  "books": {"say": ["Keep your voice down. There are two. A green one for the town and a gray one for him. The gray one has the signs in it. Which pole, which night."], "pick": [["Where's the gray one?", "where"], ["You could take it to the police.", "police"]]},
+  "where": {"say": ["In the office safe while he's in, and in my bag when he isn't. He says nobody would ever look at me twice. He's right."], "pick": [["Give it to me.", "give", "like>=35"], ["I'd look twice.", "twice", "", "like+8;fact:books"]]},
+  "twice": {"say": ["...Don't say that unless you mean to help."]},
+  "give": {"say": ["Not yet. If it goes missing, he'll know in an hour. When you've got a plan, a real one, come and find me on the bench at half past twelve."], "pick": [["I'll have a plan.", "", "", "fact:books;fact:lena;like+5"]]},
+  "police": {"say": ["Sergeant Quan's mother got a ham at Christmas. I don't know if it means anything. That's what's so clever about hams."], "pick": [["Where's the gray one?", "where"]]}
+ },
+ "news": [
+  [0, "It's nothing. It's the pollen."],
+  [20, "The yard dog's name is Biscuit. He's not mean. He's just never been asked."]
+ ]
+}

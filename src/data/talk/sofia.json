@@ -1,0 +1,52 @@
+{
+ "lines": {
+  "hello": ["Move a little left. You're blocking the letter I'm looking at.", "That brick wants a ghost sign on it. Something with a pointing hand."],
+  "again": ["You've got a good silhouette. I'd paint you two feet high.", "Hey, you. Still upright."],
+  "nice": ["Careful. I trade in that. I once got a couch for a compliment."],
+  "niceNo": ["That paint's dry."],
+  "flirtYes": ["Oh, you're trouble. What color, though?", "Keep going. I'm deciding on the font."],
+  "flirtHot": ["Come by when I'm up a ladder. I'm more interesting with altitude."],
+  "flirtNo": ["Cute. Needs a second coat."],
+  "insult": ["I'll put that on a sign. Spelled right, even."],
+  "threatYes": ["Okay. Okay, easy. Hands are full of paint, see?"],
+  "threatNo": ["I work forty feet up on a plank. You don't scare me at ground level."],
+  "bribeYes": ["Gold leaf costs what it costs. I was looking at the brick."],
+  "bribeNo": ["I'm broke by choice, sweetheart."],
+  "robYes": ["Fine! It's paint money. I hope you get lead poisoning."],
+  "robNo": ["Try it. I've got a putty knife and nothing to lose."],
+  "comeYes": ["Sure. I'll read you the walls."],
+  "comeNo": ["I'm waiting on the light."],
+  "go": ["I'll be looking at bricks."],
+  "giveYes": ["Oh, that's a good shape. Thank you."],
+  "giveNo": ["Wrong color."],
+  "helped": ["Thanks. I fall off things for a living."],
+  "hiLike": ["Hey! Stand there. Perfect. I missed that outline."],
+  "hiHate": ["I'd paint over you."],
+  "hiFear": ["Don't. Please don't."],
+  "bye": ["Look up more.", "See you on the wall."],
+  "tailed": ["Are you following me or my brush?"]
+ },
+ "hub": [
+  ["What do you paint?", "paint"],
+  ["Know anything about these parking signs?", "signs"],
+  ["You used to live with June?", "june"]
+ ],
+ "nodes": {
+  "paint": {"say": ["Signs. By hand. Every letter on Harvard Street with a tail on it is mine."], "pick": [["Why not print them?", "print"], ["Paint me one.", "one", "like>=12"]]},
+  "print": {"say": ["Because a printed sign tells you something, and a painted sign means it."]},
+  "one": {"say": ["What would it say?"], "pick": [["Nobody home.", "nobody", "", "like+5"], ["Beware of Nell.", "nell", "", "like+7"]]},
+  "nobody": {"say": ["Ha. That's either sad or useful."]},
+  "nell": {"say": ["Red on cream, with a shadow. I'd hang it in my own kitchen."]},
+  "signs": {"say": ["The No Parking ones? They're wrong. The P is wrong. Town signs are Highway Gothic. That one there is somebody's laptop."], "pick": [["You can tell from here?", "tell", "", "fact:signs;fact:font"], ["You're fun at parties.", "party"]]},
+  "tell": {"say": ["I can tell from a moving bus. Whoever made it squashed the letters to fit. A real sign shop would sooner die."]},
+  "party": {"say": ["I'm fun at one kind of party. There are nine of us."]},
+  "june": {"say": ["Two years. She labels milk. I painted a jungle on the fridge, and she charged me for the milk's emotional distress."], "pick": [["You miss it?", "miss"], ["Who won?", "won"]]},
+  "miss": {"say": ["She sang in the shower. Contracts, mostly. ...Yeah, a bit."]},
+  "won": {"say": ["The landlord."]}
+ },
+ "news": [
+  [0, "Marcus has a whole song about a parking ticket. The bridge is just him sighing."],
+  [15, "The fire escape on the west flats comes down lower than it should. I've sat up there. Best light in Brookline."]
+ ],
+ "want": {"kind": "pictureOil", "ask": "There's a gilt frame I dream about. Somebody's got it around a terrible oil painting. If you ever meet that painting, introduce us.", "thanks": "Oh no, it's even worse up close. I love it. Take this, and don't tell me whose wall is empty.", "like": 35, "do": "cash+60"}
+}

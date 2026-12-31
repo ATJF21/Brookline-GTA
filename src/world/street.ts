@@ -29,7 +29,7 @@ export function buildStreet(b: Builder) {
   for (const f of S.flats) flats(b, f);
   for (const d of S.distance) distant(b, d.x, d.z, d.y);
   // Boards across the street and alley ends.
-  for (const x of [X0, X1]) { boards(b, x, -8.6, 8.6, S.boards); boards(b, x, S.alley.z[0], S.alley.z[1], S.boards); }
+  for (const x of [X0, X1]) { boards(b, x, -4.5, 4.5, S.boards); boards(b, x, S.alley.z[0], S.alley.z[1], S.boards); for (const s of [-1, 1] as const) corner(b, x, s, S.boards); }
   // Back fence, with an open gap to the alley.
   fence(b, L.x[0] - .2, -7.6, L.back, 1.85); fence(b, -6.5, L.x[1] + .2, L.back, 1.85);
   shed(b); for (const [x, z, seed] of S.trees) tree(b, x, z, seed);
@@ -89,6 +89,12 @@ function distant(b: Builder, [x0, x1]: [number, number], [z0, z1]: [number, numb
 function boards(b: Builder, x: number, z0: number, z1: number, h: number) {
   const s = Math.sign(x); b.box('planks', x - .04, -.05, z0, x + .04, h, z1, { tint: 0x8fae96 }); b.solidBox(x + s * .04, h, z0, x + s * .5, h + 6, z1);
   for (let z = z0 + .1; z < z1; z += 1.2) b.box('planks', x + s * .04, 0, z, x + s * .13, h - .1, z + .09, { solid: false });
+}
+/** The way round the corner, for people on foot: through a gap in the boards, along the end of the flats, and out of sight. */
+function corner(b: Builder, x: number, s: 1 | -1, h: number) {
+  const o = Math.sign(x), box = (x0: number, z0: number, x1: number, z1: number) => { b.box('planks', Math.min(x0, x1), -.05, Math.min(z0, z1), Math.max(x0, x1), h, Math.max(z0, z1), { tint: 0x8fae96 }); b.solidBox(Math.min(x0, x1), h, Math.min(z0, z1), Math.max(x0, x1), h + 6, Math.max(z0, z1)); };
+  b.box('sidewalk', Math.min(x, x + o * 8), -.5, Math.min(s * 4.3, s * 14), Math.max(x, x + o * 8), YARD - .004, Math.max(s * 4.3, s * 14), { tint: 0xe4e1da });
+  box(x - o * .04, s * 7.02, x + o * .04, s * 8.62); box(x, s * 4.42, x + o * 2.9, s * 4.5); box(x + o * 2.9, s * 4.42, x + o * 2.98, s * 11); box(x + o * 2.9, s * 11, x + o * 8, s * 10.92); box(x, s * 13.9, x + o * 8, s * 13.98);
 }
 function fence(b: Builder, x0: number, x1: number, z: number, h: number) {
   const n = Math.round((x1 - x0) / .14), w = (x1 - x0) / n, r = rng(Math.round(x0 * 10));

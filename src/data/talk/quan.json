@@ -1,0 +1,25 @@
+{
+ "lines": {
+  "nice": ["Appreciated. Move along."],
+  "niceNo": ["Uh huh."],
+  "flirtNo": ["I'm in uniform. So, no."],
+  "insult": ["I'll pretend that was the wind."],
+  "threatNo": ["That's a crime, right there. Turn around."],
+  "bribeNo": ["Put that away right now, and I'll pretend it's a parking ticket."],
+  "robNo": ["Are you out of your mind?"],
+  "comeNo": ["That's not how this works."],
+  "giveYes": ["Can't accept that. ...Fine. Thanks."],
+  "giveNo": ["No, thank you."],
+  "bye": ["Have a safe night."],
+  "hiHate": ["I know your face."],
+  "hiLike": ["Evening. Staying out of trouble?"],
+  "helped": ["I had it. But thanks."]
+ },
+ "hub": [
+  ["You know Whit Carmody?", "carm"]
+ ],
+ "nodes": {
+  "carm": {"say": ["Everybody knows Whit. He paid for the rink. He sent my mother a ham."], "pick": [["What did he want for it?", "ham"]]},
+  "ham": {"say": ["...You know, I never asked. That's a strange question to only think of now."]}
+ }
+}

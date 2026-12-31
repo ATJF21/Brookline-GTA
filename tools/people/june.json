@@ -1,0 +1,51 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "watch_gold"
+  ],
+  "jacket": "suit_jacket",
+  "gender": 0,
+  "age": 0.46,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.52,
+  "african": 0,
+  "asian": 1,
+  "caucasian": 0,
+  "skin": "young_asian_female",
+  "eyes": "darkbrown",
+  "hair": "toigo_blunt_bob",
+  "hairTint": "#120f0f",
+  "top": "silk_blouse",
+  "bottom": "pencil_skirt_midi",
+  "shoes": "heels",
+  "garmentStyles": {
+   "silk_blouse": {
+    "pattern": "solid",
+    "color": "#f0e7dc",
+    "color2": "#f0e7dc"
+   },
+   "suit_jacket": {
+    "pattern": "suiting",
+    "color": "#a83a4a",
+    "color2": "#8f2f3e"
+   },
+   "pencil_skirt_midi": {
+    "pattern": "solid",
+    "color": "#2a2830",
+    "color2": "#2a2830"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

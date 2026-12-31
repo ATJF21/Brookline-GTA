@@ -1,0 +1,50 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.58,
+  "muscle": 0.7,
+  "weight": 0.62,
+  "height": 0.63,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "middleage_african_male",
+  "eyes": "brown",
+  "hair": "short04",
+  "hairTint": "#1d1715",
+  "top": "oversized_tee",
+  "bottom": "cargo_pants",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "oversized_tee": {
+    "pattern": "jersey",
+    "color": "#8a5a2a",
+    "color2": "#8a5a2a"
+   },
+   "cargo_pants": {
+    "pattern": "solid",
+    "color": "#33343a",
+    "color2": "#33343a"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#26304a",
+    "color2": "#26304a"
+   }
+  },
+  "hat": "baseball_cap"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

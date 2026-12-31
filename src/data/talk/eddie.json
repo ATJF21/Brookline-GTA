@@ -1,0 +1,50 @@
+{
+ "lines": {
+  "hello": ["Uh, hey. I'm not towing anybody. It's just the vest.", "Sorry. I mean, hi. Sorry."],
+  "again": ["Hey. You still don't have a car, right? Good. That's good.", "Gus says I shouldn't talk to people. Hi."],
+  "nice": ["Really? Wow. I'm going to think about that all night."],
+  "niceNo": ["I probably deserve that."],
+  "flirtNo": ["Oh! Um. Oh, wow. No. Thank you. Sorry."],
+  "insult": ["Yeah. I know."],
+  "threatYes": ["Okay okay okay. I didn't see you. I'm really good at not seeing things."],
+  "threatNo": ["Gus! Gus, there's somebody!"],
+  "bribeYes": ["For real? I mean, yeah. I never saw you."],
+  "bribeNo": ["I don't want any more of that kind of money."],
+  "robYes": ["Take it! I didn't even want it!"],
+  "robNo": ["No! It's my mom's rent!"],
+  "comeYes": ["Okay! Can we get a roll?"],
+  "comeNo": ["I'd better stay by the truck. Where the truck'll be."],
+  "go": ["Oh. Okay. Bye."],
+  "giveYes": ["For me? Seriously?"],
+  "giveNo": ["I'd just break it."],
+  "helped": ["Thanks. I'm okay. I fall a lot."],
+  "hiLike": ["Hey! You came back!"],
+  "hiHate": ["Please don't yell at me."],
+  "hiFear": ["I'll give you whatever. Please."],
+  "bye": ["Okay, bye. Drive safe. I mean, walk.", "See ya."],
+  "tailed": ["Is that... are you behind me? Did I do something?"]
+ },
+ "hub": [
+  ["First job?", "job"],
+  ["What's the ladder for?", "ladder"],
+  ["I know about the signs, Eddie.", "know", "fact:signs", "flag:know"]
+ ],
+ "nodes": {
+  "job": {"say": ["Six weeks. Gus is great. He lets me do the lights. I just thought it'd be more, you know. Helping people who broke down."], "pick": [["You could quit.", "quit"], ["And instead?", "instead"]]},
+  "quit": {"say": ["Mr. Carmody paid my mom's back rent. He didn't even ask. He just did it, and then he told me he did it."]},
+  "instead": {"say": ["Instead there was a doll in the back of one. In a car seat. Buckled."]},
+  "ladder": {"say": ["What ladder? I don't... oh. That. Gutters."], "pick": [["At three in the morning?", "three"], ["Sure, Eddie.", "sure", "", "like+4"]]},
+  "three": {"say": ["They're, um. Quieter then."], "pick": [["I know about the signs, Eddie.", "know", "", "flag:know"]]},
+  "sure": {"say": ["Thanks. You're nice. Please don't be nice to me."]},
+  "know": {"say": ["I didn't make them! They're in the bag when I get there. I put them up at midnight and take them down before it gets light. I say sorry to every pole."], "pick": [["Why don't you stop?", "stop"], ["Who makes them?", "makes"]]},
+  "stop": {"say": ["I don't know how. Do you know how? How do people stop?"], "pick": [["You tell somebody. You just did.", "told", "", "fact:eddie;like+15"], ["You don't. You get used to it.", "used", "", "like-10"]]},
+  "told": {"say": ["...Huh. Yeah. I guess I did. If you ever need a sign to be somewhere else, I've got the ladder."]},
+  "used": {"say": ["I don't want to get used to it."]},
+  "makes": {"say": ["I don't know. They're warm, though. When I pick up the bag. Like out of a printer."], "pick": [["Why don't you stop?", "stop"]]}
+ },
+ "news": [
+  [0, "Roz leaves me a roll on the step sometimes. She thinks I don't know it's her."],
+  [20, "Gus sleeps in the truck from three to four. I could drive a car right past him. I mean, I wouldn't."]
+ ],
+ "want": {"kind": "flashlight", "ask": "I dropped my flashlight down a storm drain. Gus says it's coming out of my check. You haven't seen one lying around?", "thanks": "Oh man. Oh, thank you. I hate the dark, don't tell Gus. I owe you, okay? A real one.", "like": 30, "do": "fact:eddie"}
+}

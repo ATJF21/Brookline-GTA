@@ -1,0 +1,55 @@
+{
+ "lines": {
+  "nice": ["Well. Somebody raised you.", "Flattery. I was married to a salesman, dear, I know the smell of it. Go on."],
+  "niceNo": ["Save it for the judge."],
+  "flirtNo": ["I have a cane somewhere. Do not make me find it.", "Forty-one years with Frank and he never once winked at me. Neither will you."],
+  "insult": ["I beg your pardon! In front of my own house!", "My mother would have washed that mouth with lye."],
+  "threatYes": ["All right. All right. There is no need for that. I did not see a thing."],
+  "threatNo": ["You are threatening me? On Larkin Street? Sit down before you hurt yourself."],
+  "bribeYes": ["Well, the gutters do need doing. I suppose I was looking the other way."],
+  "bribeNo": ["Put that away. I am a homeowner."],
+  "robYes": ["Take it, take it! It is only the bridge money!"],
+  "robNo": ["Over my dead body, and I have already bought the plot!"],
+  "comeYes": ["A walk? With my hip? Oh, why not. Slowly."],
+  "comeNo": ["With you? Where? No."],
+  "go": ["Good. My feet hurt."],
+  "giveYes": ["For me? Well now. Frank never brought me anything but receipts."],
+  "giveNo": ["And what would I do with that?"],
+  "helped": ["Bless you. Bless you. My hip thanks you too."],
+  "hiLike": ["There you are. I was starting to talk to the broom.", "Oh good, it's you. Stand up straight."],
+  "hiHate": ["You have some nerve on that sidewalk."],
+  "hiFear": ["Please. I am an old woman. What do you want?"],
+  "bye": ["Mind the third step.", "Go on, then. Button up."],
+  "tailed": ["Are you following me? I walk at four miles a week. Find somebody faster."]
+ },
+ "hub": [
+  ["Nice house.", "house", "!flag:house", "flag:house"],
+  ["What's with the No Parking signs?", "signs", "!fact:signs"],
+  ["Who's always sweeping next door?", "hal"],
+  ["Tell me about Frank.", "frank", "like>=15"]
+ ],
+ "nodes": {
+  "house": {"say": ["1908. Two families, one roof, and I have painted every inch of it. People ring my bell and ask what I would take for it."], "pick": [["Who wants to buy it?", "june"], ["What would you take for it?", "price"], ["It suits you.", "suits", "", "like+6"]]},
+  "june": {"say": ["June Park. Red jacket, telephone growing out of her ear. She has a client who will pay cash. I asked who. She said he likes his privacy."], "pick": [["Sounds like Carmody.", "carmody", "", "flag:june"], ["Would you sell?", "sell"]]},
+  "carmody": {"say": ["Whit Carmody? He sent a ham at Christmas. I sent it back. A man does not send you a ham unless he wants something."]},
+  "sell": {"say": ["They will carry me out of it feet first, and even then I shall complain about the carrying."]},
+  "price": {"say": ["An apology from every person who ever parked across my drive. In writing."], "pick": [["I'll start. I'm sorry.", "sorry", "", "like+8"], ["That's not how houses work.", "", "", "like-2"]]},
+  "sorry": {"say": ["Ha! One down. Four thousand to go."]},
+  "suits": {"say": ["It creaks and it is cold in the mornings. So, yes."]},
+  "signs": {"say": ["They come up like mushrooms. Tuesday there was one by the hydrant. Wednesday it was by the elm, and six cars were gone."], "pick": [["You're saying they move?", "move", "", "fact:signs"], ["Signs don't walk.", "walk"]]},
+  "move": {"say": ["I am saying I have looked out of that window for forty years and I know where things belong. Ask Abby Stein. She writes it all down."]},
+  "walk": {"say": ["Neither do I, much. And yet here I am at the curb."], "pick": [["Fair enough. So they move.", "move", "", "fact:signs"]]},
+  "hal": {"say": ["Hal Brodsky. He sweeps his leaves onto my walk, and I sweep them back. We have not spoken since the Olympics."], "pick": [["Which Olympics?", "olym"], ["Want me to talk to him?", "peace", "!flag:peace"]]},
+  "olym": {"say": ["The one with the bobsled. He said I had a loud broom."]},
+  "peace": {"say": ["You may tell him that if he keeps to his side of the crack, I will keep to mine. That is my final offer."], "pick": [["I'll tell him.", "", "", "flag:peace;fact:peace;like+4"], ["Tell him yourself.", "tellhim"]]},
+  "tellhim": {"say": ["I would, but we are not speaking."]},
+  "frank": {"say": ["Sold adding machines. Terrible singer. We were married on the fourteenth of June and it rained so hard the cake floated."], "pick": [["The fourteenth of June.", "june14", "", "known:alarm;note:You know the alarm code now: 0614."], ["I'm sorry he's gone.", "gone", "", "like+6"]]},
+  "june14": {"say": ["I use it for everything. Bank, telephone, the little box in the hall. How else would a person remember?"]},
+  "gone": {"say": ["Eleven years. The house still leaves room for him."]}
+ },
+ "news": [
+  [0, "Imani upstairs works nights at the clinic and still pays the rent early. I have never had a tenant like it."],
+  [10, "Bea Lindqvist takes the bench at nine. If you want to know anything about anybody, bring a crossword."],
+  [30, "The spare key is under the mat. I know. Everybody tells me."]
+ ]
+}

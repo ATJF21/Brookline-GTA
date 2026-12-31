@@ -1,0 +1,54 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "biker_vest",
+  "gender": 0,
+  "age": 0.5,
+  "muscle": 0.55,
+  "weight": 0.5,
+  "height": 0.55,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "young_caucasian_female2",
+  "eyes": "green",
+  "hair": "long01",
+  "hairTint": "#3a2118",
+  "top": "singlet",
+  "bottom": "baggy_jeans",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "singlet": {
+    "pattern": "rib",
+    "color": "#d9d2c0",
+    "color2": "#d9d2c0"
+   },
+   "baggy_jeans": {
+    "pattern": "solid",
+    "color": "#5a6f86",
+    "color2": "#5a6f86"
+   },
+   "biker_vest": {
+    "pattern": "leather",
+    "color": "#3b2a22",
+    "color2": "#3b2a22"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#b7452f",
+    "color2": "#b7452f"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

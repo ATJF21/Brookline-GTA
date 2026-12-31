@@ -1,0 +1,50 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "suit_jacket",
+  "gender": 0,
+  "age": 0.62,
+  "muscle": 0.5,
+  "weight": 0.5,
+  "height": 0.42,
+  "african": 0,
+  "asian": 1,
+  "caucasian": 0,
+  "skin": "middleage_asian_female",
+  "eyes": "brown",
+  "hair": "toigo_inverted_bob",
+  "hairTint": "#2a2422",
+  "top": "silk_blouse",
+  "bottom": "suit_trousers",
+  "shoes": "loafers",
+  "garmentStyles": {
+   "silk_blouse": {
+    "pattern": "solid",
+    "color": "#7a9a94",
+    "color2": "#7a9a94"
+   },
+   "suit_jacket": {
+    "pattern": "suiting",
+    "color": "#33403f",
+    "color2": "#33403f"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#33403f",
+    "color2": "#33403f"
+   }
+  },
+  "carry": "handbag"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

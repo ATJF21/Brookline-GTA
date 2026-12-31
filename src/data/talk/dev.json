@@ -1,0 +1,49 @@
+{
+ "lines": {
+  "hello": ["Is that your vehicle? No? Then have a lovely day.", "I don't make the rules. I carry a small printer for them."],
+  "again": ["Still no vehicle? You're my favorite kind of citizen.", "Two hours means two hours. I say it in my sleep."],
+  "nice": ["Nobody has ever said that to the uniform. Can I write it down?"],
+  "niceNo": ["That's a violation of my peace."],
+  "flirtNo": ["Ma'am. I'm chalking."],
+  "insult": ["Noted. Fourteen today. You're the first without a car."],
+  "threatYes": ["Take it easy. I'll void it. I'll void all of them."],
+  "threatNo": ["Threatening an enforcement agent is two hundred dollars. I can print that."],
+  "bribeYes": ["The printer jams sometimes. It's jamming now."],
+  "bribeNo": ["That's not enough to jam a printer."],
+  "robYes": ["Okay! It's all quarters! It's nothing but quarters!"],
+  "robNo": ["I have a radio! I have a radio and a whistle!"],
+  "comeYes": ["I've got a beat to walk. You may walk it."],
+  "comeNo": ["I'm mid-block."],
+  "go": ["Resume your business."],
+  "giveYes": ["For me? People usually throw things."],
+  "giveNo": ["I'd have to log that."],
+  "helped": ["Thank you. Most people just honk."],
+  "hiLike": ["Oh, hello! I was hoping it was you and not a sedan."],
+  "hiHate": ["I have you written down."],
+  "hiFear": ["I'll look the other way. I'm looking the other way right now."],
+  "bye": ["Read the sign. Whichever sign.", "Mind the hydrant."],
+  "tailed": ["You've been behind me since the hydrant. I notice hydrants."]
+ },
+ "hub": [
+  ["Everybody hates you, huh?", "hate"],
+  ["Who puts the signs up?", "signs"],
+  ["Ever let one go?", "let"]
+ ],
+ "nodes": {
+  "hate": {"say": ["A woman once wrote me a poem. Four verses. Every rhyme was about my mother."], "pick": [["Was it good?", "poem"], ["Why do it?", "why"]]},
+  "poem": {"say": ["The third verse was very strong."]},
+  "why": {"say": ["I like it when the bus gets through. That's all. The bus comes, the lane's clear, an old man gets on. I did that."]},
+  "signs": {"say": ["Town crew. Tuesdays. With a permit number on the back. Every sign has a number."], "pick": [["Do these have numbers?", "num"], ["What if one doesn't?", "ifnot"]]},
+  "num": {"say": ["I, ah. I've not looked at the back. Why would I look at the back?"], "pick": [["Look at the back, Dev.", "look", "", "fact:signs;fact:dev;flag:look;like+3"], ["Never mind.", ""]]},
+  "ifnot": {"say": ["Then it's not a sign. It's a picture of a sign. And I've written tickets for a picture. ...That's a bad thought. Why did you give me that thought?"], "pick": [["Look at the back.", "look", "", "fact:signs;fact:dev;flag:look"]]},
+  "look": {"say": ["I'm going to look at the back. When nobody's watching. If I'm wrong I'll owe you an apology, and if you're right I'll owe one to about six hundred people."]},
+  "let": {"say": ["Once. There was a man asleep in the front seat with a birthday cake on his lap. I put a quarter in for him."], "pick": [["You're a softie, Dev.", "soft", "", "like+6"], ["That's against the rules.", "rules"]]},
+  "soft": {"say": ["Please don't tell the tow drivers."]},
+  "rules": {"say": ["I wrote myself a ticket. I paid it, too."]}
+ },
+ "news": [
+  [0, "Gus Tavares moved a cone last week. MY cone. I know he did it."],
+  [15, "The ban runs overnight, and the trucks are here the minute it starts. The very minute. How do they know which block?"]
+ ],
+ "want": {"kind": "duck", "ask": "This'll sound odd. My daughter lost her bath duck, a yellow one, and nobody in our flat has slept since.", "thanks": "That's him! That's the exact... it doesn't matter where you got it. Consider your next ticket a warning. Your next ten.", "like": 35, "do": "hush"}
+}

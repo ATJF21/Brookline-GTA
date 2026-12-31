@@ -49,7 +49,7 @@ export class Ragdoll implements Limp {
   }
   /** Read the bodies back after the physics step. */
   step(dt: number) {
-    this.age += dt; let fast = 0; for (const l of this.limbs) { l.p0.copy(l.p1); l.q0.copy(l.q1); const t = l.body.translation(), r = l.body.rotation(), v = l.body.linvel(); l.p1.set(t.x, t.y, t.z); l.q1.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.hypot(v.x, v.y, v.z)); }
+    this.age += dt; let fast = 0; for (const l of this.limbs) { l.p0.copy(l.p1); l.q0.copy(l.q1); const t = l.body.translation(), r = l.body.rotation(), v = l.body.linvel(); /* A crowd standing on somebody must not press them into the road. */ if (t.y < .03) { t.y = .05; l.body.setTranslation(t, true); l.body.setLinvel({ x: v.x * .5, y: Math.max(0, v.y), z: v.z * .5 }, true); } l.p1.set(t.x, t.y, t.z); l.q1.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.hypot(v.x, v.y, v.z)); }
     const v = this.chest.body.linvel(), d = Math.hypot(v.x - this.vel.x, v.y - this.vel.y + 9.81 * dt, v.z - this.vel.z); if (this.age > .05) this.knock = Math.max(this.knock, d); this.vel.set(v.x, v.y, v.z); this.still = fast < .35 ? this.still + dt : Math.max(0, this.still - dt * 2);
     if (this.still > 1.2 && !this.chest.body.isSleeping()) for (const l of this.limbs) l.body.sleep();
   }

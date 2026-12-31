@@ -1,0 +1,28 @@
+{
+ "lines": {
+  "nice": ["Appreciated. Move along."],
+  "niceNo": ["Uh huh."],
+  "flirtNo": ["I'm in uniform. So, no."],
+  "insult": ["I'll pretend that was the wind."],
+  "threatNo": ["That's a crime, right there. Turn around."],
+  "bribeNo": ["Put that away right now, and I'll pretend it's a parking ticket."],
+  "robNo": ["Are you out of your mind?"],
+  "comeNo": ["That's not how this works."],
+  "giveYes": ["Can't accept that. ...Fine. Thanks."],
+  "giveNo": ["No, thank you."],
+  "bye": ["Have a safe night."],
+  "hiHate": ["I know your face."],
+  "hiLike": ["Evening. Staying out of trouble?"],
+  "helped": ["I had it. But thanks."]
+ },
+ "hub": [
+  ["Quiet night?", "quiet"],
+  ["What happens if somebody parks here overnight?", "ban"]
+ ],
+ "nodes": {
+  "quiet": {"say": ["It was. Then I got four letters from Ms. Stein. She numbers them."], "pick": [["You answer them?", "ans"]]},
+  "ans": {"say": ["Somebody pays that much attention, the least you can do is write back."]},
+  "ban": {"say": ["Then somebody calls a truck, and in the morning somebody calls me. I've never once met a happy person in that story."], "pick": [["Ever check the signs?", "chk", "", "fact:oseiSigns"]]},
+  "chk": {"say": ["The signs? They're signs. ...You've got a look. What do you know about the signs?"]}
+ }
+}

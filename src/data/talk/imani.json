@@ -1,0 +1,53 @@
+{
+ "lines": {
+  "nice": ["Okay, thank you. You can stay.", "That's sweet. Stand on one leg and say it again."],
+  "niceNo": ["Don't."],
+  "flirtYes": ["Oh, we're doing this? Mid-lap?", "Smooth. Your left shoulder's still up around your ear, but smooth."],
+  "flirtHot": ["Buy me a coffee sometime when I'm not sweating. I mean it."],
+  "flirtNo": ["I'm on a clock here. Nice try, though."],
+  "insult": ["Wow. Who hurt you? And where, exactly? I could treat it."],
+  "threatYes": ["Okay. Okay! I'm leaving, I saw nothing."],
+  "threatNo": ["You want to try that on somebody who moves two hundred pound men for a living?"],
+  "bribeYes": ["This is going in my student loans and we never spoke."],
+  "bribeNo": ["No. Ew. No."],
+  "robYes": ["Take it, it's nine dollars and a gym card!"],
+  "robNo": ["You have to catch me first!"],
+  "comeYes": ["Cooldown walk? Sure. Keep up."],
+  "comeNo": ["I've got laps."],
+  "go": ["Yep. Drink some water."],
+  "giveYes": ["For me? That's really nice."],
+  "giveNo": ["I'd just have to carry it."],
+  "helped": ["Thanks. I'm usually the one doing that."],
+  "hiLike": ["Hey you! Jog with me. No? Okay."],
+  "hiHate": ["Nope. Not talking to you."],
+  "hiFear": ["Please just leave me alone."],
+  "bye": ["Later! Stretch!", "Bye. Hydrate."],
+  "tailed": ["You know I can hear you breathing back there, right?"]
+ },
+ "hub": [
+  ["How many laps is that?", "laps"],
+  ["What's it like living with Peg?", "peg"],
+  ["My knee's been bad.", "knee", "!flag:knee"],
+  ["What's with you and Marcus?", "marcus", "like>=10"]
+ ],
+ "nodes": {
+  "laps": {"say": ["Eleven. Or I've counted one twice. The street's sixty-eight meters, so basically I'm a hamster."], "pick": [["Run on Beacon like everyone else.", "beacon"], ["I'll count for you.", "count", "", "like+5"]]},
+  "beacon": {"say": ["On Beacon you stop for the trolley, the lights, and people you went on one date with."]},
+  "count": {"say": ["See, that's a friend. You start at twelve."]},
+  "peg": {"say": ["She pretends she can't hear the TV and then tells me the plot. I rub her hip on Sundays and she takes twenty off the rent."], "pick": [["She locks up at night?", "locks"], ["That's a good deal.", "deal", "", "like+3"]]},
+  "locks": {"say": ["Every night at ten like a submarine. Doors, lights, then the alarm beeps four times. Why?"], "pick": [["Just curious. Neighborhood stuff.", "curious"], ["No reason.", "", "", "like-4"]]},
+  "deal": {"say": ["It's the best deal in Brookline. Don't you dare tell anybody."]},
+  "curious": {"say": ["Uh huh. Ask Abby Stein to join the watch, then. They have a binder."]},
+  "knee": {"say": ["Which side? Inside or outside? Does it click?"], "pick": [["Inside. It clicks.", "clicks", "", "flag:knee;like+4;heal"], ["It's fine, forget it.", "fine"]]},
+  "clicks": {"say": ["Okay, hold still. Push against my hand. There. Now it'll hold you. That's a hundred and forty dollars, or one favor."]},
+  "fine": {"say": ["That's what everybody says on the way to surgery."]},
+  "marcus": {"say": ["What? Nothing. He plays on the bench when I run. That's his bench. It's a public bench."], "pick": [["You run slower past that bench.", "slow", "", "like+4;flag:marcus"], ["He should learn another song.", "song"]]},
+  "slow": {"say": ["That's a pacing strategy. Do not say anything to him. Or do. No. Don't."]},
+  "song": {"say": ["He would if somebody gave him something to play it on. He's been singing to a box since his guitar got towed. In the car. With the car."]}
+ },
+ "news": [
+  [0, "Priya comes home from the ER at seven thirty and buys the biggest coffee Tomás has. Don't talk to her before it."],
+  [15, "Chowder's a softie. Give him food and he's yours for life. Do not tell Peg I said that."],
+  [30, "I sleep in the back room with earplugs in. Peg snores through two floors."]
+ ]
+}

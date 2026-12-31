@@ -32,6 +32,8 @@ export class Fighter {
 
   // ---- giving
   /** Turn to face a way for a while. */
+  /** Somebody helps them up. */
+  rouse() { if (this.rag && !this.cold) this.out = 0; }
   square(yaw: number, len = .7) { this.aim = yaw; this.aimFor = len; }
   /** The next punch in the run: jab, cross, hook. */
   punch() { if (this.blow) { if (this.blow.t > this.blow.spec.hit * .6) this.queued = 'jab'; return; } this.start((['jab', 'cross', 'hook'] as const)[this.since < .5 ? this.combo : 0]); }

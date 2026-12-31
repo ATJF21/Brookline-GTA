@@ -1,0 +1,58 @@
+{
+ "lines": {
+  "sold": ["Careful, it's hot. It's meant to be hot.", "There you go. Black as a tow truck's heart.", "One coffee. Don't let the lid fool you."],
+  "soldFood": ["Roz made that at four this morning. Respect it.", "One croissant. Mind the crumbs, they're wages."],
+  "hello": ["Coffee? You have a coffee face.", "Morning, afternoon, it's all the same to the beans. What'll it be?"],
+  "again": ["Back already. That's a good cup or a bad day.", "Same again?"],
+  "nice": ["You say that, you get the fresh pot.", "Now see, this is why I get up at five."],
+  "niceNo": ["Compliments don't fix it."],
+  "flirtNo": ["I'm married to this cart, and she's jealous.", "Ha! Roz would laugh for a week. No. But thank you."],
+  "insult": ["Hey. I know where your coffee's been. Think about that."],
+  "threatYes": ["Take whatever you want. It's coffee. It's only coffee."],
+  "threatNo": ["Two hundred degrees, this water. Say it again."],
+  "bribeYes": ["I sell coffee. I don't sell stories. Not today, anyway."],
+  "bribeNo": ["I give away gossip for free. Why would I charge you to stop?"],
+  "robYes": ["Okay! The drawer sticks, pull it left! Take it!"],
+  "robNo": ["From a coffee cart? What's the matter with you?"],
+  "comeYes": ["Five minutes. If the cart rolls away, you chase it."],
+  "comeNo": ["And who minds the cart?"],
+  "go": ["Back to work, then."],
+  "giveYes": ["For me? People usually only bring me cups."],
+  "giveNo": ["Not on the counter, please."],
+  "helped": ["You're a good one. Next cup is strong."],
+  "hiLike": ["My favorite customer! Don't tell the others I said that. Or do."],
+  "hiHate": ["Cart's closed. For you."],
+  "hiFear": ["Please. I don't want any trouble at the cart."],
+  "bye": ["Watch the lid, it lies.", "Tell your friends. Tell your enemies, they drink more."],
+  "tailed": ["You're following me? I sell coffee. I'll be right there tomorrow."]
+ },
+ "hub": [
+  ["How's the cart doing?", "cart"],
+  ["What do you hear?", "hear"],
+  ["You and Roz from the bakery?", "roz"],
+  ["Anybody out here at night?", "night", "like>=10"]
+ ],
+ "nodes": {
+  "cart": {"say": ["Better than the restaurant. The restaurant had walls, and the walls had rent. This has wheels."], "pick": [["What happened to the restaurant?", "rest"], ["Smart.", "smart", "", "like+3"]]},
+  "rest": {"say": ["My deliveries came at three in the morning. My deliveries got towed at three in the morning. Forty-one times."], "pick": [["Carmody.", "carm"], ["Couldn't you park somewhere legal?", "legal"]]},
+  "legal": {"say": ["It was legal at midnight. That's the thing. It was legal at midnight."], "pick": [["And at three there was a sign.", "carm", "", "fact:signs"]]},
+  "carm": {"say": ["He sent flowers when I closed. Big ones. The card said, sorry for your loss."]},
+  "smart": {"say": ["Tell my accountant. Actually don't, he thinks I'm still in Portugal."]},
+  "hear": {"say": ["Everything. People talk to their coffee, not to me, but I'm standing right behind it."], "pick": [["Who should I know on this street?", "know"], ["What do they say about me?", "me"]]},
+  "know": {"say": ["Bea on the bench remembers everything. Abby writes everything down. And Lena, the one who keeps looking behind her, she pays with new twenties and never waits for change."]},
+  "me": {"say": ["That you've got good shoes for running. I said maybe you just like shoes."], "pick": [["I do like shoes.", "", "", "like+3"], ["Who said that?", "said"]]},
+  "said": {"say": ["Ah. The cart has no memory for names. Only for orders."]},
+  "roz": {"say": ["She makes the best croissant in Norfolk County and tells me my coffee tastes like a wet dog. What's between us is professional."], "pick": [["You named a drink after her.", "drink", "", "like+4;flag:roz"], ["Sounds like love.", "love"]]},
+  "drink": {"say": ["It's bitter and it wakes you up. It's a coincidence."]},
+  "love": {"say": ["Sounds like a wet dog, is what she says it sounds like."]},
+  "night": {"say": ["I left my umbrella once and came back at two. There's a man with a ladder and a bag. Signs in the bag. He says good evening like he's the paper boy."], "pick": [["Did you know him?", "knew", "", "fact:signs"], ["What did you do?", "did"]]},
+  "knew": {"say": ["Young. Orange vest. Looked like he wanted somebody to stop him."]},
+  "did": {"say": ["I said good evening. What do you say? I got my umbrella."], "pick": [["Did you know him?", "knew", "", "fact:signs"]]}
+ },
+ "news": [
+  [0, "Imani takes tea. Marcus takes whatever's cheapest and pays in songs. I'm running at a loss on that kid."],
+  [15, "June Park was measuring Peg's front yard with her feet yesterday. Heel, toe, heel, toe."],
+  [25, "When I go home at half past four, the drawer doesn't always lock. I shouldn't say that out loud."]
+ ],
+ "want": {"kind": "spoon", "ask": "You wouldn't have a wooden spoon? A long one. Mine burned, and I've been stirring with a ruler.", "thanks": "Look at that. An actual spoon. From now on your coffee's on the house, you hear me?", "like": 25, "do": "flag:free"}
+}

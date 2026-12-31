@@ -11,6 +11,8 @@ import type { Act, Target } from '../things/types';
 import { SAY } from '../data/law';
 import { HOUSEHOLD } from '../data/law';
 import { Watch, type Town } from './watch';
+import { Mind } from './mind';
+import type { Way } from '../data/plans';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), SIGHT = groups(0xffff, G.WORLD | G.DOOR), WAY = groups(0xffff, G.WORLD | G.THIN | G.DOOR);
 export type State = 'walking' | 'talking' | 'watching' | 'fighting' | 'fleeing' | 'wary';
@@ -19,15 +21,19 @@ class Will implements Keys { down = new Set<string>(); hits = new Set<string>();
 /** The corners of the block people run to and between. */
 const CORNERS: [number, number][] = [[-31, -6.1], [-31, 6.1], [31, -6.1], [31, 6.1], [0, 6.1], [-16, 0], [16, 0]];
 /** What the people in charge can do for each person. */
-export interface Neighbours { all: Fighter[]; player: Fighter; people: Person[]; doors: Door[]; say: (p: Person, text: string) => void; trail: THREE.Vector3[]; rnd: () => number; mark: () => void; town: Town; /** An officer has the player. */ arrested: (o: Person) => void; hides: () => { id: string; at: THREE.Vector3 }[]; /** Look inside a hiding place. True if the player was in it. */ search: (id: string) => boolean; harmed: (victim: Person, o: Outcome, hurt: number) => void; }
+export interface Neighbours { all: Fighter[]; player: Fighter; people: Person[]; doors: Door[]; say: (p: Person, text: string) => void; trail: THREE.Vector3[]; rnd: () => number; mark: () => void; town: Town; /** An officer has the player. */ arrested: (o: Person) => void; hides: () => { id: string; at: THREE.Vector3 }[]; /** Look inside a hiding place. True if the player was in it. */ search: (id: string) => boolean; harmed: (victim: Person, o: Outcome, hurt: number) => void; /** What the player has found out. */ facts: Set<string>; /** Can the player see this place now? */ watched: (p: THREE.Vector3) => boolean; /** The player wants a word. */ converse: (p: Person) => void; helped: (p: Person) => void; }
 
 export class Person implements Target {
+  /** What they think of the player, and why. */ heart: Mind; /** Walking with the player, and for how many more seconds. */ tag: { left: number } | null = null; /** Talking to a neighbour. */ chat = false; /** For strangers: how long they stop, and which way they leave. */ stay = 0; out: Way = 'se'; /** Seconds until they run. */ scareSoon = 0; private inHand: { kind: string; mesh: THREE.Object3D } | null = null;
   f: Fighter; body: Player; will = new Will(); state: State = 'walking'; /** 0 to 1. */ anger = 0; fear = 0; foe: Fighter | null = null; met = false;
   name: string; id: string; at = V(); size = .4; /** Not in this part of town at all. */ away = false; /** On police business. */ duty = false; watch: Watch; /** No way there. */ lost = false; private route: THREE.Vector3[] | null = null; private leg = 0; private goal = V(); private stale = 0; private held: THREE.Mesh | null = null; private behind: Door | null = null; protected stop = 0; protected waited = 0; private t = 0; private think = 0; protected beat = 0; private side = 1; protected gone = 0; private stuck = 0; private last = V(); private turn = 0; private refuge: [number, number] | null = null; private said = new Map<string, number>(); private hush = 0; private bored = 0; private talk = 0; private grabbedFor = 0; private boldness = 0;
   constructor(public spec: PersonSpec, public av: Avatar, world: RAPIER.World, public N: Neighbours) {
-    this.id = spec.id; this.name = 'Somebody'; this.body = new Player(world, G.PERSON); this.f = new Fighter(spec.id, spec.name, this.body, av, world, spec.health, spec.strength, spec.size); this.body.teleport(spec.start[0], .4, spec.start[1], 0);
+    this.id = spec.id; this.heart = new Mind(spec); this.name = this.unnamed; this.body = new Player(world, G.PERSON); this.f = new Fighter(spec.id, spec.name, this.body, av, world, spec.health, spec.strength, spec.size); this.body.teleport(spec.start[0], .4, spec.start[1], 0);
     this.f.others = () => N.all.filter(o => o !== this.f); this.f.suffered = (h, o) => this.hurt(h, o); this.f.rose = () => this.rose(); this.f.landed = (o, r) => { if (r === 'down' && o === this.foe) { this.beat = 1.8; this.say('win'); } }; this.watch = new Watch(this, N.town);
   }
+  /** What to call them before they have been introduced. */
+  get stranger() { return this.spec.job === 'Passing through'; }
+  get unnamed() { return this.stranger ? this.spec.name : 'Somebody'; }
   get waitedFor() { return this.waited; }
   /** Too taken up with a fight to think about anything else. */
   get busyMind() { return this.state === 'fighting' || this.state === 'fleeing' || this.f.down || !!this.f.heldBy; }
@@ -36,16 +42,30 @@ export class Person implements Target {
   own = (h: number) => h === this.body.collider.handle;
   /** How they feel about the player, in a word, for the debug menu. */
   get mood(): string { const f = this.f; return this.away ? 'not here' : f.rag ? (f.cold ? 'out cold' : 'knocked down') : f.down ? 'getting up' : f.heldBy ? 'grabbed' : (this.state === 'walking' || this.watch.mode === 'calling' ? this.watch.mood : null) ?? this.state; }
-  say(m: string, force = false) { if (!force && (this.hush > 0 || (this.said.get(m) ?? -99) > this.t - 9)) return false; const L = (this.duty ? SAY.police[m] : null) ?? this.spec.lines[m as Mood] ?? SAY[this.id]?.[m] ?? SAY.any[m]; if (!L) return false; this.said.set(m, this.t); this.hush = 2.4; this.N.say(this, L[Math.floor(this.N.rnd() * L.length)]); return true; }
+  say(m: string, force = false) { if (!force && (this.hush > 0 || (this.said.get(m) ?? -99) > this.t - 9)) return false; const L = this.words(m); if (!L) return false; this.said.set(m, this.t); this.hush = 2.4; this.N.say(this, L[Math.floor(this.N.rnd() * L.length)]); return true; }
+  /** Their words for a moment, from their own lines first. */
+  words(m: string): string[] | null { return (this.duty ? SAY.police[m] : null) ?? this.spec.lines[m as Mood] ?? SAY[this.id]?.[m] ?? this.heart.bank(m) ?? SAY.any[m] ?? null; }
+  /** Exactly these words. */
+  speak(text: string) { this.hush = 2; this.N.say(this, text); }
+  /** Hold something, or nothing. It is only for show until they are knocked down, and then it is real. */
+  carry(kind: string | null) { if (this.inHand?.kind === kind || (!kind && !this.inHand)) return; if (this.inHand) { this.inHand.mesh.removeFromParent(); this.inHand = null; } if (kind) { const mesh = this.N.town.things.prop(kind); this.av.root.parent!.add(mesh); this.inHand = { kind, mesh }; } }
+  get carried() { return this.inHand; }
+  /** Put away whatever they were busy with. */
+  idleHands() { this.carry(null); this.phone(false); this.chat = false; }
+  /** Off the block, out of sight and out of reach. */
+  leave() { this.idleHands(); this.away = true; this.tag = null; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.anger = this.fear = 0; this.f.health = this.f.max; }
+  arrive(at: [number, number]) { this.away = false; this.f.place(at[0], .2, at[1], at[0] < 0 ? Math.PI / 2 : -Math.PI / 2); this.route = null; this.lost = false; this.stuck = 0; this.watch.stage = null; this.watch.mode = 'free'; }
+  /** Keep talking for a little longer. */
+  attend(t = 1) { this.state = 'talking'; this.talk = t; }
   acts(): Act[] {
-    const f = this.f, P = this.N.player, L: Act[] = []; if (P.holds) return []; if (f.rag) return [{ label: 'Drag', run: () => P.grab(f) }]; if (f.down || this.watch.asleep) return [];
-    if (this.watch.mode !== 'calling' && this.watch.mode !== 'warning') if (this.state === 'walking' || this.state === 'talking' || this.state === 'watching') L.push({ label: 'Talk', run: () => this.greet() }); return L;
+    const f = this.f, P = this.N.player, L: Act[] = []; if (P.holds) return []; if (f.rag) return [...(f.cold ? [] : [{ label: 'Help up', run: () => this.N.helped(this) }]), { label: 'Drag', run: () => P.grab(f) }]; if (f.down || this.watch.asleep) return [];
+    if (this.watch.mode !== 'calling' && this.watch.mode !== 'warning') if (this.state === 'walking' || this.state === 'talking' || this.state === 'watching') L.push({ label: 'Talk', run: () => this.greet() }); if (this.tag) L.push({ label: 'Tell them to go', run: () => { this.tag = null; this.say('go', true); this.watch.stage = null; } }); return L;
   }
-  private greet() { this.say(this.anger + this.fear > .25 ? 'wary' : this.met ? 'again' : 'hello', true); this.met = true; this.name = this.spec.name; this.state = 'talking'; this.talk = 4.2; this.av.gesture('talk'); this.N.mark(); }
+  private greet() { this.N.converse(this); }
 
   // ---- what happens to them
   protected hurt(h: Hurt, o: Outcome) {
-    const who = h.from, S = this.spec; this.phone(false); if (o !== 'miss') { if (this.body.mode === 'sit') this.body.stand(); this.watch.asleep = false; } if (!who || o === 'miss') return; const hit = h.hurt / this.f.max, mine = this.foe === who || !this.foe; this.anger = Math.min(1, this.anger + ((h.hurt ? .3 : .16) + hit * 2.4) * (.4 + S.temper)); this.fear = Math.min(1, this.fear + ((h.hurt ? .2 : .08) + hit * 2.6) * (1.25 - S.nerve)); this.bored = 0; this.N.mark(); if (who === this.N.player && h.hurt) this.N.harmed(this, o, h.hurt);
+    const who = h.from, S = this.spec; this.phone(false); this.chat = false; if (o === 'down' && this.inHand) { const k = this.inHand; this.carry(null); this.N.town.things.letGo(k.kind, this.f.chest, h.dir.clone().multiplyScalar(1.4)); } if (who === this.N.player && o !== 'miss') this.tag = null; if (o !== 'miss') { if (this.body.mode === 'sit') this.body.stand(); this.watch.asleep = false; } if (!who || o === 'miss') return; const hit = h.hurt / this.f.max, mine = this.foe === who || !this.foe; this.anger = Math.min(1, this.anger + ((h.hurt ? .3 : .16) + hit * 2.4) * (.4 + S.temper)); this.fear = Math.min(1, this.fear + ((h.hurt ? .2 : .08) + hit * 2.6) * (1.25 - S.nerve)); this.bored = 0; this.N.mark(); if (who === this.N.player && h.hurt) this.N.harmed(this, o, h.hurt);
     if (!h.hurt && this.anger < .55) { this.say('shoved'); if (this.state !== 'fighting' && this.state !== 'fleeing') { this.state = 'wary'; this.waited = 0; } if (mine) this.foe = who; return; } if (mine) this.foe = who; this.decide(true);
     // Everybody near enough to see it has something to say about it.
     for (const q of this.N.people) if (q !== this) q.witness(who, this, h.hurt);
@@ -96,13 +116,13 @@ export class Person implements Target {
 
   // ---- deciding
   step(dt: number) {
-    const f = this.f, b = this.body, W = this.will, S = this.spec, r = this.N.rnd; this.t += dt; this.hush = Math.max(0, this.hush - dt); this.beat = Math.max(0, this.beat - dt); W.clear(); this.at.copy(f.chest); this.anger = Math.max(0, this.anger - dt * (this.state === 'fighting' ? .004 : .007)); this.fear = Math.max(0, this.fear - dt * (this.state === 'fleeing' ? .004 : .007)); b.pace = S.pace;
+    const f = this.f, b = this.body, W = this.will, S = this.spec, r = this.N.rnd; this.t += dt; this.hush = Math.max(0, this.hush - dt); this.beat = Math.max(0, this.beat - dt); W.clear(); this.at.copy(f.chest); this.anger = Math.max(0, this.anger - dt * (this.state === 'fighting' ? .004 : .007)); this.fear = Math.max(0, this.fear - dt * (this.state === 'fleeing' ? .004 : .007)); b.pace = S.pace; if (this.scareSoon > 0 && (this.scareSoon -= dt) <= 0 && !f.down) this.scare(this.N.player);
     if (f.down) { this.grabbedFor = 0; return; }
     if (f.heldBy) { this.grabbedFor += dt; f.wriggle(dt * (this.state === 'fleeing' || this.state === 'fighting' ? .42 : .3)); if (this.grabbedFor > .6 && !this.foe) { this.foe = f.heldBy; this.anger += .25 * (.4 + S.temper); this.fear += .2 * (1.2 - S.nerve); this.say('shoved'); } if (f.heldBy) return; this.decide(); } this.grabbedFor = 0;
     if (this.mind(dt)) { this.unstick(dt); return; }
     const foe = this.foe; switch (this.state) {
       case 'walking': this.stroll(dt); break;
-      case 'talking': { f.square(f.bearing(this.N.player), .2); if ((this.talk -= dt) <= 0 || f.dist(this.N.player) > 3.2) { this.state = this.anger + this.fear > .25 ? 'wary' : 'walking'; if (this.state === 'wary') this.foe = this.N.player; } break; }
+      case 'talking': { if (b.mode !== 'sit') f.square(f.bearing(this.N.player), .2); if ((this.talk -= dt) <= 0 || f.dist(this.N.player) > 3.2) { this.state = this.anger + this.fear > .25 ? 'wary' : 'walking'; if (this.state === 'wary') this.foe = this.N.player; } break; }
       case 'watching': case 'wary': {
         if (!foe) { this.state = 'walking'; break; } const d = f.dist(foe); f.square(f.bearing(foe), .2); this.waited += dt; const keep = this.state === 'wary' ? 2.6 : 5; if (d < keep) { const a = f.bearing(foe) + Math.PI; W.yaw = a; W.down.add('KeyW'); }
         if (this.waited > (this.state === 'wary' ? 7 : 6) || d > 14) { this.say('calm'); this.foe = null; this.state = 'walking'; f.aim = null; } break; }
@@ -123,9 +143,10 @@ export class Person implements Target {
   private levels = new Map<unknown, number>();
   /** How high the ground is at one of their stops: the porch is not the pavement. */
   private level(at: [number, number]) { let y = this.levels.get(at); if (y === undefined) { const h = this.body.probe.ray(at[0], 2.2, at[1], { x: 0, y: -1, z: 0 }, 3, WAY); this.levels.set(at, y = h ? 2.2 - h.timeOfImpact : .15); } return y; }
+  private polite = 0;
   private stroll(dt: number) {
     const s = this.spec.route[this.stop], b = this.body, W = this.will, P = this.N.player, near = this.f.dist(P); this.f.aim = null; if (this.spec.jogs) { b.pace = .62; b.stamina = Math.max(b.stamina, .6); }
-    if (!(this.N.town.law.indoors(b.pos) || Math.abs(b.pos.y - .15) > .7 ? this.travel(V(s.at[0], this.level(s.at), s.at[1]), !!this.spec.jogs, .35) : this.go(V(s.at[0], b.pos.y, s.at[1]), !!this.spec.jogs))) { if (near < 1 && Math.abs(P.body.pos.y - b.pos.y) < 1 && Math.abs(wrap(this.f.bearing(P) - W.yaw)) < .7 && P.body.speed < .3 && !this.spec.jogs) { W.down.clear(); } return; }
+    if (!(this.N.town.law.indoors(b.pos) || Math.abs(b.pos.y - .15) > .7 ? this.travel(V(s.at[0], this.level(s.at), s.at[1]), !!this.spec.jogs, .35) : this.go(V(s.at[0], b.pos.y, s.at[1]), !!this.spec.jogs))) { if (near < 1 && Math.abs(P.body.pos.y - b.pos.y) < 1 && Math.abs(wrap(this.f.bearing(P) - W.yaw)) < .7 && P.body.speed < .3 && !this.spec.jogs) { if ((this.polite += dt) < 1.6) W.down.clear(); else W.yaw += 1.25; } else this.polite = Math.max(0, this.polite - dt * .8); return; }
     this.waited += dt; if (s.look !== undefined) this.f.square(s.look * Math.PI / 180, .2); if (this.waited > 1.5 && !this.av.acting && (s.wait ?? 0) > 5 && this.N.rnd() < dt * .3) this.av.gesture('look'); if (this.waited > (s.wait ?? 0)) { this.waited = 0; this.stop = (this.stop + 1) % this.spec.route.length; }
   }
   protected fight(dt: number) {
@@ -146,6 +167,6 @@ export class Person implements Target {
   /** After everybody has moved: finish throws and strings of punches. */
   after(dt: number) { const f = this.f; if (f.holds && this.throwSoon > 0) { f.square(f.body.yaw, .1); if ((this.throwSoon -= dt) <= 0) f.throwHeld(); } if (this.follow > 0 && f.blow?.done) { f.punch(); this.follow--; } if (!f.blow) this.follow = 0; if (this.body.pos.y < -3) this.f.place(this.spec.start[0], .4, this.spec.start[1], 0); }
 
-  save() { const p = this.body.pos; return { p: [p.x, p.y, p.z, this.body.yaw].map(v => +v.toFixed(2)), h: +this.f.health.toFixed(1), a: +this.anger.toFixed(2), f: +this.fear.toFixed(2), m: +this.met, s: this.stop, w: this.watch.save() }; }
-  load(d: Omit<ReturnType<Person['save']>, 'w'> & { w?: ReturnType<Watch['save']> }) { this.watch.called = !!d.w?.c; this.f.place(d.p[0], d.p[1], d.p[2], d.p[3]); this.f.health = Math.max(this.f.max * .3, d.h); this.anger = d.a; this.fear = d.f; this.met = !!d.m; this.stop = d.s % this.spec.route.length; this.name = this.met ? this.spec.name : 'Somebody'; if (this.anger + this.fear > .25) { this.foe = this.N.player; this.state = 'wary'; } }
+  save() { const p = this.body.pos; return { p: [p.x, p.y, p.z, this.body.yaw].map(v => +v.toFixed(2)), h: +this.f.health.toFixed(1), a: +this.anger.toFixed(2), f: +this.fear.toFixed(2), m: +this.met, s: this.stop, w: this.watch.save(), i: this.heart.save(), g: +this.away }; }
+  load(d: Omit<ReturnType<Person['save']>, 'w' | 'i' | 'g'> & { w?: ReturnType<Watch['save']>; i?: Record<string, unknown>; g?: number }) { this.heart.load(d.i); this.met = !!d.m; this.name = this.met ? this.spec.name : this.unnamed; if (d.g) { this.leave(); return; } this.away = false; this.watch.called = !!d.w?.c; this.f.place(d.p[0], d.p[1], d.p[2], d.p[3]); this.f.health = Math.max(this.f.max * .3, d.h); this.anger = d.a; this.fear = d.f; this.stop = d.s % this.spec.route.length; if (this.anger + this.fear > .25) { this.foe = this.N.player; this.state = 'wary'; } }
 }

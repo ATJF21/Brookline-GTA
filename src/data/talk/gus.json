@@ -1,0 +1,52 @@
+{
+ "lines": {
+  "nice": ["Yeah? Tell my boss.", "Huh. Nobody says that to a tow truck guy."],
+  "niceNo": ["What do you want?"],
+  "flirtNo": ["I'm flattered. I'm also married to a woman who can lift this truck."],
+  "insult": ["Say that again, a little closer.", "I been called worse by a guy in a bathrobe. Still, watch it."],
+  "threatYes": ["Okay. Easy. I just drive."],
+  "threatNo": ["You're threatening me? I tow buses."],
+  "bribeYes": ["Pleasure doing business. I got a very bad memory."],
+  "bribeNo": ["That wouldn't buy my lunch."],
+  "robYes": ["Whoa! Take it! Take the wallet!"],
+  "robNo": ["You're robbing a tow truck driver? You know how many people already hate me?"],
+  "comeYes": ["Sure. I'm on the clock either way."],
+  "comeNo": ["I got a block to watch."],
+  "go": ["Yeah, all right. Watch where you park."],
+  "giveYes": ["Hey, thanks. Nobody brings me anything. Except eggs. At the windshield."],
+  "giveNo": ["I look like I need that?"],
+  "helped": ["You didn't have to do that. Thanks."],
+  "hiLike": ["Hey, it's my favorite pedestrian."],
+  "hiHate": ["Keep walking. I mean it."],
+  "hiFear": ["I don't want trouble. I got a kid in college."],
+  "bye": ["Read the signs.", "Stay off the hook."],
+  "tailed": ["You tailing me? I tail people. That's my whole job."]
+ },
+ "hub": [
+  ["How's business?", "biz"],
+  ["You remember me from the lot?", "lot", "!flag:lot", "flag:lot"],
+  ["You towed a van. Gray, full of boxes.", "van"],
+  ["Who picks which cars go?", "who", "flag:lot|fact:signs"]
+ ],
+ "nodes": {
+  "biz": {"say": ["It's December and it's Brookline. Every night's Christmas. Ban starts, trucks roll, everybody cries."], "pick": [["You feel bad about it?", "bad"], ["You get paid per car?", "hook"]]},
+  "bad": {"say": ["First year, sure. Then a guy bit me."]},
+  "hook": {"say": ["Per hook. Eleven bucks a car. Carmody gets the other hundred and change, plus storage. So don't look at me like I'm the one on a boat."]},
+  "lot": {"say": ["The night window. Nell! You used to stamp my slips. You left and they put in a guy who eats soup all night. What happened?"], "pick": [["I asked about the receipts.", "rec", "", "like+4"], ["Needed fresh air.", "air"]]},
+  "rec": {"say": ["Yeah. Don't ask about the receipts. Lena in the office stopped asking, and she's got a dental plan now."]},
+  "air": {"say": ["Smart. It smells like brake fluid and regret in there."]},
+  "van": {"say": ["Gray van, bad muffler, smelled like a church basement? That was yours?"], "pick": [["That was our whole winter.", "winter"], ["Where is it?", "where"]]},
+  "winter": {"say": ["Aw, jeez. If it was up to me. It ain't up to me."], "pick": [["Where is it?", "where"], ["Then do something about it.", "do"]]},
+  "where": {"say": ["Row four, against the back fence. And you didn't hear it from the guy who put it there."], "pick": [["Thanks, Gus.", "", "", "fact:van;like+3"]]},
+  "do": {"say": ["I got two years to a pension. What I can do is not look up when I hear a fence rattle."]},
+  "who": {"say": ["I get a list. It comes on a clipboard at one in the morning, and the signs match the list. Every time."], "pick": [["Before or after the signs go up?", "before", "", "fact:signs"], ["And you never wondered?", "wonder"]]},
+  "before": {"say": ["Huh. You know, I never thought about it in that order."]},
+  "wonder": {"say": ["I wondered once. It was very tiring."]}
+ },
+ "news": [
+  [0, "The kid, Eddie? Threw up the first time we hooked a minivan. There was a doll in it."],
+  [20, "Dev the ticket guy walks the block at two and again at three. You didn't hear it from me."],
+  [35, "Boss is meeting somebody about the house. Peg's house. I just drive, but I got ears."]
+ ],
+ "want": {"kind": "thermos", "ask": "You know what I'd kill for? A thermos of real coffee. Not that foam thing from the cart. A thermos.", "thanks": "Oh, that's hot. That's real. You're all right. Listen: anybody asks, I never saw you around that house.", "like": 30, "do": "hush;fact:gus"}
+}
