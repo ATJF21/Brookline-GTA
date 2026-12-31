@@ -1,14 +1,14 @@
 {
   "name": "overnight-ban",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "start": "vite build --logLevel error && vite preview --open --port 4173",
-    "test": "node tests/play.mjs",
+    "test": "node tests/play.mjs && node tests/things.mjs && node tests/reach.mjs",
     "test:real": "node tests/real.mjs",
     "shots": "node tests/shots.mjs && node tests/look.mjs",
     "perf": "node tests/perf.mjs"

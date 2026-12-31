@@ -3,14 +3,14 @@ import { RAPIER, G, groups } from '../core/physics';
 import type { Builder } from './builder';
 import { material } from './materials';
 
-export interface DoorSpec { id: string; axis: 'x' | 'z'; wall: number; at: number; w: number; y0: number; y1: number; hinge: 1 | -1; swing: 1 | -1; color: number; panes: boolean; }
+export interface DoorSpec { id: string; axis: 'x' | 'z'; wall: number; at: number; w: number; y0: number; y1: number; hinge: 1 | -1; swing: 1 | -1; color: number; panes: boolean; /** Direction that faces outdoors, for outside doors. These have a lock. */ out?: 1 | -1; locked?: boolean; }
 const T = 0.045, OPEN = 1.65, SPEED = 3.4;
 /** A hinged door. It swings, stops against people instead of passing through them, and stays how you leave it. */
 export class Door {
-  group = new THREE.Group(); body: RAPIER.RigidBody; collider: RAPIER.Collider; angle = 0; target = 0; prev = 0; blocked = false;
+  group = new THREE.Group(); body: RAPIER.RigidBody; collider: RAPIER.Collider; angle = 0; target = 0; prev = 0; blocked = false; locked: boolean; broken = false; forced = false; private glass: THREE.Mesh | null = null;
   readonly centre: THREE.Vector3; private hinge: THREE.Vector3; private base: number; private half: THREE.Vector3;
   constructor(b: Builder, public spec: DoorSpec) {
-    const s = spec, L = s.w - .012, H = s.y1 - s.y0 - .015, h = s.at + s.hinge * (s.w / 2 - .006);
+    this.locked = !!spec.locked; const s = spec, L = s.w - .012, H = s.y1 - s.y0 - .015, h = s.at + s.hinge * (s.w / 2 - .006);
     this.hinge = s.axis === 'x' ? new THREE.Vector3(h, s.y0 + .008, s.wall) : new THREE.Vector3(s.wall, s.y0 + .008, h);
     this.centre = s.axis === 'x' ? new THREE.Vector3(s.at, s.y0 + 1.05, s.wall) : new THREE.Vector3(s.wall, s.y0 + 1.05, s.at);
     // Closed, the slab's local +x runs from the hinge to the latch.
@@ -28,12 +28,19 @@ export class Door {
     for (const z of [1, -1]) { push(new THREE.SphereGeometry(.03, 12, 8).translate(L - .065, 1.0, z * (T / 2 + .045)), 0xb08d4a); push(new THREE.CylinderGeometry(.012, .012, .04, 8).rotateX(Math.PI / 2).translate(L - .065, 1.0, z * (T / 2 + .02)), 0xb08d4a); }
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
     const mesh = new THREE.Mesh(geo, material('paint')); mesh.castShadow = mesh.receiveShadow = true; this.group.add(mesh);
-    if (s.panes) { const g = new THREE.Mesh(new THREE.BoxGeometry(L - 2 * st, H - 2 * st - mid, .006).translate(L / 2, (mid + H) / 2, 0), new THREE.MeshStandardMaterial({ color: 0x9fb0b8, roughness: .05, transparent: true, opacity: .25, depthWrite: false })); g.renderOrder = 2; this.group.add(g); }
+    if (s.panes) { const g = new THREE.Mesh(new THREE.BoxGeometry(L - 2 * st, H - 2 * st - mid, .006).translate(L / 2, (mid + H) / 2, 0), new THREE.MeshStandardMaterial({ color: 0x9fb0b8, roughness: .05, transparent: true, opacity: .25, depthWrite: false })); g.renderOrder = 2; this.group.add(g); this.glass = g; }
     this.group.position.copy(this.hinge); b.scene.add(this.group);
     this.body = b.physics.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
     this.collider = b.physics.createCollider(RAPIER.ColliderDesc.cuboid(this.half.x, this.half.y, this.half.z).setTranslation(this.half.x, this.half.y, 0).setCollisionGroups(groups(G.DOOR)), this.body);
     this.apply(0, true); this.draw(1);
   }
+  outside(p: THREE.Vector3) { return !!this.spec.out && ((this.spec.axis === 'x' ? p.z : p.x) - this.spec.wall) * this.spec.out > 0; }
+  /** The middle of the glass, wherever the door has swung to. */
+  paneAt() { const r = this.rot(this.angle), d = this.spec.w / 2; return new THREE.Vector3(this.hinge.x + Math.cos(r) * d, this.spec.y0 + 1.5, this.hinge.z - Math.sin(r) * d); }
+  handleAt() { const r = this.rot(this.angle), d = this.spec.w - .1; return new THREE.Vector3(this.hinge.x + Math.cos(r) * d, this.spec.y0 + 1.05, this.hinge.z - Math.sin(r) * d); }
+  break() { if (!this.glass || this.broken) return false; this.broken = true; this.glass.visible = false; return true; }
+  save() { return { o: this.target, l: +this.locked, b: +this.broken, f: +this.forced }; }
+  load(d: { o: number; l: number; b: number; f: number }) { this.target = this.angle = this.prev = d.o; this.locked = !!d.l; this.broken = !!d.b; this.forced = !!d.f; if (this.glass) this.glass.visible = !this.broken; this.apply(this.angle, true); }
   get open() { return this.target !== 0; }
   toggle() { this.target = this.open ? 0 : 1; }
   private rot(a: number) { return this.base + a * OPEN * this.spec.swing * this.spec.hinge * (this.spec.axis === 'x' ? 1 : -1); }

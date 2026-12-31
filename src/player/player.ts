@@ -3,11 +3,12 @@ import { RAPIER, G, groups, ALL } from '../core/physics';
 import type { Input } from '../core/input';
 import { Probe, R, STAND, LOW, type Ledge, type Pole, type Spot } from './probe';
 
-export type Mode = 'ground' | 'air' | 'hang' | 'pole' | 'move';
+export type Mode = 'ground' | 'air' | 'hang' | 'pole' | 'move' | 'sit';
+export interface Seat { /** Where the hips go. */ at: THREE.Vector3; yaw: number; lie: boolean; /** The floor is level with the seat, as in a bath. */ deep: boolean; from: THREE.Vector3; }
 export type Stance = 'stand' | 'crouch' | 'crawl';
 export type MoveKind = 'vault' | 'step' | 'mantle' | 'grab' | 'lower';
 interface Key { t: number; p: THREE.Vector3 }
-export interface Move { kind: MoveKind; t: number; dur: number; keys: Key[]; yaw0: number; yaw1: number; then: Mode; low: boolean; ledge?: Ledge; }
+export interface Move { kind: MoveKind; t: number; dur: number; keys: Key[]; yaw0: number; yaw1: number; then: Mode; low: boolean; ledge?: Ledge; tight?: boolean; }
 export const HANG = 1.98, REACH = 2.72;
 const HEIGHT: Record<Stance, number> = { stand: STAND, crouch: LOW, crawl: .6 }, SPEED = { walk: 1.6, run: 4.9, crouch: 1.0, crawl: .65 };
 const v = new THREE.Vector3(), smooth = (x: number) => x * x * (3 - 2 * x), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -17,7 +18,7 @@ export class Player {
   pos = new THREE.Vector3(); prev = new THREE.Vector3(); vel = new THREE.Vector3(); yaw = 0; prevYaw = 0;
   mode: Mode = 'air'; stance: Stance = 'stand'; move: Move | null = null; ledge: Ledge | null = null; pole: Pole | null = null;
   collider: RAPIER.Collider; probe: Probe; private kcc: RAPIER.KinematicCharacterController; private height = STAND;
-  airTime = 0; fallFrom = 0; landed = 0; shimmy = 0; climbing = 0; jumpBuffer = 0; coyote = 0; private regrab = 0; private letUp = false; turnRate = 0;
+  airTime = 0; fallFrom = 0; landed = 0; shimmy = 0; climbing = 0; jumpBuffer = 0; coyote = 0; private regrab = 0; private letUp = false; private wedged = 0; turnRate = 0; seat: Seat | null = null; /** 0 to 1. Running uses it up. */ stamina = 1; /** Seconds left of running further after a meal. */ fed = 0; tired = false; /** Carrying something big. */ laden = false; /** Seconds the feet are planted, while picking something up. */ busy = 0;
   constructor(world: RAPIER.World) {
     this.collider = world.createCollider(RAPIER.ColliderDesc.capsule(STAND / 2 - R, R).setCollisionGroups(groups(G.PLAYER, 0xffff)));
     const k = this.kcc = world.createCharacterController(.015); k.setUp({ x: 0, y: 1, z: 0 }); k.setMaxSlopeClimbAngle(.87); k.setMinSlopeSlideAngle(.9); k.enableAutostep(.3, .1, false); k.enableSnapToGround(.3); k.setSlideEnabled(true);
@@ -25,7 +26,7 @@ export class Player {
   }
   get speed() { return Math.hypot(this.vel.x, this.vel.z); }
   get forward() { return new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
-  teleport(x: number, y: number, z: number, yaw = 0) { this.pos.set(x, y, z); this.prev.copy(this.pos); this.vel.set(0, 0, 0); this.yaw = this.prevYaw = yaw; this.mode = 'air'; this.move = null; this.setStance('stand', true); this.fallFrom = y; this.airTime = 0; this.sync(); }
+  teleport(x: number, y: number, z: number, yaw = 0) { this.pos.set(x, y, z); this.prev.copy(this.pos); this.vel.set(0, 0, 0); this.yaw = this.prevYaw = yaw; this.mode = 'air'; this.move = null; this.seat = null; this.busy = 0; this.setStance('stand', true); this.fallFrom = y; this.airTime = 0; this.sync(); }
   private sync() { this.collider.setTranslation({ x: this.pos.x, y: this.pos.y + this.height / 2, z: this.pos.z }); }
   setStance(s: Stance, force = false) {
     const h = HEIGHT[s]; if (!force && h > this.height && !this.probe.clear(this.pos, h)) return false;
@@ -40,20 +41,32 @@ export class Player {
     switch (this.mode) {
       case 'move': this.stepMove(dt); break;
       case 'hang': this.stepHang(dt, f, s, crouch, want); break;
+      case 'sit': this.vel.set(0, 0, 0); if (f < 0 || s !== 0 || f > 0 || this.jumpBuffer > 0 || crouch) { this.jumpBuffer = 0; this.stand(); } break;
       case 'pole': this.stepPole(dt, f, crouch); break;
       default: this.stepFree(dt, input, want, crouch, crawl);
     }
     this.turnRate = wrap(this.yaw - this.prevYaw) / dt; this.sync();
   }
 
+  sit(at: THREE.Vector3, yaw: number, lie: boolean, deep = false) { this.seat = { at: at.clone(), yaw, lie, deep, from: this.pos.clone() }; this.mode = 'sit'; this.vel.set(0, 0, 0); this.setStance('stand', true); this.pos.set(at.x, at.y - .45, at.z); this.prev.copy(this.pos); this.yaw = this.prevYaw = yaw; this.sync(); }
+  /** Get up: in front of the seat if there is room, or beside it, or back where you came from. */
+  stand() {
+    const s = this.seat; if (!s) return; const f = new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw)), r = new THREE.Vector3(f.z, 0, -f.x), spots = (s.lie ? [r.clone().multiplyScalar(.95), r.clone().multiplyScalar(-.95), r.clone().multiplyScalar(1.3), f.clone().multiplyScalar(1.4)] : [f.clone().multiplyScalar(.62), f.clone().multiplyScalar(.85), r.clone().multiplyScalar(.7), r.clone().multiplyScalar(-.7)]).map(d => d.add(s.at));
+    for (const p of [...spots, s.from]) { const g = p === s.from ? null : this.probe.ray(p.x, s.at.y + .35, p.z, { x: 0, y: -1, z: 0 }, 1.6); if (p !== s.from) { if (!g || g.timeOfImpact === 0 || g.timeOfImpact < .3) continue; p.y = s.at.y + .35 - g.timeOfImpact + .02; } if (!this.probe.clear(p, STAND) && p !== s.from) continue; this.pos.copy(p); break; }
+    this.seat = null; this.mode = 'ground'; this.prev.copy(this.pos); this.fallFrom = this.pos.y; this.landed = 0; this.sync();
+  }
+  /** Moved aside by a door or drawer. Returns false if there is no room to give way. */
+  nudge(d: THREE.Vector3) { if (this.mode === 'sit' || this.mode === 'move') return false; this.kcc.computeColliderMovement(this.collider, { x: d.x, y: 0, z: d.z }, undefined, ALL); const m = this.kcc.computedMovement(); this.pos.x += m.x; this.pos.z += m.z; this.sync(); return Math.hypot(m.x, m.z) > d.length() * .3; }
+
   // ---- walking, jumping, falling
   private stepFree(dt: number, input: Input, want: THREE.Vector3, crouch: boolean, crawl: boolean) {
-    const ground = this.mode === 'ground', moving = want.lengthSq() > 0, sprint = input.held('ShiftLeft', 'ShiftRight');
+    const ground = this.mode === 'ground', moving = this.busy <= 0 && want.lengthSq() > 0, sprint = input.held('ShiftLeft', 'ShiftRight') && !this.tired && !this.laden; this.busy = Math.max(0, this.busy - dt); this.fed = Math.max(0, this.fed - dt);
+    if (sprint && moving && ground && this.speed > 2.5) this.stamina = Math.max(0, this.stamina - dt / (this.fed > 0 ? 90 : 35)); else this.stamina = Math.min(1, this.stamina + dt / (moving ? 16 : 9)); if (this.stamina === 0) this.tired = true; else if (this.stamina > .25) this.tired = false;
     if (ground) {
       if (crouch) this.setStance(this.stance === 'crouch' ? 'stand' : 'crouch') || this.setStance('crouch'); if (crawl) this.setStance(this.stance === 'crawl' ? 'crouch' : 'crawl');
       if (sprint && moving && this.stance === 'crouch') this.setStance('stand');
     }
-    if (this.jumpBuffer > 0 && (ground || this.coyote > 0)) {
+    if (this.jumpBuffer > 0 && this.busy <= 0 && (ground || this.coyote > 0)) {
       if (this.stance === 'crawl') { this.jumpBuffer = 0; this.setStance('crouch'); }
       else if (this.stance === 'stand' || this.setStance('stand')) { this.jumpBuffer = 0; if (this.tryClimb(moving ? want : this.forward, moving)) return; if (this.landed < .12) { this.vel.y = 4.7; this.mode = 'air'; this.coyote = 0; this.airTime = 0; this.fallFrom = this.pos.y; } }
     }
@@ -65,7 +78,7 @@ export class Player {
     let mx = this.vel.x * dt, mz = this.vel.z * dt;
     if (this.mode === 'ground' && this.stance !== 'stand' && Math.hypot(mx, mz) > 1e-5) { // Low and slow: never walk off an edge by accident.
       const d = v.set(mx, 0, mz).normalize().clone(), ahead = this.probe.ray(this.pos.x + d.x * .2, this.pos.y + .3, this.pos.z + d.z * .2, { x: 0, y: -1, z: 0 }, .95);
-      if (!ahead) { if (this.stance === 'crouch' && this.tryLower(d)) return; mx = mz = 0; this.vel.x = this.vel.z = 0; }
+      if (!ahead) { if (this.stance === 'crouch' && this.tryLower(d)) return; if (this.probe.clear(this.pos, STAND)) { mx = mz = 0; this.vel.x = this.vel.z = 0; } }
     }
     if (this.stance === 'crawl') { const p = this.crawlPush(); mx += p.x; mz += p.z; }
     // Follow the slope underfoot, so stairs and roofs are walked at walking speed.
@@ -74,8 +87,15 @@ export class Player {
     const m = this.kcc.computedMovement(), was = this.mode, on = this.kcc.computedGrounded() && this.vel.y <= .01; this.pos.x += m.x; this.pos.y += m.y; this.pos.z += m.z;
     if (this.mode === 'air' && this.vel.y > 0 && m.y < this.vel.y * dt * .5) this.vel.y = 0; // bumped a ceiling
     if (Math.hypot(this.vel.x, this.vel.z) > .1) { const r = Math.min(1, Math.hypot(m.x, m.z) / Math.max(1e-5, Math.hypot(mx, mz))); if (r < .6 && this.mode === 'ground') { this.vel.x *= .6 + r * .4; this.vel.z *= .6 + r * .4; } }
-    if (on) { if (was === 'air') this.land(); this.mode = 'ground'; this.coyote = .1; this.airTime = 0; this.fallFrom = this.pos.y; }
+    if (on) { this.wedged = 0; if (was === 'air') this.land(); this.mode = 'ground'; this.coyote = .1; this.airTime = 0; this.fallFrom = this.pos.y; }
+    else if (was === 'air' && this.airTime > .15 && Math.hypot(m.x, m.y, m.z) < .001) { // Wedged between two things: stand on them.
+      this.wedged += dt; if (this.wedged > .15) { this.land(); this.mode = 'ground'; this.coyote = .1; this.airTime = 0; this.vel.set(0, 0, 0); if (moving) this.squeeze(want); }
+    }
     else { if (was === 'ground') { this.vel.y = 0; this.fallFrom = this.pos.y; } this.mode = 'air'; this.coyote = Math.max(0, this.coyote - dt); this.airTime += dt; this.fallFrom = Math.max(this.fallFrom, this.pos.y); if (this.stance === 'crawl' && this.airTime > .15) this.setStance('crouch'); if (moving && this.regrab === 0 && this.airTime > .08) this.tryAirGrab(want); }
+  }
+  /** Works the body out of a tight corner: the nearest clear spot, preferring the way the player is pushing. */
+  private squeeze(want: THREE.Vector3) {
+    for (const r of [.15, .3, .45, .6]) for (const a of [0, .6, -.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, 3.14]) for (const h of [0, .3, -.3]) { const c = Math.cos(a), s = Math.sin(a), p = new THREE.Vector3(this.pos.x + (want.x * c + want.z * s) * r, this.pos.y + h, this.pos.z + (want.z * c - want.x * s) * r); const d = p.clone().sub(this.pos), L = d.length(); if (this.probe.ray(this.pos.x, this.pos.y + 1.2, this.pos.z, d.divideScalar(L), L + .1, ALL) || !this.probe.clear(p, this.height)) continue; this.pos.copy(p); this.wedged = 0; this.mode = 'air'; return; }
   }
   private land() { const drop = this.fallFrom - this.pos.y; if (drop > 3.2) { this.landed = .75; this.vel.x *= .2; this.vel.z *= .2; } else if (drop > 1.2) this.landed = .16; else this.landed = .05; }
   /** Crawling bodies are long. Keep the head and feet out of walls by nudging the middle back. */
@@ -93,6 +113,11 @@ export class Player {
       if (h <= 2.12 && s) return this.begin('mantle', l, s);
     }
     const pole = this.probe.pole(this.pos, dir, R + .55); if (pole && this.startPole(pole)) return true;
+    // A gap in the wall a little to one side, such as an open window approached at an angle.
+    const wall = this.probe.ray(this.pos.x, this.pos.y + .9, this.pos.z, dir, reach + .5); if (wall && Math.abs(wall.normal.y) < .3) {
+      const into = new THREE.Vector3(-wall.normal.x, 0, -wall.normal.z).normalize(), side = new THREE.Vector3(-into.z, 0, into.x);
+      for (const o of [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6]) for (const l of this.probe.ledges(this.pos.clone().addScaledVector(side, o), into, reach, .5, 2.3)) { const h = l.y - this.pos.y; if (h > 2.12 || l.thick > .5) continue; const s = this.probe.over(l, Math.max(1.35, h + .6)); if (s?.tight) return this.begin(h <= 1.28 ? 'vault' : 'mantle', l, s); }
+    }
     for (const l of all) { const h = l.y - this.pos.y; if (h < 1.75 || l.thick < .06 || !(ground || h < HANG + .3)) continue; const p = this.probe.hangPos(l, HANG); if (this.probe.clear(p, STAND, R - .05)) return this.grab(l, p); }
     const dirs = [dir, ...[0, 1, 2, 3].map(i => new THREE.Vector3(Math.round(Math.sin(i * Math.PI / 2)), 0, Math.round(Math.cos(i * Math.PI / 2))))], o = this.probe.overhang(this.pos, moving ? dirs : dirs, REACH, HANG); if (o) return this.grab(o.ledge, o.hang);
     return false;
@@ -108,11 +133,15 @@ export class Player {
   private start(m: Omit<Move, 't' | 'yaw0'>) { this.move = { ...m, t: 0, yaw0: this.yaw }; this.mode = 'move'; this.vel.set(0, 0, 0); this.jumpBuffer = 0; this.stance = 'stand'; return true; }
   private begin(kind: 'vault' | 'step' | 'mantle', l: Ledge, to: Spot) {
     const a = this.pos.clone(), h = l.y - a.y, near = l.edge.clone().addScaledVector(l.into, -(R + .03)); near.y = a.y; const yaw1 = this.yawOf(l.into);
+    if (to.tight) { // Through on the belly: up to the sill, along it until the hips are inside, then down.
+      const up = near.clone(), on = l.edge.clone().addScaledVector(l.into, -.12), thru = to.pos.clone(); up.y = Math.max(a.y, l.y - .5); on.y = thru.y = l.y - .15; const dur = kind === 'mantle' ? 1.9 : 1.5;
+      return this.start({ kind, dur, yaw1, then: 'ground', low: to.low, tight: true, ledge: l, keys: [{ t: 0, p: a }, { t: .36, p: up }, { t: .5, p: on }, { t: .8, p: thru }, { t: 1, p: to.pos }] });
+    }
     const top = l.edge.clone().addScaledVector(l.into, l.thick < .3 ? l.thick / 2 : .16); top.y = l.y + .02;
-    if (kind === 'vault') { const fast = this.speed > 3; const dur = (fast ? .62 : .85) + Math.max(0, h - .9) * .3, up = near.clone(); up.y = Math.max(a.y, l.y - .45); return this.start({ kind, dur, yaw1, then: 'ground', low: to.low, ledge: l, keys: [{ t: 0, p: a }, { t: .28, p: up }, { t: .55, p: top }, { t: 1, p: to.pos }] }); }
-    if (kind === 'step') { const up = near.clone(); up.y = l.y - .2; return this.start({ kind, dur: .5 + h * .3, yaw1, then: 'ground', low: to.low, ledge: l, keys: [{ t: 0, p: a }, { t: .4, p: up }, { t: .75, p: top }, { t: 1, p: to.pos }] }); }
+    if (kind === 'vault') { const fast = this.speed > 3; const dur = (fast ? .62 : .85) + Math.max(0, h - .9) * .3, up = near.clone(); up.y = Math.max(a.y, l.y - .45); return this.start({ kind, dur, yaw1, then: 'ground', low: to.low, tight: to.tight, ledge: l, keys: [{ t: 0, p: a }, { t: .28, p: up }, { t: .55, p: top }, { t: 1, p: to.pos }] }); }
+    if (kind === 'step') { const up = near.clone(); up.y = l.y - .2; return this.start({ kind, dur: .5 + h * .3, yaw1, then: 'ground', low: to.low, tight: to.tight, ledge: l, keys: [{ t: 0, p: a }, { t: .4, p: up }, { t: .75, p: top }, { t: 1, p: to.pos }] }); }
     const up = near.clone(); up.y = l.y - .3; const from = this.mode === 'hang' ? 0 : .25;
-    return this.start({ kind, dur: 1.15 + from, yaw1, then: 'ground', low: to.low, ledge: l, keys: [{ t: 0, p: a }, { t: .5, p: up }, { t: .78, p: top }, { t: 1, p: to.pos }] });
+    return this.start({ kind, dur: 1.15 + from, yaw1, then: 'ground', low: to.low, tight: to.tight, ledge: l, keys: [{ t: 0, p: a }, { t: .5, p: up }, { t: .78, p: top }, { t: 1, p: to.pos }] });
   }
   private grab(l: Ledge, p: THREE.Vector3, kind: 'grab' | 'lower' = 'grab') { const a = this.pos.clone(), d = a.distanceTo(p), keys: Key[] = [{ t: 0, p: a }]; if (kind === 'lower') { const m = p.clone(); m.y = a.y - .25; keys.push({ t: .5, p: m }); this.letUp = true; } keys.push({ t: 1, p: p.clone() }); return this.start({ kind, dur: kind === 'lower' ? .8 : Math.min(.55, .16 + d * .3), yaw1: this.yawOf(l.into), then: 'hang', low: false, ledge: l, keys }); }
   /** Crouched at an edge: turn round and hang from it. */

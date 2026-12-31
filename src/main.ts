@@ -11,6 +11,15 @@ import { HOUSE } from './data/house';
 import { STREET, YARD } from './data/street';
 import { Player } from './player/player';
 import { Avatar, fade } from './player/avatar';
+import { Lights } from './world/lights';
+import { Clock } from './world/clock';
+import { Windows } from './world/window';
+import { Fx } from './things/fx';
+import { Things } from './things/things';
+import { Interact } from './things/interact';
+import { KINDS } from './data/kinds';
+import { audio } from './core/audio';
+import { store } from './core/save';
 import { FollowCamera } from './camera/follow';
 import { Hud } from './ui/hud';
 import { material, MATS, type MatKey } from './world/materials';
@@ -24,19 +33,33 @@ async function boot() {
   const hud = new Hud(), canvas = document.querySelector('canvas')!, scene = new THREE.Scene(), physics = await createPhysics(), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.25; renderer.info.autoReset = false;
   hud.loading('Sky', .1); const sky = new HDRLoader().createDataTexture(await loadBytes('./sky/kloofendal_48d_partly_cloudy_puresky.hdr')); sky.mapping = THREE.EquirectangularReflectionMapping; scene.background = sky; scene.environment = sky; scene.backgroundRotation.y = scene.environmentRotation.y = 2.2; scene.environmentIntensity = .75; scene.backgroundIntensity = .9; scene.fog = new THREE.Fog(0xb9c6d2, 60, 260);
-  hud.loading('Larkin Street', .35); const b = new Builder(physics, scene), doors: Door[] = []; buildStreet(b); buildHouse(b, HOUSE, YARD, doors); const stats = b.finish(); scatterLeaves(scene);
-  // Late-autumn sun from the south-west. One shadow map covers the whole block.
-  const sun = new THREE.DirectionalLight(0xffe2bd, 4.2); sun.position.set(-34, 40, 48).add(new THREE.Vector3(0, 0, -14)); sun.target.position.set(0, 0, -14); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 32, bottom: -30, near: 5, far: 130 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
-  const lamps = HOUSE.rooms.filter(r => r.light).map(r => { const l = new THREE.PointLight(0xffd9a8, 7, 8.5, 1.7); l.position.set((r.x[0] + r.x[1]) / 2 - (r.id === 'hall' ? .8 : 0), HOUSE.floors[r.floor].ceil + YARD - .35, r.id === 'landing' ? -19 : (r.z[0] + r.z[1]) / 2); scene.add(l); return l; });
-  hud.loading('People', .6); const avatar = await Avatar.load('./people/nell.glb'); scene.add(avatar.root, avatar.blob);
+  hud.loading('Larkin Street', .25); const lights = new Lights(scene), clock = new Clock(scene, lights), fx = new Fx(scene, physics), wins = new Windows(physics, scene); wins.fx = fx;
+  const b = new Builder(physics, scene), doors: Door[] = []; buildStreet(b); buildHouse(b, HOUSE, YARD, doors, wins); const stats = b.finish(); scatterLeaves(scene); wins.finish(HOUSE.trim);
+  hud.loading('People', .4); const avatar = await Avatar.load('./people/nell.glb'); scene.add(avatar.root, avatar.blob);
   const player = new Player(physics), input = new Input(canvas), camera = new FollowCamera(physics); physics.step();
+  const things = new Things(physics, scene, lights, fx, player, doors, wins); await things.load(f => hud.loading('Everything in the house', .5 + f * .45)); things.build(); const hands = things.hands, see = new Interact(things, player, camera, doors);
   const go = (id: string) => { const [, x, y, z, yaw] = PLACES[id]; player.teleport(x, y, z, yaw); camera.reset(yaw); }; go(params.get('at') ?? 'street');
   const indoors = (p: THREE.Vector3) => p.x > HOUSE.x[0] && p.x < HOUSE.x[1] && p.z > HOUSE.z[0] && p.z < HOUSE.z[1] && p.y > .8 && p.y < HOUSE.eave;
-  let focus: Door | null = null, safe = { x: -20, y: .1, z: 1, yaw: Math.PI / 2 }, time = 0;
-  /** The door the player is looking at, if any is within reach. */
-  const findDoor = () => { let best: Door | null = null, score = .55; const dir = camera.cam.getWorldDirection(new THREE.Vector3()), head = player.pos.clone().setY(player.pos.y + 1.2); for (const d of doors) { const to = d.centre.clone().sub(head); if (Math.abs(to.y) > 1.2 || Math.hypot(to.x, to.z) > 1.75) continue; to.copy(d.centre).sub(camera.cam.position).normalize(); const s = to.dot(dir); if (s > score) { score = s; best = d; } } return best; };
+  let safe = { x: -20, y: .1, z: 1, yaw: Math.PI / 2 }, time = 0, unsaved = 0, resting = false;
+  // ---- how the parts talk to each other
+  wins.who = () => player.pos; const mark = () => { unsaved = Math.max(unsaved, .001); }; wins.changed = mark; things.saveSoon = mark; things.note = t => hud.note(t); things.read = id => hud.read(id);
+  things.act = (what, hold) => {
+    if (hold) player.busy = Math.max(player.busy, hold); const side = hands.held && hands.grab >= 1 ? 'Left' : 'Right';
+    if (what === 'swing' || what === 'throw' || what === 'sweep') avatar.gesture(what); else if (what === 'put') avatar.gesture('put'); else if (what === 'pick') { if (hold) avatar.gesture('pick'); avatar.touch('Right', hands.from, hold ? .75 : .42); if (hands.held?.item!.size === 'big') avatar.touch('Left', hands.from, hold ? .75 : .42); } else if (what === 'use') { if (see.focus && player.stance !== 'crawl') avatar.touch(side, see.focus.at); } else avatar.touch('Right', what === 'eat' ? 'mouth' : what === 'photo' ? 'eyes' : 'chest', what === 'eat' ? 1.1 : .9);
+  };
+  things.picture = () => { hud.photoSoon = true; };
+  see.sleep = hour => { if (resting) return; resting = true; hud.black(hour < 12 ? 'You sleep until morning.' : 'You sleep until night.', () => { clock.to(hour); player.stamina = 1; player.tired = false; resting = false; mark(); }); };
+  /** Everything that differs from the start of the game. */
+  const snapshot = () => ({ ...things.save(), time: clock.time, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, stamina: player.stamina, fed: player.fed, seat: player.seat ? [player.seat.from.x, player.seat.from.y, player.seat.from.z] : null } });
+  const save = () => { unsaved = 0; return store.write(snapshot()); };
+  const load = (d: ReturnType<typeof snapshot>) => { things.restore(d); clock.time = d.time; clock.refresh(); const p = d.player, at = p.seat ?? [p.x, p.y, p.z]; player.teleport(at[0], at[1] + .02, at[2], p.yaw); player.stamina = p.stamina; player.fed = p.fed; camera.reset(p.yaw); };
+  const old = test && !params.has('save') ? null : store.read(); let resumed = false; if (old) { try { load(old as unknown as ReturnType<typeof snapshot>); resumed = true; } catch (e) { console.warn('The saved game could not be read.', e); } }
+  hud.onPause = () => { save(); audio.pause(true); }; addEventListener('pagehide', () => { if (!hud.paused) save(); });
+  const inBody = (lo: number[], hi: number[]) => { const p = player.pos, h = player.stance === 'crawl' ? .6 : player.stance === 'crouch' ? 1.1 : 1.75, r = .25; return p.x + r > lo[0] && p.x - r < hi[0] && p.y + h > lo[1] && p.y < hi[1] && p.z + r > lo[2] && p.z - r < hi[2]; };
+  let stepIn = 0; const footsteps = (dt: number) => { if (player.mode !== 'ground' || player.speed < .4 || player.stance === 'crawl') { stepIn = .2; return; } stepIn -= dt * player.speed / (player.speed > 2.5 ? 1.25 : .74); if (stepIn <= 0) { stepIn = 1; audio.play('step', player.pos, player.stance === 'crouch' ? .25 : player.speed > 2.5 ? 1 : .55); } };
   const tick = () => {
-    time += STEP; if (input.take('KeyE') && focus && player.mode === 'ground') focus.toggle();
+    time += STEP; if (hud.reading) { if (input.take('KeyE') || input.take('Escape') || input.take('Mouse0')) hud.shut(); input.down.clear(); input.look.x = input.look.y = 0; input.flush(); } if (input.take('Tab')) hud.togglePockets(); if (!resting) see.step(STEP, input);
+    clock.step(STEP); things.step(STEP, see.dir); wins.step(STEP, inBody); footsteps(STEP); if (unsaved) { unsaved += STEP; if (unsaved > 2) save(); } else if (time % 15 < STEP) mark();
     for (const d of doors) d.step(physics, STEP, player.collider); physics.step(); player.step(STEP, input, camera.yaw);
     const p = player.pos; if (player.mode === 'ground' && Math.abs(p.x) < 33) { if (time % .5 < STEP) safe = { x: p.x, y: p.y + .02, z: p.z, yaw: player.yaw }; }
     if (p.y < -4 || Math.abs(p.x) > 35.2 || p.z > 23 || p.z < -55) { player.teleport(safe.x, safe.y, safe.z, safe.yaw); hud.note('That way is not built yet. You turned back.'); }
@@ -44,17 +67,22 @@ async function boot() {
   };
   let scale = Math.min(devicePixelRatio, 1.5); const resize = () => { renderer.setPixelRatio(scale); renderer.setSize(innerWidth, innerHeight, false); camera.cam.aspect = innerWidth / innerHeight; camera.cam.updateProjectionMatrix(); }; addEventListener('resize', resize); resize();
   let inside = 0; const materialsOut = Object.keys(MATS) as MatKey[]; void materialsOut;
-  const draw = (alpha: number, dt: number) => {
+  const pose = (alpha: number, dt: number) => {
     camera.look(input, dt); for (const d of doors) d.draw(alpha); avatar.update(player, alpha, dt); fade.value = camera.update(player, alpha, dt); const vis = fade.value > .02; avatar.root.visible = vis;
-    const want = indoors(player.pos) ? 1 : 0; inside += (want - inside) * Math.min(1, dt * 5); for (const m of avatar.meshes) (m.material as THREE.MeshStandardMaterial).envMapIntensity = 1 - inside * .65; const near = player.pos.distanceTo(lamps[0].position) < 45; for (const l of lamps) l.intensity = near ? 7 : 0;
-    focus = player.mode === 'ground' ? findDoor() : null; hud.prompt(focus ? (focus.open ? 'Close door' : 'Open door') : player.mode === 'hang' ? 'climb' : player.mode === 'pole' ? 'pole' : null);
-    renderer.info.reset(); renderer.render(scene, camera.cam);
+    const want = indoors(player.pos) ? 1 : 0; inside += (want - inside) * Math.min(1, dt * 5); for (const m of avatar.meshes) (m.material as THREE.MeshStandardMaterial).envMapIntensity = 1 - inside * .65; avatar.load = hands.held?.item!.size === 'big' && hands.grab >= 0 ? hands.held.ext : null; avatar.holding = !!hands.held && !avatar.load && hands.grab >= 0;
+    clock.draw(); lights.update(camera.cam.position, dt); things.hold(avatar.bone('RightHand'), avatar.root, see.dir, dt); things.draw(camera.cam.position); audio.listen(camera.cam.position, camera.yaw);
+    hud.frame(player, see.view(), hands, hands.held ? things.useAct(hands.held)?.label ?? null : null, camera.cam, clock.text, clock.hour);
+  };
+  const draw = (alpha: number, dt: number) => {
+    pose(alpha, dt); renderer.info.reset(); renderer.render(scene, camera.cam);
+    if (hud.photoSoon) { hud.photoSoon = false; const v = avatar.root.visible, c = camera.cam, was = c.position.clone(); avatar.root.visible = false; if (hands.held) hands.held.root.visible = false; c.position.copy(player.pos).setY(player.pos.y + 1.55).addScaledVector(player.forward, .1); renderer.render(scene, c); const m = document.createElement('canvas'); m.width = 520; m.height = 390; const src = renderer.domElement, h = Math.min(src.height, src.width * .75), w = h / .75; m.getContext('2d')!.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 520, 390); hud.photo(m.toDataURL('image/jpeg', .85)); c.position.copy(was); avatar.root.visible = v; if (hands.held) hands.held.root.visible = true; renderer.render(scene, c); }
   };
   hud.loading('Ready', 1); draw(1, STEP);
-  const api = { player, camera, input, doors, scene, renderer, physics, avatar, stats, go, tick, draw, places: PLACES, probe: player.probe, material, sun, THREE,
-    step(n: number) { for (let i = 0; i < n; i++) { camera.look(input, STEP); tick(); camera.update(player, 1, STEP); focus = player.mode === 'ground' ? findDoor() : null; } }, get focus() { return focus; } };
+  const api = { player, camera, input, doors, scene, renderer, physics, avatar, stats, go, tick, draw, pose, fade, places: PLACES, probe: player.probe, material, THREE, things, hands, see, wins, clock, lights, fx, hud, audio, save, load, snapshot, store, KINDS,
+    step(n: number) { for (let i = 0; i < n; i++) { camera.look(input, STEP); tick(); camera.update(player, 1, STEP); } }, get focus() { return see.focus; } };
   (window as unknown as { game: typeof api }).game = api; if (test) { input.active = true; hud.hide(); return; }
-  hud.ready(() => { input.capture(); }, go, Object.entries(PLACES).map(([id, p]) => [id, p[0]]));
+  hud.ready(() => { input.capture(); audio.start(); audio.pause(false); things.wakeSounds(); }, go, Object.entries(PLACES).map(([id, p]) => [id, p[0]]), Object.entries(KINDS).filter(([, k]) => k.item).map(([id, k]) => [id, k.name]).sort((a, b) => a[1].localeCompare(b[1])), k => { things.spawnNear(k); mark(); }, h => { clock.to(h); mark(); }, resumed, () => { store.clear(); location.reload(); });
+  if (!store.works) hud.note('This page cannot keep a saved game, so changes last until you close it.');
   canvas.addEventListener('mousedown', () => { if (!input.locked) input.capture(); });
   let last = performance.now(), acc = 0, slow = 0, fast = 0; const frames: number[] = [];
   const loop = (now: number) => {
@@ -66,5 +94,5 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-boot().catch(e => { console.error(e); document.getElementById('load')!.textContent = 'The game could not start: ' + (e as Error).message; });
+boot().catch(e => { console.error(e); (window as unknown as { failed: boolean }).failed = true; document.getElementById('load')!.textContent = 'The game could not start: ' + (e as Error).message; });
 void STREET;

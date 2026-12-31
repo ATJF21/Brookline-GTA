@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { RAPIER, FIXED } from '../core/physics';
+import { RAPIER, FIXED, ALL } from '../core/physics';
 /**
  * Finds things to climb by feeling the shape of the world with rays. It never looks anything up: every ledge, gutter, rail,
  * pipe and ladder below is recognised only from where rays hit.
  */
 export interface Ledge { edge: THREE.Vector3; /** Level direction from the climber into the ledge. */ into: THREE.Vector3; y: number; dist: number; thick: number; }
-export interface Spot { pos: THREE.Vector3; low: boolean; }
+export interface Spot { pos: THREE.Vector3; low: boolean; /** A gap to wriggle through, such as an open window. */ tight?: boolean; }
 export interface Pole { x: number; z: number; into: THREE.Vector3; ladder: boolean; }
 export const R = 0.27, STAND = 1.74, LOW = 0.98;
 const UP = { x: 0, y: 1, z: 0 }, DOWN = { x: 0, y: -1, z: 0 }, Q0 = { x: 0, y: 0, z: 0, w: 1 };
@@ -15,7 +15,7 @@ export class Probe {
   ray(x: number, y: number, z: number, d: { x: number; y: number; z: number }, max: number, g = FIXED) { return this.world.castRayAndGetNormal(new RAPIER.Ray({ x, y, z }, d), max, true, undefined, g, this.self()); }
   /** Is there room for a body standing here? */
   clear(p: THREE.Vector3, h: number, r = R - .02) {
-    return !this.world.intersectionWithShape({ x: p.x, y: p.y + .06 + (h - .06) / 2, z: p.z }, Q0, new RAPIER.Capsule(Math.max(.01, (h - .06) / 2 - r), r), undefined, FIXED, this.self());
+    return !this.world.intersectionWithShape({ x: p.x, y: p.y + .06 + (h - .06) / 2, z: p.z }, Q0, new RAPIER.Capsule(Math.max(.01, (h - .06) / 2 - r), r), undefined, ALL, this.self());
   }
   /** Tops of anything solid in front, lowest first. Heights are measured from `feet`. */
   ledges(feet: THREE.Vector3, dir: THREE.Vector3, reach: number, h0: number, h1: number): Ledge[] {
@@ -45,10 +45,13 @@ export class Probe {
   /** The far side of something thin, such as a fence or a railing. `drop` limits how far below the top it may land. */
   over(l: Ledge, drop: number): Spot | null {
     if (l.thick > .55) return null;
-    const mid = l.edge.clone().addScaledVector(l.into, l.thick / 2); if (!this.clear(mid, LOW)) return null;
+    const mid = l.edge.clone().addScaledVector(l.into, l.thick / 2); const tight = !this.clear(mid, LOW);
+    if (tight) { if (l.thick < .15 || !this.ray(mid.x, l.y + .1, mid.z, UP, 1.1)) return null; // An open window: feel left and right for the middle of the gap, and go through there.
+      const side = new THREE.Vector3(-l.into.z, 0, l.into.x), free: number[] = []; for (let s = -.44; s <= .441; s += .08) if (this.clear(mid.clone().addScaledVector(side, s), .56, .2)) free.push(s); if (!free.length) return null; l.edge.addScaledVector(side, (free[0] + free[free.length - 1]) / 2);
+    }
     const p = l.edge.clone().addScaledVector(l.into, l.thick + R + .08), t = this.ray(p.x, l.y + .4, p.z, DOWN, drop + .4); if (!t || t.timeOfImpact === 0 || t.normal.y < .65) return null;
     p.y = l.y + .4 - t.timeOfImpact + .02; if (p.y > l.y + .3) return null;
-    if (this.clear(p, STAND)) return { pos: p, low: false }; if (this.clear(p, LOW)) return { pos: p, low: true }; return null;
+    if (this.clear(p, STAND)) return { pos: p, low: false, tight }; if (this.clear(p, LOW)) return { pos: p, low: true, tight }; return null;
   }
   /** The outer edge of something overhead: a gutter, a deck, a porch roof. Tries the given directions in order. */
   overhang(feet: THREE.Vector3, dirs: THREE.Vector3[], reach: number, hang: number): { ledge: Ledge; hang: THREE.Vector3 } | null {

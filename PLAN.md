@@ -77,7 +77,7 @@ The debug menu grows with each milestone (teleport first; spawn, time, weather, 
 - `npm run perf` reports simulation cost per step, draw calls, and triangles.
 - Every milestone report says what was **not** tested.
 
-## Stable version
+## Stable versions
 
 Each milestone is published as its own frozen page and is never updated afterwards. The next milestone gets a new page.
 Work in progress never touches a version that Alex may be playing.

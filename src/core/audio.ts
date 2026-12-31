@@ -1,0 +1,64 @@
+import * as THREE from 'three';
+/** Every sound is made here from noise and tones, so there are no sound files. Sounds get quieter with distance and come from their side. */
+type Loop = { stop(): void; move(p: THREE.Vector3): void };
+export class Audio {
+  ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private ear = new THREE.Vector3(); private right = new THREE.Vector3(1, 0, 0); private loops = new Set<{ p: THREE.Vector3; g: GainNode; s: StereoPannerNode; v: number }>(); volume = .8; count = 0;
+  /** Browsers only allow sound after a click, so this is called from Play. */
+  start() { if (this.ctx) { void this.ctx.resume(); return; } try { this.ctx = new AudioContext(); } catch { return; } this.setup(this.ctx); }
+  pause(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+  setup(c: BaseAudioContext) { this.ctx = c as AudioContext; const comp = c.createDynamicsCompressor(); this.out = c.createGain(); this.out.gain.value = this.volume; this.out.connect(comp).connect(c.destination); const n = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  listen(at: THREE.Vector3, yaw: number) { this.ear.copy(at); this.right.set(-Math.cos(yaw), 0, Math.sin(yaw)); for (const l of this.loops) { l.g.gain.value = l.v * this.fall(l.p); l.s.pan.value = this.pan(l.p); } }
+  private fall(p: THREE.Vector3) { const d = p.distanceTo(this.ear); return d > 40 ? 0 : 1 / (1 + d * d * .09); }
+  private pan(p: THREE.Vector3) { const d = p.clone().sub(this.ear); d.y = 0; const L = d.length(); return L < .5 ? 0 : THREE.MathUtils.clamp(d.dot(this.right) / L * .7, -1, 1); }
+  private bus(p: THREE.Vector3 | null, v: number) { const c = this.ctx!, g = c.createGain(), s = c.createStereoPanner(); g.gain.value = p ? v * this.fall(p) : v; s.pan.value = p ? this.pan(p) : 0; g.connect(s).connect(this.out); return { g, s }; }
+  private hiss(to: AudioNode, t: number, len: number, f: number, q: number, v: number, type: BiquadFilterType = 'bandpass', f2 = f) { const c = this.ctx!, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; b.type = type; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + len); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(to); s.start(t, Math.random()); s.stop(t + len + .02); }
+  private tone(to: AudioNode, t: number, len: number, f: number, v: number, type: OscillatorType = 'sine', f2 = f, attack = .003) { const c = this.ctx!, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + attack); g.gain.exponentialRampToValueAtTime(.0006, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + .02); }
+  play(name: Sound, p: THREE.Vector3 | null = null, v = 1) {
+    this.count++; if (!this.ctx || (p && this.fall(p) * v < .004)) return; const t = this.ctx.currentTime + .005, r = .92 + Math.random() * .16, { g } = this.bus(p, v), H = (dt: number, len: number, f: number, q: number, vol: number, ty?: BiquadFilterType, f2?: number) => this.hiss(g, t + dt, len, f * r, q, vol, ty, f2), T = (dt: number, len: number, f: number, vol: number, ty?: OscillatorType, f2?: number) => this.tone(g, t + dt, len, f * r, vol, ty, f2 && f2 * r);
+    switch (name) {
+      case 'step': H(0, .07, 260, .8, .35, 'lowpass', 90); H(.01, .04, 1900, .7, .04); break;
+      case 'thud': T(0, .16, 120, .6, 'sine', 48); H(0, .08, 600, .6, .4, 'lowpass', 120); break;
+      case 'wood': T(0, .09, 290, .4, 'triangle', 170); H(0, .05, 1300, 1.2, .3); break;
+      case 'metal': for (const [f, k] of [[830, .22], [1730, .14], [2610, .1], [3890, .05]]) T(0, .45, f, k); H(0, .03, 3800, 1, .3); break;
+      case 'china': for (const [f, k] of [[2100, .16], [3350, .12], [5100, .07]]) T(0, .13, f, k); H(0, .03, 5200, 1, .22); break;
+      case 'glass': H(0, .12, 3400, .6, .9, 'highpass', 5200); for (let i = 0; i < 16; i++) T(.02 + Math.random() * .5, .05 + Math.random() * .12, 2300 + Math.random() * 5200, .05 + Math.random() * .1); H(.05, .5, 6500, .7, .22, 'highpass'); break;
+      case 'smash': H(0, .16, 1900, .6, .8, 'bandpass', 900); for (let i = 0; i < 12; i++) T(.01 + Math.random() * .35, .04 + Math.random() * .07, 1500 + Math.random() * 3300, .06 + Math.random() * .09, 'triangle'); break;
+      case 'door': H(0, .3, 420, 3, .12, 'bandpass', 700); T(0, .05, 700, .1, 'square', 300); break;
+      case 'latch': T(0, .035, 1200, .16, 'square', 500); T(.05, .05, 230, .4, 'triangle', 120); break;
+      case 'lock': T(0, .03, 1900, .12, 'square', 900); T(.09, .04, 950, .2, 'square', 420); H(.09, .03, 2600, 1, .2); break;
+      case 'rattle': for (let i = 0; i < 4; i++) { T(i * .07, .03, 420, .2, 'square', 260); H(i * .07, .03, 1700, 1, .18); } break;
+      case 'drawer': H(0, .3, 750, 1.1, .2, 'bandpass', 480); T(.28, .06, 180, .35, 'triangle', 100); break;
+      case 'slide': H(0, .4, 1000, .9, .22, 'bandpass', 1500); T(.38, .06, 200, .3, 'triangle', 110); break;
+      case 'switch': T(0, .018, 2300, .25, 'square', 1200); T(.02, .02, 900, .1, 'square', 500); break;
+      case 'click': T(0, .02, 1700, .16, 'square', 900); break;
+      case 'cloth': H(0, .16, 900, .5, .16, 'bandpass', 500); break;
+      case 'whoosh': H(0, .2, 500, 1.2, .35, 'bandpass', 1500); break;
+      case 'eat': for (let i = 0; i < 3; i++) H(i * .2, .09, 900, 1, .3, 'bandpass', 500); break;
+      case 'drink': for (let i = 0; i < 3; i++) T(i * .26, .12, 230, .22, 'sine', 420); break;
+      case 'flush': H(0, 3.2, 800, .6, .6, 'lowpass', 220); H(.2, 2.2, 1500, .8, .22, 'bandpass', 500); break;
+      case 'squeak': T(0, .13, 900, .3, 'sine', 1500); T(.15, .12, 1500, .25, 'sine', 800); break;
+      case 'bell': for (const [f, k] of [[659, .4], [1318, .13], [1980, .06]]) T(0, 1.3, f / r, k); for (const [f, k] of [[523, .4], [1046, .13], [1570, .06]]) T(.55, 1.7, f / r, k); break;
+      case 'shutter': H(0, .03, 3200, 1, .4); H(.07, .04, 2000, 1, .35); break;
+      case 'strum': for (const [i, f] of [392, 261.6, 329.6, 440].entries()) this.tone(g, t + i * .035, 1.4, f, .2, 'triangle'); break;
+      case 'crack': H(0, .1, 900, .8, 1, 'bandpass', 300); T(0, .13, 170, .5, 'sawtooth', 70); H(.1, .12, 1500, 1, .4, 'bandpass', 500); break;
+      case 'page': H(0, .2, 3600, .8, .15, 'bandpass', 5200); break;
+      case 'coin': T(0, .18, 1900, .16); T(.07, .3, 2550, .18); break;
+    }
+  }
+  /** A sound that goes on until stopped. `make` may add its own nodes; it returns a function that ends them. */
+  loop(kind: 'water' | 'hum' | 'sizzle' | 'radio' | 'tv' | 'alarm' | 'fan', p: THREE.Vector3, v = 1): Loop {
+    if (!this.ctx) return { stop() {}, move() {} }; const c = this.ctx, { g, s } = this.bus(p, v), e = { p: p.clone(), g, s, v }, live: AudioScheduledSourceNode[] = []; this.loops.add(e); let timer = 0;
+    const noise = (f: number, q: number, vol: number, ty: BiquadFilterType = 'bandpass') => { const n = c.createBufferSource(), b = c.createBiquadFilter(), k = c.createGain(); n.buffer = this.noise; n.loop = true; b.type = ty; b.frequency.value = f; b.Q.value = q; k.gain.value = vol; n.connect(b).connect(k).connect(g); n.start(); live.push(n); return b; };
+    const osc = (f: number, vol: number, ty: OscillatorType = 'sine') => { const o = c.createOscillator(), k = c.createGain(); o.type = ty; o.frequency.value = f; k.gain.value = vol; o.connect(k).connect(g); o.start(); live.push(o); };
+    if (kind === 'water') { noise(2400, .5, .35); noise(700, .8, .15); } else if (kind === 'hum') { osc(60, .06); osc(120, .03); } else if (kind === 'sizzle') noise(5200, .7, .05); else if (kind === 'fan') noise(240, .7, .14, 'lowpass');
+    else if (kind === 'tv') { const b = noise(700, 1.4, .1); let i = 0; timer = window.setInterval(() => { b.frequency.value = 350 + Math.random() * 1300; b.Q.value = 1 + Math.random() * 6; if (i++ % 23 === 0) this.tone(g, c.currentTime, .5, 440 + Math.random() * 400, .05, 'triangle'); }, 110); }
+    else if (kind === 'alarm') { const ring = () => { for (let i = 0; i < 12; i++) this.tone(g, c.currentTime + i * .06, .05, 2150, .3, 'square'); }; ring(); timer = window.setInterval(ring, 1000); }
+    else { // An invented slow tune: four chords, a walking bass, and a wandering melody.
+      const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 207.7, 246.9]], tune = [440, 523.3, 587.3, 659.3, 784, 880]; let beat = 0, m = 2, next = c.currentTime + .05;
+      const run = () => { while (next < c.currentTime + .5) { const ch = chords[(beat >> 3) % 4], t = next; if (beat % 2 === 0) this.tone(g, t, .5, ch[(beat >> 1) % 3] / 2, .28, 'triangle'); if (beat % 8 === 3 || beat % 8 === 6) for (const f of ch) this.tone(g, t, .26, f, .07, 'sawtooth'); if ((beat * 7 + (beat >> 3) * 3) % 5 < 3) { m = THREE.MathUtils.clamp(m + [1, -1, 2, -2, 1][(beat * 3) % 5], 0, 5); this.tone(g, t, .3, tune[m], .1, 'square', tune[m]); } this.hiss(g, t, .04, 7000, 1, beat % 2 ? .07 : .03, 'highpass'); beat++; next += .24; } }; run(); timer = window.setInterval(run, 150);
+    }
+    return { stop: () => { clearInterval(timer); this.loops.delete(e); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => { for (const n of live) n.stop(); g.disconnect(); }, 250); }, move: q => { e.p.copy(q); } };
+  }
+}
+export type Sound = 'step' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin';
+export const audio = new Audio();

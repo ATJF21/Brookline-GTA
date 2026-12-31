@@ -3,10 +3,11 @@ import { PAINT } from '../data/house';
 import type { Builder } from './builder';
 import type { MatKey } from './materials';
 import { Door } from './door';
+import type { Windows } from './window';
 
 type V3 = [number, number, number];
 /** Builds a house from its data: walls with real openings, floors, stairs, porches, roof, trim, and working doors. */
-export function buildHouse(b: Builder, h: HouseSpec, yard: number, doors: Door[]) {
+export function buildHouse(b: Builder, h: HouseSpec, yard: number, doors: Door[], wins: Windows) {
   const [X0, X1] = h.x, [Z0, Z1] = h.z, F = h.floors.map(f => ({ y: f.y + yard, ceil: f.ceil + yard })), eave = h.eave + yard;
   // Foundation, slightly inside the walls so the siding overhangs it.
   b.box('granite', X0 + .02, yard - .3, Z0 + .02, X1 - .02, F[0].y - .02, Z1 - .02, { tint: 0xb9b4aa });
@@ -20,7 +21,7 @@ export function buildHouse(b: Builder, h: HouseSpec, yard: number, doors: Door[]
     for (const [x0, z0, x1, z1] of rects) b.box(r.surface, x0, y - slab, z0, x1, y, z1, { faces: { ny: 'plaster', px: 'paintIn', nx: 'paintIn', pz: 'paintIn', nz: 'paintIn' }, tints: { ny: PAINT.white, px: PAINT.trim, nx: PAINT.trim, pz: PAINT.trim, nz: PAINT.trim } });
   }
   b.box('plaster', X0 + .1, F[1].ceil, Z0 + .1, X1 - .1, F[1].ceil + .06, Z1 - .1, { tint: PAINT.white });
-  for (const w of h.walls) wall(b, h, w, yard, doors);
+  for (const w of h.walls) wall(b, h, w, yard, doors, wins);
   // Corner boards, the belt between floors, and the frieze under the eave.
   const t = .025, cb = .14, T = { solid: false, tint: h.trim };
   for (const [x, sx] of [[X0, -1], [X1, 1]]) for (const [z, sz] of [[Z0, -1], [Z1, 1]]) {
@@ -52,7 +53,7 @@ export function buildHouse(b: Builder, h: HouseSpec, yard: number, doors: Door[]
   }
 }
 
-function wall(b: Builder, h: HouseSpec, w: WallSpec, yard: number, doors: Door[]) {
+function wall(b: Builder, h: HouseSpec, w: WallSpec, yard: number, doors: Door[], wins: Windows) {
   const f = h.floors[w.floor], y0 = f.y + yard - (w.outside ? .05 : 0), top = w.outside ? (w.floor === 0 ? h.floors[1].y - .05 : h.eave) + yard : f.ceil + yard, fy = f.y + yard;
   const t = (w.outside ? h.wall : h.partition) / 2, plus: MatKey = w.outside === 1 ? 'clapboard' : 'plaster', minus: MatKey = w.outside === -1 ? 'clapboard' : 'plaster';
   const tp = w.outside === 1 ? h.siding : w.paint![0], tm = w.outside === -1 ? h.siding : w.paint![1];
@@ -84,16 +85,12 @@ function wall(b: Builder, h: HouseSpec, w: WallSpec, yard: number, doors: Door[]
       if (o.kind === 'window') part(mat, a - .14, c + .14, lo - .05, lo, s > 0 ? t : -t - .07, s > 0 ? t + .07 : -t, tint);
     }
     if (o.kind === 'window') {
-      const mid = (lo + hi) / 2, q = .05, tr = h.trim, s = w.outside ?? 1;
-      part('paint', a, a + q, lo, hi, -.05, .05, tr); part('paint', c - q, c, lo, hi, -.05, .05, tr); part('paint', a, c, lo, lo + q, -.05, .05, tr); part('paint', a, c, hi - q, hi, -.05, .05, tr);
-      part('paint', a, c, mid - .03, mid + .03, -.05, .05, tr); part('paint', o.at - .012, o.at + .012, mid, hi, -.02, .02, tr);
-      for (const [v0, v1, d] of [[lo + q, mid, -.02 * s], [mid, hi - q, .02 * s]]) {
-        const P = (uu: number, vv: number): V3 => w.axis === 'x' ? [uu, vv, w.at + d] : [w.at + d, vv, uu];
-        b.poly('glass', [P(a, v0), P(c, v0), P(c, v1), P(a, v1)]); b.poly('glass', [P(c, v0), P(a, v0), P(a, v1), P(c, v1)]);
-      }
-      if (w.axis === 'x') b.solidBox(a, lo, w.at - .05, c, hi, w.at + .05); else b.solidBox(w.at - .05, lo, a, w.at + .05, hi, c);
+      const mid = (lo + hi) / 2, q = .05, tr = h.trim; // the frame and the fixed upper sash; the lower sash and all glass belong to Windows
+      part('paint', a, a + .015, lo, hi, -.06, .06, tr); part('paint', c - .015, c, lo, hi, -.06, .06, tr); part('paint', a, c, lo, lo + .015, -.06, .06, tr);
+      const s = w.outside ?? 1, d0 = Math.min(.004 * s, .04 * s), d1 = Math.max(.004 * s, .04 * s); part('paint', a, a + q, mid, hi, d0, d1, tr); part('paint', c - q, c, mid, hi, d0, d1, tr); part('paint', a, c, hi - q, hi, d0, d1, tr); part('paint', a, c, mid - .03, mid + .02, d0, d1, tr); part('paint', o.at - .012, o.at + .012, mid, hi, d0, d1, tr);
+      wins.add({ id: `${h.id}.w${wins.all.length + 1}`, axis: w.axis, wall: w.at, a, c, lo, hi, out: s, latched: !o.loose });
     }
-    if (o.kind === 'door') doors.push(new Door(b, { id: `${h.id}.${o.id}`, axis: w.axis, wall: w.at, at: o.at, w: o.w, y0: fy, y1: hi, hinge: o.hinge, swing: o.swing, color: o.color, panes: !!o.front }));
+    if (o.kind === 'door') doors.push(new Door(b, { id: `${h.id}.${o.id}`, axis: w.axis, wall: w.at, at: o.at, w: o.w, y0: fy, y1: hi, hinge: o.hinge, swing: o.swing, color: o.color, panes: !!o.front, out: w.outside, locked: !!o.locked }));
   }
   piece(u, w.to, y0, top); base(u, w.to);
 }
