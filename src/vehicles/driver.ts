@@ -9,7 +9,7 @@ export interface Thing2 { x: number; z: number; r: number; /** Corners, for long
 export interface Street { roads: Roads; around: (c: Car) => Thing2[]; time: () => number; ice: number; /** Is the trolley about to cross here? */ rail: (node: number) => boolean; }
 /** Somebody at the wheel who knows the way. Follows a line, keeps a gap, takes turns at corners, and leans on the horn. */
 export class Driver {
-  path: (Track & { gates: { a: number; b: number; node: number }[] }) | null = null; s = 0; side = 0; private look = 0; private gap = 1e9; private gapV = 0; private who = ''; stuck = 0; private hooted = 0; done = false; hurry = 1; wild = false; private aside = 0; private shift = 2.7; private back = 0; crash = 0;
+  path: (Track & { gates: { a: number; b: number; node: number }[] }) | null = null; s = 0; side = 0; private look = 0; private gap = 1e9; private gapV = 0; private who = ''; stuck = 0; /** Seconds since it last got anywhere, however much it has shuffled about. */ jam = 0; private from = { x: 1e9, z: 0 }; private hooted = 0; done = false; hurry = 1; wild = false; private aside = 0; private shift = 2.7; private back = 0; crash = 0;
   constructor(public car: Car, public name: string, private st: Street) { car.driver = name; car.engine = true; car.lights = true; }
   follow(ids: number[], start = 0, end = 1e9) { this.path = this.st.roads.line(ids, start, end); this.s = 0; this.done = false; this.stuck = 0; }
   /** Drive to a place on the street. Returns false if there is no way there. */
@@ -20,6 +20,7 @@ export class Driver {
   quit() { this.release(); const c = this.car; if (c.driver === this.name) c.driver = ''; c.pedals.gas = 0; c.pedals.steer = 0; c.pedals.brake = 1; }
   step(dt: number) {
     const c = this.car, t = this.path, P = c.pedals; P.hand = false; if (!t || this.done || c.dead || c.towed) { P.gas = 0; P.brake = 1; P.steer = 0; return; } if (this.crash > 0) { this.crash -= dt; P.gas = 0; P.brake = 1; return; }
+    if (Math.hypot(c.pos.x - this.from.x, c.pos.z - this.from.z) > 4) { this.from = { x: c.pos.x, z: c.pos.z }; this.jam = 0; } else this.jam += dt;
     const v = c.speed, n = nearest(t, c.pos.x, c.pos.z, this.s - 3, this.s + 14); this.s = Math.max(this.s - .5, n.s); if (this.s > t.len - 1.2 || t.len < 1) { this.done = true; this.release(); P.gas = 0; P.brake = 1; return; }
     if (this.back > 0) { this.back -= dt; P.gas = -.6; P.brake = 0; P.steer = -this.lean; return; }
     const ahead = 3.6 + Math.abs(v) * .55, q = along(t, Math.min(t.len, this.s + ahead)), k = this.side + (this.aside > 0 ? this.shift : 0); this.aside = Math.max(0, this.aside - dt * Math.max(.3, v) / 14); q.x += Math.cos(q.yaw) * k; q.z -= Math.sin(q.yaw) * k; const off = wrap(Math.atan2(q.x - c.pos.x, q.z - c.pos.z) - c.yaw), turn = Math.atan(2 * (c.spec.axles[0] - c.spec.axles[1]) * Math.sin(off) / ahead), max = c.spec.steer / (1 + Math.max(0, Math.abs(v) - 3) * .115); P.steer = clamp(turn / max, -1, 1);

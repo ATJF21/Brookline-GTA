@@ -92,6 +92,6 @@ export class Hud {
   /** A quick dip to black, for changing over. */
   blink(then: () => void) { const b = $('black'); b.textContent = ''; b.style.transition = 'opacity .14s'; b.style.opacity = '1'; setTimeout(() => { then(); b.style.opacity = '0'; setTimeout(() => { b.style.transition = ''; }, 200); }, 170); }
   lead(n: string) { const e = $('lead'); e.textContent = n; }
-  note(t: string) { const e = $('note'); e.textContent = t; e.hidden = false; clearTimeout(this.timer); this.timer = window.setTimeout(() => { e.hidden = true; }, 3500); }
+  note(t: string, secs = 3.5) { const e = $('note'); e.textContent = t; e.hidden = false; clearTimeout(this.timer); this.timer = window.setTimeout(() => { e.hidden = true; }, secs * 1000); }
   stats(f: number[], sim: number, draw: number, calls: number, tris: number, scale: number, p: Player) { if (!this.statsOn || this.n++ % 15) return; const s = [...f].sort((a, b) => a - b), avg = f.reduce((a, b) => a + b, 0) / f.length; $('stats').textContent = `${(1000 / avg).toFixed(0)} fps   ${avg.toFixed(1)} ms average   ${s[Math.floor(s.length * .95)].toFixed(1)} ms slowest 5%\nsimulation ${sim.toFixed(1)} ms   drawing ${draw.toFixed(1)} ms   ${calls} draw calls   ${(tris / 1000).toFixed(0)}k triangles   scale ${scale.toFixed(2)}\n${p.mode} ${p.stance}   ${p.pos.x.toFixed(1)}, ${p.pos.y.toFixed(1)}, ${p.pos.z.toFixed(1)}`; }
 }

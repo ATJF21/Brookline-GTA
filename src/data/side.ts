@@ -50,9 +50,9 @@ export const PATCHES: { id: string; name: string; box: [number, number, number, 
   { id: 'larkin', name: 'Larkin Street', box: [-38, -10, 92, 10], signs: [[-26, 5.7, 180], [20.5, -5.7, 0], [60, 5.7, 180]] },
   { id: 'north', name: 'Harvard Street, north end', box: [-64, -142, -36, -10], signs: [[-38.4, -30, -90], [-53, -60, 90], [-38.4, -100, -90]] },
   { id: 'corner', name: 'Coolidge Corner', box: [-66, 10, -32, 62], signs: [[-38.6, 18, -90], [-53.6, 24, 90], [-39.6, 48, -90]] },
-  { id: 'beacon', name: 'Beacon Street', box: [-140, 62, 62, 206], signs: [[-92, 69, 0], [-6, 126, 0], [22, 160, 180]] },
+  { id: 'beacon', name: 'Beacon Street', box: [-140, 62, 62, 206], signs: [[-92, 69, 0], [-6, 126, 0], [18.3, 167.2, 180]] },
   { id: 'john', name: 'John and Pleasant Streets', box: [62, 10, 128, 132], signs: [[108.6, 60, -90], [91, 40, 90], [80, 114, 0]] },
-  { id: 'hill', name: 'Tappan Street', box: [-335, 380, -66, 474], signs: [[-243, 409, 180], [-210, 409, 180], [-165, 396, 0]] },
+  { id: 'hill', name: 'Tappan Street', box: [-335, 380, -66, 474], signs: [[-243, 409, 180], [-210, 409, 180], [-165, 394.2, 0]] },
 ];
 /** What two careful people might own by spring. Takings are by the day, and wait for a week at most. */
 export const PLACES: { id: string; name: string; price: number; day: number; at: [number, number, number]; turn: number; about: string; perk: string; /** Only after this mission. */ after?: string }[] = [
