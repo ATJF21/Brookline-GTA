@@ -30,3 +30,14 @@ export const SIGNS: MissionText = {
   extras: { none: 'Not one neighbor towed', quiet: 'He never suspects a thing' },
   after: 'Three of his best friends will be at his gate at nine with checkbooks. He will have to look them in the eye. The pawn shop on Harvard Street paid for the hubcaps.',
 };
+export const TROLLEY: MissionText = {
+  id: 'trolley', title: 'Last Trolley', hint: 'His bookkeeper rides the last C trolley home and never looks up from his phone. I would like that phone. I left a mark by the platform.', start: [-88.6, 78.6], day: 2, hour: 0.6, pay: 300, tune: 'sneak',
+  brief: ['Preston Vale keeps the books for Carmody, and he keeps them on his phone. He is on the last trolley, right at the front. We are at the back.', 'He looks round now and then. Anybody standing still is just a passenger. Anybody creeping up on him is not. When he looks, stop dead.'],
+  stages: {
+    creep: ['Get up to the front, next to Preston', 'Walk while he looks away. Freeze when he looks round. T: the other one asks him something, and he turns away.'],
+    lift: ['Lift the phone off the seat beside him', 'Wait for the bell. The whole trolley jolts right after it, and that is when nobody feels a thing.'],
+    off: ['Sit down, then get off at Coolidge Corner', 'He will miss it soon. Sit anywhere and you are only a passenger. Get up when the doors open.'],
+  },
+  extras: { still: 'He never sees you move', alone: 'Without a word from the other one', deft: 'The phone on the first try' },
+  after: 'The passcode was 1234. There are two sets of books, and he has photographs of only one of them. The other set is somewhere "Whit keeps where people admire it."',
+};

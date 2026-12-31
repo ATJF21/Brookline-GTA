@@ -14,8 +14,10 @@ export class Crew {
   private get other(): LeadId { return this.now === 'nell' ? 'dez' : 'nell'; }
   private away(id: string) { const t = this.things.map.get(id); if (!t) return; t.stow(); t.dirty = true; }
   step(dt: number) { this.wait = Math.max(0, this.wait - dt); }
+  /** In a mission, what the other one does instead when asked with the same key. */ nod: (() => void) | null = null;
   /** Be the other one. */
   swap(force = false) {
+    if (this.nod && !force) { this.nod(); return false; }
     const why = this.busy(), P = this.people.player, m = this.partner, b = P.body; if (this.wait > 0 && !force) return false; if (!force && (why || m.away || m.f.down || m.f.heldBy || m.seatIn || P.down || P.heldBy || P.holds || b.mode !== 'ground' && b.mode !== 'sit' || b.seat?.ride)) { this.note(why || (m.f.down ? `${m.lead.name} is down.` : m.seatIn || b.seat?.ride ? 'Not while riding.' : 'Not just now.')); return false; }
     this.wait = .7; this.blink(() => this.change()); return true;
   }
