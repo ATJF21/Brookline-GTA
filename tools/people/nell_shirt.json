@@ -1,0 +1,62 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "watch"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.5,
+  "muscle": 0.62,
+  "weight": 0.46,
+  "height": 0.52,
+  "african": 0.12,
+  "asian": 0.18,
+  "caucasian": 0.7,
+  "skin": "young_caucasian_female2",
+  "skinTint": "#f2d9c4",
+  "eyes": "brown",
+  "hair": "ponytail01",
+  "hairTint": "#3a2a20",
+  "top": "racer_casual_shirt",
+  "bottom": "cargo_pants",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "racer_casual_shirt": {
+    "pattern": "solid",
+    "color": "#8c3b2e",
+    "color2": "#8c3b2e"
+   },
+   "racing_jacket": {
+    "pattern": "solid",
+    "color": "#4a5238",
+    "color2": "#2e3324"
+   },
+   "cargo_pants": {
+    "pattern": "solid",
+    "color": "#2c3442",
+    "color2": "#232a36"
+   },
+   "sneakers": {
+    "pattern": "workwear",
+    "color": "#3a3a3c",
+    "color2": "#d8d4c8"
+   },
+   "racing_jacket_long": {
+    "pattern": "solid",
+    "color": "#4a5238",
+    "color2": "#2e3324"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

@@ -123,7 +123,7 @@ export class Player {
       const s = l.thick >= .3 ? this.probe.stand(l) : this.probe.over(l, Math.max(1.35, h + .6)) ?? this.probe.stand(l);
       if (h <= 2.12 && s) return this.begin('mantle', l, s);
     }
-    const pole = this.probe.pole(this.pos, dir, R + .55); if (pole && this.startPole(pole)) return true;
+    const pole = this.probe.pole(this.pos, dir, R + .7); if (pole && this.startPole(pole)) return true;
     // A gap in the wall a little to one side, such as an open window approached at an angle.
     const wall = this.probe.ray(this.pos.x, this.pos.y + .9, this.pos.z, dir, reach + .5); if (wall && Math.abs(wall.normal.y) < .3) {
       const into = new THREE.Vector3(-wall.normal.x, 0, -wall.normal.z).normalize(), side = new THREE.Vector3(-into.z, 0, into.x);

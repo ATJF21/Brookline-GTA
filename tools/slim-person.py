@@ -4,7 +4,7 @@ import io, json, struct, sys
 import numpy as np
 from PIL import Image
 T = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
-def main(path):
+def main(path, own=(), only=None):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); bin_ = b[20 + n + 8:]; A = g['accessors']; BV = g['bufferViews']
     def raw(v): o = BV[v].get('byteOffset', 0); return bin_[o:o + BV[v]['byteLength']]
     def read(i):
@@ -23,7 +23,7 @@ def main(path):
     for mesh in g['meshes']:
         for p in mesh['primitives']:
             m = mats[p['material']]
-            if m['name'] in ('Teeth', 'Tongue'): continue
+            if m['name'] in ('Teeth', 'Tongue') or only and m['name'] not in only: continue
             pbr = m.get('pbrMetallicRoughness', {}); tex = pbr.get('baseColorTexture', {}).get('index')
             key = ('plain', bool(m.get('doubleSided'))) if tex is None and 'normalTexture' not in m else (tex, m.get('alphaMode'), bool(m.get('doubleSided')), json.dumps(pbr.get('baseColorFactor')))
             group.setdefault(key, []).append((p, m))
@@ -47,6 +47,7 @@ def main(path):
         im.convert('RGBA').save(f, 'PNG', optimize=True) if alpha else im.convert('RGB').save(f, 'JPEG', quality=88)
         imgs.append({'bufferView': view(f.getvalue()), 'mimeType': 'image/png' if alpha else 'image/jpeg'}); texs.append({'source': len(imgs) - 1, 'sampler': 0}); seen[i] = len(texs) - 1; return seen[i]
     for m in nm:
+        if m['name'] in own: m.pop('normalTexture', None); m.pop('emissiveTexture', None); m.get('pbrMetallicRoughness', {}).pop('baseColorTexture', None)
         pbr = m.get('pbrMetallicRoughness', {}); pbr.pop('metallicRoughnessTexture', None); m.pop('occlusionTexture', None); m.pop('extensions', None)
         for o, k, s in ((pbr, 'baseColorTexture', 'c'), (m, 'normalTexture', 'n'), (m, 'emissiveTexture', 'e')):
             if k in o: o[k]['index'] = keep(o[k]['index'], m['name'], s); o[k].pop('extensions', None)
@@ -68,4 +69,9 @@ def main(path):
     j = json.dumps(g, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(out)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(out), b'BIN\0') + bytes(out))
     print(path, f'{len(b) / 1e6:.1f} MB to {(28 + len(j) + len(out)) / 1e6:.1f} MB,', len(prims), 'pieces,', sum(accs[p['indices']]['count'] for p in prims) // 3, 'triangles', [m['name'] for m in nm], g['nodes'][first])
-for p in sys.argv[1:]: main(p)
+# Other clothes for somebody: `--like public/people/nell.glb` leaves out every texture that person already has. The game puts them back.
+args = sys.argv[1:]; own = ()
+if '--like' in args: i = args.index('--like'); f = open(args[i + 1], 'rb').read(); own = {m['name'] for m in json.loads(f[20:20 + struct.unpack('<I', f[12:16])[0]])['materials']}; del args[i:i + 2]
+only = None
+if '--only' in args: i = args.index('--only'); only = args[i + 1].split(','); del args[i:i + 2]
+for p in args: main(p, own, only)

@@ -10,7 +10,7 @@ type Clip = keyof typeof CLIPS;
 const MOVES = { swing: ['Sword slash', .16, .92, 1, false], throw: ['Side throw (right hand)', .16, .95, 1, false], pick: ['Pick up (ground)', .6, 2.5, 3, true], put: ['Put down / drop (ground)', .9, 2.7, 3, true], sweep: ['Sweep', 0, 1.5, 1.6, false],
   jab: ['Punch combo (jab, cross, hook)', .02, .29, 1, true], cross: ['Punch combo (jab, cross, hook)', .29, .7, 1.15, true], hook: ['Punch combo (jab, cross, hook)', .76, 1.24, 1.1, true], heavy: ['Punch', .06, .86, 1, true], low: ['Low punch', 0, .8, 1.25, true], kick: ['Front kick', .04, 1.02, 1.15, true], block: ['Block (unarmed)', .06, .74, 1.4, true],
   hitF: ['Hit from front', 0, .74, 1.15, true], hitB: ['Hit from back', 0, .74, 1.15, true], hitL: ['Hit from left', 0, .74, 1.15, true], hitR: ['Hit from right', 0, .74, 1.15, true], reel: ['Stumble and recover', .02, .92, .95, true], shove: ['Push', .5, 2.2, 2.7, true], dodgeL: ['Side dodge left', .06, .5, 1.05, true], dodgeR: ['Side dodge right', .06, .5, 1.05, true],
-  riseBack: ['Get up (from back)', 0, 2.2, 1.15, true], riseFront: ['Get up (from front)', 0, 2.2, 1.2, true], talk: ['Talk with gestures', .1, 3.6, 1, false], look: ['Look around', 0, 5.9, 1, false] } as const;
+  riseBack: ['Get up (from back)', 0, 2.2, 1.15, true], riseFront: ['Get up (from front)', 0, 2.2, 1.2, true], talk: ['Talk with gestures', .1, 3.6, 1, false], look: ['Look around', 0, 5.9, 1, false], phone: ['Phone call', .2, 4.9, .9, false] } as const;
 export const moveTime = (k: MoveName) => (MOVES[k][2] - MOVES[k][1]) / MOVES[k][3];
 /** How far each joint may bend, read from the clips: the middle of its range, and how far from it. Knees and elbows are hinges. */
 export interface Joints { hinge: Record<string, 1 | -1>; middle: Record<string, THREE.Quaternion>; chest: THREE.Vector3; hipY: number; }
@@ -49,6 +49,8 @@ export class Avatar {
       A.copy(me.p).invert().multiply(you.p); B.copy(you.q).invert().multiply(me.q); const v = new Float32Array(tr.values.length); for (let i = 0; i < v.length; i += 4) Q.fromArray(tr.values, i).premultiply(A).multiply(B).toArray(v, i); return [new THREE.QuaternionKeyframeTrack(tr.name, tr.times, v)];
     })));
   }
+  /** Every bone by name, so other clothes can be hung on the same body. */
+  get skeleton() { return this.bones; }
   bone(n: string) { return this.bones.get(n)!; }
   private pose(k: Clip, time: number) { for (const n in this.act) this.act[n as Clip].weight = n === k ? 1 : 0; this.act[k].time = Math.min(time, this.act[k].getClip().duration - 1e-3); this.mixer.update(0); this.root.updateMatrixWorld(true); }
   /** Reads each climbing clip for how high it lifts the feet, and each walking clip for how fast its planted foot moves. */

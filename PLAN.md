@@ -62,7 +62,9 @@ static geometry per material. Resolution scales down by itself when a machine fa
 2. **Interaction system.** The house gets its furniture, and every object in it works. Changes persist.
 3. **Melee and ragdolls,** with three people: Peg Halloran, Gus Tavares, Imani Brooks. Everybody, the player included, runs the same body,
    the same blows and the same falls (`src/people/fighter.ts`). A person is a data record plus a mind that presses the same keys.
-4. **Break-ins, noise, witnesses, police.**
+4. **Break-ins, noise, witnesses, police.** Every sound with a place goes through `src/law/law.ts`, which works out who hears it. Sight
+   depends on light, distance, posture and speed. A crime counts once a witness has got through on the phone. Peg and Imani live by the
+   clock, Chowder the dog hears best of all, neighbours come to their windows, and up to three officers search, chase and arrest.
 5. **Schedules, memory, dialogue** for about 20 named adults. Voice-recording page.
 6. **The rest of Coolidge Corner:** vehicles, trolleys, the overnight ban, weather, turkeys.
 7. **Brookline High School and the blocks around it.** Open only at night and during breaks. No students, no weapons, no harm

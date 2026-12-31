@@ -2,7 +2,7 @@ import { openGame } from './lib.mjs';
 /** Can a player walk up to every single thing in the house, look at it, and be offered something to do? */
 const g = await openGame({ w: 320, h: 240 }), P = g.page, [part, of] = (process.argv[2] ?? '0/1').split('/').map(Number);
 const r = await P.evaluate(([part, of]) => {
-  const G = game, V = G.THREE.Vector3, bad = [], hidden = [], all = []; for (const t of G.things.all) { if (t.item || t.kind.seats) all.push(t); all.push(...t.parts, ...t.knobs); } all.push(...G.wins.all, ...G.doors.map(d => ({ id: d.spec.id, door: d }))); let n = 0;
+  const G = game, V = G.THREE.Vector3, bad = [], hidden = [], all = []; for (const t of G.things.all) { if (t.where === 'worn') continue; if (t.item || t.kind.seats) all.push(t); all.push(...t.parts, ...t.knobs); } all.push(...G.wins.all, ...G.doors.map(d => ({ id: d.spec.id, door: d }))); let n = 0;
   const STAND = 1.72; for (const [i, t] of all.entries()) { if (i % of !== part) continue; n++;
     if (t.where === 'in') { const h = t.host; h.locked = false; h.jump(1); }
     for (let go = 0; go < 4; go++) {

@@ -23,6 +23,14 @@ import { audio } from './core/audio';
 import { store } from './core/save';
 import { FollowCamera } from './camera/follow';
 import { Hud } from './ui/hud';
+import { Nav } from './world/nav';
+import { Law } from './law/law';
+import { Alarm } from './law/alarm';
+import { Lookouts } from './law/lookouts';
+import { Pick } from './law/pick';
+import { Outfit } from './player/wardrobe';
+import { FINE, HOUSEHOLD, LOUD } from './data/law';
+import type { Thing } from './things/things';
 import { material, MATS, type MatKey } from './world/materials';
 
 const STEP = 1 / 60, params = new URLSearchParams(location.search), test = params.has('test');
@@ -38,7 +46,7 @@ async function boot() {
   const b = new Builder(physics, scene), doors: Door[] = []; buildStreet(b); buildHouse(b, HOUSE, YARD, doors, wins); const stats = b.finish(); scatterLeaves(scene); wins.finish(HOUSE.trim);
   hud.loading('People', .4); const avatar = await Avatar.load('./people/nell.glb'); scene.add(avatar.root, avatar.blob);
   const player = new Player(physics), input = new Input(canvas), camera = new FollowCamera(physics); physics.step();
-  const things = new Things(physics, scene, lights, fx, player, doors, wins); await things.load(f => hud.loading('Everything in the house', .5 + f * .45)); things.build(); const people = new People(physics, scene, doors, things, player, avatar); await people.load(f => hud.loading('The neighbours', .95 + f * .04)); const hands = things.hands, see = new Interact(things, player, camera, doors);
+  const things = new Things(physics, scene, lights, fx, player, doors, wins); await things.load(f => hud.loading('Everything in the house', .5 + f * .45)); things.build(); physics.step(); const nav = new Nav(physics, doors); nav.build(-33.5, -40.7, 33.5, 8.3, [[-20, 0, 1]]); const law = new Law(physics, player, lights, clock, wins, doors), alarm = new Alarm(doors, wins, law, t => hud.note(t)), town = { nav, law, alarm, doors, things, clock }, lookouts = new Lookouts(scene, law, clock), outfit = new Outfit(avatar, things); await outfit.load(); const people = new People(physics, scene, doors, things, player, avatar, town); people.lookouts = lookouts; await people.load(f => hud.loading('The neighbours', .95 + f * .04)); const hands = things.hands, see = new Interact(things, player, camera, doors);
   const go = (id: string) => { const [, x, y, z, yaw] = PLACES[id]; people.player.place(x, y, z, yaw); camera.reset(yaw); }; go(params.get('at') ?? 'street');
   const indoors = (p: THREE.Vector3) => p.x > HOUSE.x[0] && p.x < HOUSE.x[1] && p.z > HOUSE.z[0] && p.z < HOUSE.z[1] && p.y > .8 && p.y < HOUSE.eave;
   let safe = { x: -20, y: .1, z: 1, yaw: Math.PI / 2 }, time = 0, unsaved = 0, resting = false;
@@ -49,17 +57,40 @@ async function boot() {
     if (what === 'swing' || what === 'throw' || what === 'sweep') avatar.gesture(what); else if (what === 'put') avatar.gesture('put'); else if (what === 'pick') { if (hold) avatar.gesture('pick'); avatar.touch('Right', hands.from, hold ? .75 : .42); if (hands.held?.item!.size === 'big') avatar.touch('Left', hands.from, hold ? .75 : .42); } else if (what === 'use') { if (see.focus && player.stance !== 'crawl') avatar.touch(side, see.focus.at); } else avatar.touch('Right', what === 'eat' ? 'mouth' : what === 'photo' ? 'eyes' : 'chest', what === 'eat' ? 1.1 : .9);
   };
   see.people = () => people.people; people.mark = mark; things.picture = () => { hud.photoSoon = true; };
-  see.sleep = hour => { if (resting) return; resting = true; hud.black(hour < 12 ? 'You sleep until morning.' : 'You sleep until night.', () => { clock.to(hour); people.player.health = 100; player.stamina = 1; player.tired = false; resting = false; mark(); }); };
+  see.sleep = hour => { if (resting) return; if (law.level) { hud.note('Not while they are looking for you.'); return; } resting = true; hud.black(hour < 12 ? 'You sleep until morning.' : 'You sleep until night.', () => { clock.to(hour); people.settle(); people.player.health = 100; player.stamina = 1; player.tired = false; resting = false; mark(); }); };
+  // ---- the law
+  let hiding: { t: Thing; exposed: boolean } | null = null, pick: Pick | null = null, picked = 0; const frustum = new THREE.Frustum(), m4 = new THREE.Matrix4();
+  people.watching = p => { const c = camera.cam; c.updateMatrixWorld(); return frustum.setFromProjectionMatrix(m4.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(p); };
+  law.clothes = () => outfit.look; law.torch = () => things.all.some(t => t.on && t.item?.use === 'light' && t.where === 'held'); law.hidden = () => !!hiding && !hiding.exposed; alarm.known = () => things.known.has('alarm'); alarm.changed = mark; things.keypad = () => alarm.acts(); things.wear = i => { player.busy = Math.max(player.busy, .5); outfit.wear(i); mark(); };
+  law.onReport = (level, was) => { people.dispatch.report(was); if (!was) hud.note('Somebody called the police.'); else if (level > was) hud.note('They want you more than they did.'); mark(); }; law.onClear = () => { hud.note('They have given up looking for you.'); mark(); };
+  /** Things in the house and yard belong to the people who live there. */
+  const theirs = (t: Thing) => !!t.item && !t.id.startsWith('extra') && t.id !== 'nellJacket'; things.taken = (i, kept) => { if (kept && theirs(i) && i.where !== 'pocket' && i.where !== 'held') law.commit('theft', player.pos); else if (kept && theirs(i) && i.where === 'held' && indoors(player.pos)) law.commit('theft', player.pos); };
+  wins.onBreak = p => { if (audio.by) return; law.trace(p); law.commit('glass', p); }; things.happened = (what, at) => { if (what === 'ring' || what === 'radio') { law.sound(what, at, LOUD[what]); return; } if (audio.by) return; if (what === 'force') { law.trace(at); law.commit('force', at); } if (what === 'smash' && doors.some(d => d.spec.out && d.broken && d.paneAt().distanceTo(at) < .1)) { law.trace(at); law.commit('glass', at); } };
+  things.busySeat = at => people.here.some(p => p.body.mode === 'sit' && p.body.seat && p.body.seat.at.distanceTo(at) < .6);
+  things.pick = d => { pick = new Pick(d); picked = 0; player.setStance('crouch'); };
+  const emerge = () => { if (!hiding) return; hiding = null; if (player.mode === 'sit') player.stand(); player.collider.setEnabled(true); };
+  things.hide = t => { const at = t.root.localToWorld(new THREE.Vector3(...t.kind.hide!)), seen = people.here.some(p => p.f.down || p.watch.asleep ? false : law.sight(p.watch.eye, p.body.yaw) > 0) || lookouts.posts.some(p => p.up > 0 && p.sees); for (const p of t.parts) if (p.to > .5) p.toggle(); audio.play('door', at, .5); if (hands.held?.item!.size === 'big') hands.drop(); player.teleport(at.x, at.y + .02, at.z, new THREE.Euler().setFromQuaternion(t.root.quaternion, 'YXZ').y); player.sit(at.clone().setY(at.y + .46), player.yaw, false); player.collider.setEnabled(false); hiding = { t, exposed: seen }; hud.note(seen ? 'Somebody saw you get in.' : 'Nobody saw you get in.'); };
+  people.inside = () => hiding ? { id: hiding.t.id, out: emerge } : null;
+  people.busted = () => {
+    if (resting) return; resting = true; pick = null; const fine = Math.min(FINE, hands.cash), loot = things.all.filter(t => theirs(t) && (t.where === 'pocket' || t.where === 'held' || t.where === 'worn'));
+    hud.black(`Busted. ${loot.length ? 'They take back what is not yours' : 'They take your name'}${fine ? `, and a $${fine} fine` : ''}. You are out by ${(h => `${(h + 11) % 12 + 1}:${String(Math.floor(clock.time % 1 * 60)).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`)(Math.floor(clock.hour + 3) % 24)}.`, () => { hiding = null; hands.cash -= fine; for (const t of loot) things.putBack(t); outfit.refresh(); law.clear(); law.crimes = []; law.traces = []; people.dispatch.clear(); lookouts.quiet(); alarm.arm(false); clock.to((clock.hour + 3) % 24); go('street'); people.player.health = 100; player.stamina = 1; people.settle(); resting = false; hud.note('Back on Larkin Street. Nobody is looking for you.'); mark(); }, 2600);
+  };
+  const friend = (at: THREE.Vector3) => people.here.some(p => HOUSEHOLD.has(p.id) && !p.f.down && p.body.pos.distanceTo(at) < 2.3 && p.body.pos.distanceTo(at) < player.pos.distanceTo(at) + .4);
+  /** The parts of a step that belong to the law. */
+  const legal = (dt: number) => {
+    law.step(dt); alarm.step(dt, friend); lookouts.step(dt); if (hiding && player.mode !== 'sit') { hiding = null; player.collider.setEnabled(true); audio.play('door', player.pos, .5); }
+    if (pick) { const d = pick.door, off = player.pos.distanceTo(d.handleAt()) > 2.4 || player.mode !== 'ground' || people.player.down || !!people.player.heldBy || input.take('KeyE') || input.held('KeyW', 'KeyA', 'KeyS', 'KeyD'); if (off || d.open || !d.locked) { pick = null; player.setStance('stand'); } else { player.face = Math.atan2(d.handleAt().x - player.pos.x, d.handleAt().z - player.pos.z); if ((picked += dt) > .6) { law.commit('pick', player.pos); avatar.touch('Right', d.handleAt(), .75); avatar.touch('Left', d.handleAt().add(new THREE.Vector3(0, -.06, 0)), .75); picked = .001; } const won = pick.step(dt, input); input.take('Mouse0'); input.take('Space'); if (won) { d.locked = false; audio.play('lock', d.handleAt()); hud.note('The lock turns.'); pick = null; player.face = null; player.setStance('stand'); mark(); } } if (!pick) player.face = null; }
+  };
   /** Everything that differs from the start of the game. */
-  const snapshot = () => ({ ...things.save(), people: people.save(), time: clock.time, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, stamina: player.stamina, fed: player.fed, seat: player.seat ? [player.seat.from.x, player.seat.from.y, player.seat.from.z] : null } });
+  const snapshot = () => ({ ...things.save(), people: people.save(), law: law.save(), alarm: alarm.save(), time: clock.time, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, stamina: player.stamina, fed: player.fed, seat: player.seat ? [player.seat.from.x, player.seat.from.y, player.seat.from.z] : null } });
   const save = () => { unsaved = 0; return store.write(snapshot()); };
-  const load = (d: ReturnType<typeof snapshot>) => { things.restore(d); people.restore(d.people); clock.time = d.time; clock.refresh(); people.player.place(0, 1, 0, 0); const p = d.player, at = p.seat ?? [p.x, p.y, p.z]; player.teleport(at[0], at[1] + .02, at[2], p.yaw); player.stamina = p.stamina; player.fed = p.fed; camera.reset(p.yaw); };
+  const load = (d: Omit<ReturnType<typeof snapshot>, 'law' | 'alarm'> & { law?: ReturnType<Law['save']>; alarm?: ReturnType<Alarm['save']> }) => { things.restore(d); outfit.refresh(); clock.time = d.time; clock.refresh(); people.restore(d.people); alarm.load(d.alarm ?? { o: 0 }); if (d.law) law.load(d.law); people.player.place(0, 1, 0, 0); const p = d.player, at = p.seat ?? [p.x, p.y, p.z]; player.teleport(at[0], at[1] + .02, at[2], p.yaw); player.stamina = p.stamina; player.fed = p.fed; camera.reset(p.yaw); };
   const old = test && !params.has('save') ? null : store.read(); let resumed = false; if (old) { try { load(old as unknown as ReturnType<typeof snapshot>); resumed = true; } catch (e) { console.warn('The saved game could not be read.', e); } }
   hud.onPause = () => { save(); audio.pause(true); }; addEventListener('pagehide', () => { if (!hud.paused) save(); });
   const inBody = (lo: number[], hi: number[]) => { const p = player.pos, h = player.stance === 'crawl' ? .6 : player.stance === 'crouch' ? 1.1 : 1.75, r = .25; return p.x + r > lo[0] && p.x - r < hi[0] && p.y + h > lo[1] && p.y < hi[1] && p.z + r > lo[2] && p.z - r < hi[2]; };
   let stepIn = 0; const footsteps = (dt: number) => { if (player.mode !== 'ground' || player.speed < .4 || player.stance === 'crawl') { stepIn = .2; return; } stepIn -= dt * player.speed / (player.speed > 2.5 ? 1.25 : .74); if (stepIn <= 0) { stepIn = 1; audio.play('step', player.pos, player.stance === 'crouch' ? .25 : player.speed > 2.5 ? 1 : .55); } };
   const tick = () => {
-    time += STEP; if (hud.reading) { if (input.take('KeyE') || input.take('Escape') || input.take('Mouse0')) hud.shut(); input.down.clear(); input.look.x = input.look.y = 0; input.flush(); } if (input.take('Tab')) hud.togglePockets(); if (!resting) { if (!see.open) people.control(input, camera.yaw, STEP); if (!people.player.down && !people.player.heldBy && !people.player.holds) see.step(STEP, input); else { see.focus = null; see.acts = []; } }
+    time += STEP; if (hud.reading) { if (input.take('KeyE') || input.take('Escape') || input.take('Mouse0')) hud.shut(); input.down.clear(); input.look.x = input.look.y = 0; input.flush(); } if (input.take('Tab')) hud.togglePockets(); if (hud.pocketsOpen && !pick) { if (input.take('KeyG')) outfit.off('coat'); if (input.take('KeyH')) outfit.off('cap'); } legal(STEP); if (pick) { see.focus = null; see.acts = []; } else if (!resting) { if (!see.open) people.control(input, camera.yaw, STEP); if (!people.player.down && !people.player.heldBy && !people.player.holds) see.step(STEP, input); else { see.focus = null; see.acts = []; } }
     clock.step(STEP); things.step(STEP, see.dir); wins.step(STEP, inBody); footsteps(STEP); if (unsaved) { unsaved += STEP; if (unsaved > 2) save(); } else if (time % 15 < STEP) mark();
     for (const d of doors) d.step(physics, STEP, player.collider); people.pre(STEP); physics.step(); player.step(STEP, input, camera.yaw); people.step(STEP);
     const p = player.pos; if (player.mode === 'ground' && Math.abs(p.x) < 33) { if (time % .5 < STEP) safe = { x: p.x, y: p.y + .02, z: p.z, yaw: player.yaw }; }
@@ -69,20 +100,20 @@ async function boot() {
   let scale = Math.min(devicePixelRatio, 1.5); const resize = () => { renderer.setPixelRatio(scale); renderer.setSize(innerWidth, innerHeight, false); camera.cam.aspect = innerWidth / innerHeight; camera.cam.updateProjectionMatrix(); }; addEventListener('resize', resize); resize();
   let inside = 0; const materialsOut = Object.keys(MATS) as MatKey[]; void materialsOut;
   const pose = (alpha: number, dt: number) => {
-    camera.look(input, dt); for (const d of doors) d.draw(alpha); avatar.update(player, alpha, dt); fade.value = camera.update(player, alpha, dt); const vis = fade.value > .02; avatar.root.visible = vis;
+    camera.look(input, dt); for (const d of doors) d.draw(alpha); avatar.update(player, alpha, dt); fade.value = camera.update(player, alpha, dt); const vis = fade.value > .02 && !hiding; avatar.root.visible = vis;
     const want = indoors(player.pos) ? 1 : 0; inside += (want - inside) * Math.min(1, dt * 5); for (const m of avatar.meshes) (m.material as THREE.MeshStandardMaterial).envMapIntensity = 1 - inside * .65; avatar.load = hands.held?.item!.size === 'big' && hands.grab >= 0 ? hands.held.ext : null; avatar.holding = !!hands.held && !avatar.load && hands.grab >= 0;
-    people.draw(alpha, dt, camera.cam, indoors); clock.draw(); lights.update(camera.cam.position, dt); things.hold(avatar.bone('RightHand'), avatar.root, see.dir, dt); things.draw(camera.cam.position); audio.listen(camera.cam.position, camera.yaw);
-    hud.fight(people, camera.yaw); hud.frame(player, see.view(), hands, hands.held ? things.useAct(hands.held)?.label ?? null : null, camera.cam, clock.text, clock.hour);
+    people.draw(alpha, dt, camera.cam, indoors); clock.draw(); lookouts.draw(); lights.update(camera.cam.position, dt); things.hold(avatar.bone('RightHand'), avatar.root, see.dir, dt); things.draw(camera.cam.position); audio.listen(camera.cam.position, camera.yaw);
+    hud.fight(people, camera.yaw); hud.law(law, people, lookouts, pick, !!hiding, camera.cam, alarm.state, outfit); hud.frame(player, see.view(), hands, hands.held ? things.useAct(hands.held)?.label ?? null : null, camera.cam, clock.text, clock.hour);
   };
   const draw = (alpha: number, dt: number) => {
     pose(alpha, dt); renderer.info.reset(); renderer.render(scene, camera.cam);
     if (hud.photoSoon) { hud.photoSoon = false; const v = avatar.root.visible, c = camera.cam, was = c.position.clone(); avatar.root.visible = false; if (hands.held) hands.held.root.visible = false; c.position.copy(player.pos).setY(player.pos.y + 1.55).addScaledVector(player.forward, .1); renderer.render(scene, c); const m = document.createElement('canvas'); m.width = 520; m.height = 390; const src = renderer.domElement, h = Math.min(src.height, src.width * .75), w = h / .75; m.getContext('2d')!.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 520, 390); hud.photo(m.toDataURL('image/jpeg', .85)); c.position.copy(was); avatar.root.visible = v; if (hands.held) hands.held.root.visible = true; renderer.render(scene, c); }
   };
   hud.loading('Ready', 1); draw(1, STEP);
-  const api = { player, camera, input, doors, scene, renderer, physics, avatar, stats, go, tick, draw, pose, fade, places: PLACES, probe: player.probe, material, THREE, things, hands, see, wins, clock, lights, fx, hud, audio, save, load, snapshot, store, KINDS, people,
+  const api = { player, camera, input, doors, scene, renderer, physics, avatar, stats, go, tick, draw, pose, fade, places: PLACES, probe: player.probe, material, THREE, things, hands, see, wins, clock, lights, fx, hud, audio, law, alarm, nav, lookouts, outfit, get pick() { return pick; }, get hiding() { return hiding; }, save, load, snapshot, store, KINDS, people,
     step(n: number) { for (let i = 0; i < n; i++) { camera.look(input, STEP); tick(); camera.update(player, 1, STEP); } }, get focus() { return see.focus; } };
   (window as unknown as { game: typeof api }).game = api; if (test) { input.active = true; hud.hide(); return; }
-  hud.ready(() => { input.capture(); audio.start(); audio.pause(false); things.wakeSounds(); }, go, Object.entries(PLACES).map(([id, p]) => [id, p[0]]), Object.entries(KINDS).filter(([, k]) => k.item).map(([id, k]) => [id, k.name]).sort((a, b) => a[1].localeCompare(b[1])), k => { things.spawnNear(k); mark(); }, h => { clock.to(h); mark(); }, resumed, () => { store.clear(); location.reload(); }, people);
+  hud.ready(() => { input.capture(); audio.start(); audio.pause(false); things.wakeSounds(); alarm.wake(); }, go, Object.entries(PLACES).map(([id, p]) => [id, p[0]]), Object.entries(KINDS).filter(([, k]) => k.item).map(([id, k]) => [id, k.name]).sort((a, b) => a[1].localeCompare(b[1])), k => { things.spawnNear(k); mark(); }, h => { clock.to(h); people.settle(); mark(); }, resumed, () => { store.clear(); location.reload(); }, people, n => law.setLevel(n), () => alarm.ring());
   if (!store.works) hud.note('This page cannot keep a saved game, so changes last until you close it.');
   canvas.addEventListener('mousedown', () => { if (!input.locked) input.capture(); });
   let last = performance.now(), acc = 0, slow = 0, fast = 0; const frames: number[] = [];

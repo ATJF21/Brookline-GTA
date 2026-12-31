@@ -1,0 +1,69 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "police_badge",
+   "police_nameplate",
+   "utility_belt"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "muscle": 0.66,
+  "weight": 0.62,
+  "height": 0.5,
+  "eyes": "brown",
+  "top": "uniform_shirt_long",
+  "bottom": "suit_trousers",
+  "shoes": "combat_boots",
+  "hat": "baseball_cap",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#1f2c44",
+    "color2": "#c8b479"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#1a2438",
+    "color2": "#1a2438"
+   },
+   "police_badge": {
+    "pattern": "solid",
+    "color": "#c9ad56",
+    "color2": "#c9ad56"
+   },
+   "police_nameplate": {
+    "pattern": "solid",
+    "color": "#c9ad56",
+    "color2": "#c9ad56"
+   },
+   "utility_belt": {
+    "pattern": "leather",
+    "color": "#16191e",
+    "color2": "#16191e"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#141c2e",
+    "color2": "#141c2e"
+   }
+  },
+  "age": 0.62,
+  "african": 0,
+  "asian": 1,
+  "caucasian": 0,
+  "skin": "middleage_asian_male",
+  "hair": "short02",
+  "hairTint": "#1d1b1b"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

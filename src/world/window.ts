@@ -7,8 +7,8 @@ import type { Act, Target } from '../things/types';
 /** Double-hung sash windows. The lower half slides up, latches from inside, and either pane can be broken. Drawn as three shared meshes. */
 export interface WindowSpec { id: string; axis: 'x' | 'z'; wall: number; a: number; c: number; lo: number; hi: number; out: 1 | -1; latched: boolean; }
 export class Pane implements Target {
-  open = false; latched: boolean; broken = [false, false]; t = 0; at: THREE.Vector3; size = .3; name = 'Window'; cols: (RAPIER.Collider | null)[] = [null, null]; mid: number; prevented = false;
-  constructor(public s: WindowSpec, public id: string, private set: Windows) { this.latched = s.latched; this.mid = (s.lo + s.hi) / 2; const u = (s.a + s.c) / 2; this.at = s.axis === 'x' ? new THREE.Vector3(u, s.lo + .3, s.wall) : new THREE.Vector3(s.wall, s.lo + .3, u); }
+  open = false; latched: boolean; broken = [false, false]; t = 0; at: THREE.Vector3; size = .3; name = 'Window'; cols: (RAPIER.Collider | null)[] = [null, null]; mid: number; loose: boolean;
+  constructor(public s: WindowSpec, public id: string, private set: Windows) { this.latched = s.latched; this.loose = !s.latched; this.mid = (s.lo + s.hi) / 2; const u = (s.a + s.c) / 2; this.at = s.axis === 'x' ? new THREE.Vector3(u, s.lo + .3, s.wall) : new THREE.Vector3(s.wall, s.lo + .3, u); }
   own = (h: number) => this.cols.some(c => c?.handle === h);
   outside(p: THREE.Vector3) { return ((this.s.axis === 'x' ? p.z : p.x) - this.s.wall) * this.s.out > 0; }
   acts(): Act[] {

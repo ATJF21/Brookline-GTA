@@ -37,6 +37,10 @@ export function buildStreet(b: Builder) {
   utility(b); hydrant(b, ...S.hydrant); fireEscape(b);
 }
 
+/** One window of the flats: the middle of its glass, and which way it faces. */
+export interface FlatWindow { at: THREE.Vector3; axis: 'x' | 'z'; out: 1 | -1; w: number; h: number; storey: number; }
+/** The windows along one side of a block of flats, by the same sums that draw them. */
+export function flatWindows(f: FlatsSpec, axis: 'x' | 'z', at: number, out: 1 | -1, from: number, to: number): FlatWindow[] { const n = Math.max(1, Math.round((to - from) / 2.7)), step = (to - from) / n, L: FlatWindow[] = []; for (let s = 0; s < f.storeys; s++) for (let i = 0; i < n; i++) { const u = from + step * (i + .5), v = YARD + f.first + s * 3.05 + .75 + .825, d = at - .2 * out; L.push({ at: axis === 'x' ? new THREE.Vector3(u, v, d) : new THREE.Vector3(d, v, u), axis, out, w: 1.05, h: 1.65, storey: s }); } return L; }
 function flats(b: Builder, f: FlatsSpec) {
   const [x0, x1] = f.x, [z0, z1] = f.z, sh = 3.05, top = YARD + f.first + f.storeys * sh + .25, tr = f.trim;
   b.solidBox(x0, -.5, z0, x1, top, z1);

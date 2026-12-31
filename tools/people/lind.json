@@ -1,0 +1,69 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "police_badge",
+   "police_nameplate",
+   "utility_belt"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "muscle": 0.6,
+  "weight": 0.48,
+  "height": 0.62,
+  "eyes": "green",
+  "top": "uniform_shirt_long",
+  "bottom": "suit_trousers",
+  "shoes": "combat_boots",
+  "hat": "baseball_cap",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#1f2c44",
+    "color2": "#c8b479"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#1a2438",
+    "color2": "#1a2438"
+   },
+   "police_badge": {
+    "pattern": "solid",
+    "color": "#c9ad56",
+    "color2": "#c9ad56"
+   },
+   "police_nameplate": {
+    "pattern": "solid",
+    "color": "#c9ad56",
+    "color2": "#c9ad56"
+   },
+   "utility_belt": {
+    "pattern": "leather",
+    "color": "#16191e",
+    "color2": "#16191e"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#141c2e",
+    "color2": "#141c2e"
+   }
+  },
+  "age": 0.5,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "young_caucasian_female",
+  "hair": "rehmanpolanski_hair_bun_brown",
+  "hairTint": "#8a5a34"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

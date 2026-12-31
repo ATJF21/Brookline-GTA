@@ -1,16 +1,16 @@
 /** What every kind of thing is and what can be done with it. Sizes are metres, in the model's own space: +z is its front. */
 type V3 = [number, number, number];
-export type Use = 'eat' | 'drink' | 'light' | 'ring' | 'photo' | 'strum' | 'squeak' | 'read' | 'sweep' | 'boil' | 'radio';
+export type Use = 'eat' | 'drink' | 'light' | 'ring' | 'photo' | 'strum' | 'squeak' | 'read' | 'sweep' | 'boil' | 'radio' | 'wear';
 export interface ItemDef {
   /** pocket: fits a pocket. hand: carried in one hand. big: carried in both arms, and solid underfoot. */ size: 'pocket' | 'hand' | 'big'; mass: number; shape?: 'box' | 'ball' | 'cyl';
-  breaks?: 'glass' | 'china'; use?: Use; food?: number; bites?: number; /** Picked straight into the pocket. */ straight?: boolean; money?: number; opens?: string; text?: string; pry?: boolean; sound?: 'thud' | 'wood' | 'metal' | 'china' | 'cloth';
+  breaks?: 'glass' | 'china'; use?: Use; food?: number; bites?: number; /** Picked straight into the pocket. */ straight?: boolean; money?: number; opens?: string; text?: string; pry?: boolean; /** Where it goes on: over the shirt, or on the head. */ wear?: 'coat' | 'cap'; sound?: 'thud' | 'wood' | 'metal' | 'china' | 'cloth';
   /** Where the hand holds it, from its middle, and how it turns in the hand. */ grip?: { at?: V3; turn?: V3 }; /** Lies on its side when put down. */ lie?: 'x' | 'z';
 }
 export interface PartDef { id: string; name: string; nodes: string[]; slide?: V3; hinge?: { at: V3; axis: 'x' | 'y'; turn: number }; /** Inside space, one box per shelf. */ rooms?: number[][]; lock?: string; combo?: boolean; sound?: 'drawer' | 'door' | 'latch' | 'china'; }
 export interface SeatDef { at: V3; yaw: number; lie?: boolean; name?: string; }
-export type Switch = 'light' | 'lamp' | 'tv' | 'tap' | 'burner' | 'fan' | 'flush' | 'bell';
+export type Switch = 'light' | 'lamp' | 'tv' | 'tap' | 'burner' | 'fan' | 'flush' | 'bell' | 'keypad';
 export interface SwitchDef { kind: Switch; name: string; at: V3; on: string; off?: string; size?: number; }
-export interface Kind { name: string; model: string; nodes?: string[]; skip?: string[]; item?: ItemDef; parts?: PartDef[]; seats?: SeatDef[]; switches?: SwitchDef[]; /** Solid shape: the model itself, or plain boxes. */ solid?: 'mesh' | 'none' | number[][]; low?: boolean; breaks?: { at: V3; size: [number, number]; tv?: boolean }; }
+export interface Kind { name: string; model: string; nodes?: string[]; skip?: string[]; item?: ItemDef; parts?: PartDef[]; seats?: SeatDef[]; switches?: SwitchDef[]; /** Solid shape: the model itself, or plain boxes. */ solid?: 'mesh' | 'none' | number[][]; low?: boolean; /** Somewhere to hide: where she waits, in the model's own space. */ hide?: V3; breaks?: { at: V3; size: [number, number]; tv?: boolean }; }
 const P = Math.PI, side = (x: number, z: number, turn: number) => ({ at: [x, 0, z] as V3, axis: 'y' as const, turn });
 const it = (name: string, model: string, item: ItemDef, nodes?: string[]): Kind => ({ name, model, item, nodes });
 export const KINDS: Record<string, Kind> = {
@@ -21,7 +21,7 @@ export const KINDS: Record<string, Kind> = {
   coffeeTable: { name: 'Coffee table', model: 'modern_coffee_table_01', solid: 'mesh', low: true }, sideTable: { name: 'Side table', model: 'side_table_01', solid: 'mesh', low: true }, smallTable: { name: 'Small table', model: 'small_wooden_table_01', solid: 'mesh', low: true },
   diningTable: { name: 'Dining table', model: 'dining_table', solid: [[-1.05, .7, -.6, 1.05, .8, .6], [-1.0, 0, -.56, -.88, .7, -.44], [.88, 0, -.56, 1.0, .7, -.44], [-1.0, 0, .44, -.88, .7, .56], [.88, 0, .44, 1.0, .7, .56]], low: true, skip: ['dining_table_cloth'] }, roundTable: { name: 'Round table', model: 'round_wooden_table_02', solid: 'mesh', low: true },
   console: { name: 'Hall table', model: 'ClassicConsole_01', solid: 'mesh', low: true }, bookshelf: { name: 'Bookshelf', model: 'wooden_bookshelf_worn', solid: 'mesh' }, shelves: { name: 'Shelves', model: 'painted_wooden_shelves', solid: 'mesh' },
-  bigBed: { name: 'Bed', model: 'GothicBed_01', solid: 'mesh', low: true, seats: [{ at: [-.3, .74, -.1], yaw: 0, lie: true }] }, dayBed: { name: 'Bed', model: 'vintage_day_bed', solid: 'mesh', low: true, seats: [{ at: [0, .53, .06], yaw: -P / 2, lie: true }] },
+  bigBed: { name: 'Bed', model: 'GothicBed_01', solid: 'mesh', low: true, seats: [{ at: [-.3, .48, -.1], yaw: 0, lie: true }] }, dayBed: { name: 'Bed', model: 'vintage_day_bed', solid: 'mesh', low: true, seats: [{ at: [0, .53, .06], yaw: -P / 2, lie: true }] },
   bench: { name: 'Bench', model: 'painted_wooden_bench', solid: 'mesh', low: true, seats: [{ at: [-.25, .53, .02], yaw: 0 }, { at: [.25, .53, .02], yaw: 0 }] },
   patioTable: { name: 'Garden table', model: 'outdoor_table_chair_set_01', nodes: ['outdoor_table_chair_set_01_table'], solid: 'mesh', low: true },
   ladder: { name: 'Stepladder', model: 'wooden_ladder', solid: 'mesh', low: true },
@@ -50,6 +50,11 @@ export const KINDS: Record<string, Kind> = {
   ceilingLamp: { name: 'Ceiling lamp', model: 'modern_ceiling_lamp_01', solid: 'none' }, fan: { name: 'Ceiling fan', model: 'ceiling_fan', skip: ['ceiling_fan_blades'], solid: 'none' },
   deskLamp: { name: 'Desk lamp', model: 'desk_lamp_arm_01', solid: 'none', switches: [{ kind: 'lamp', name: 'Desk lamp', at: [0, .7, -.17], on: 'Turn on', off: 'Turn off' }] },
   lightSwitch: { name: 'Light switch', model: '#switch', solid: 'none', switches: [{ kind: 'light', name: 'Light', at: [0, 0, .02], on: 'Turn on', off: 'Turn off' }] }, fanSwitch: { name: 'Fan switch', model: '#switch', solid: 'none', switches: [{ kind: 'fan', name: 'Fan', at: [0, 0, .02], on: 'Turn on', off: 'Turn off' }] },
+  keypad: { name: 'Alarm keypad', model: '#keypad', solid: 'none', switches: [{ kind: 'keypad', name: 'Alarm keypad', at: [0, 0, .03], on: 'Use' }] },
+  dogBed: { name: 'Dog bed', model: '#dogBed', solid: 'none', low: true, seats: [{ at: [0, .12, 0], yaw: 0 }] },
+  wardrobe: { name: 'Wardrobe', model: '#wardrobe', solid: [[-.56, 0, -.29, .56, .08, .27], [-.56, .08, -.29, .56, 1.98, -.26], [-.56, .08, -.26, -.53, 1.98, .27], [.53, .08, -.26, .56, 1.98, .27], [-.56, 1.92, -.29, .56, 1.98, .27]], hide: [0, 0, .82], parts: [{ id: 'l', name: 'wardrobe', nodes: ['left'], hinge: side(-.54, .28, -1.75), rooms: [[-.5, .1, -.24, -.02, .5, .24]], sound: 'door' }, { id: 'r', name: 'wardrobe', nodes: ['right'], hinge: side(.54, .28, 1.75), rooms: [[.02, .1, -.24, .5, .5, .24], [.02, 1.52, -.24, .5, 1.9, .24]], sound: 'door' }] },
+  dumpster: { name: 'Dumpster', model: '#dumpster', solid: [[-.95, .12, -.55, .95, .2, .55], [-.95, .2, -.55, -.9, 1.2, .55], [.9, .2, -.55, .95, 1.2, .55], [-.9, .2, -.55, .9, 1.25, -.5], [-.9, .2, .5, .9, 1.1, .55]], hide: [0, 0, 1.15], parts: [{ id: 'l', name: 'lid', nodes: ['left'], hinge: { at: [0, 1.25, -.53], axis: 'x', turn: -1.9 }, rooms: [[-.86, .22, -.46, -.04, 1, .46]], sound: 'door' }, { id: 'r', name: 'lid', nodes: ['right'], hinge: { at: [0, 1.25, -.53], axis: 'x', turn: -1.9 }, rooms: [[.04, .22, -.46, .86, 1, .46]], sound: 'door' }] },
+  jacket: it('Green jacket', '#jacket', { size: 'hand', mass: .8, sound: 'cloth', use: 'wear', wear: 'coat' }), coat: it('Brown overcoat', '#coat', { size: 'hand', mass: 1.4, sound: 'cloth', use: 'wear', wear: 'coat' }), cap: it('Red cap', '#cap', { size: 'pocket', mass: .1, sound: 'cloth', use: 'wear', wear: 'cap' }),
   doorbell: { name: 'Doorbell', model: '#bell', solid: 'none', switches: [{ kind: 'bell', name: 'Doorbell', at: [0, 0, .01], on: 'Ring' }] },
   mailbox: { name: 'Mailbox', model: '#mailbox', solid: 'none', parts: [{ id: 'lid', name: 'mailbox', nodes: ['lid'], hinge: { at: [0, .104, 0], axis: 'x', turn: -1.6 }, rooms: [[-.17, -.112, .01, .17, .07, .1]], sound: 'latch' }] },
   doormat: { name: 'Doormat', model: '#mat', solid: 'none', parts: [{ id: 'mat', name: 'doormat', nodes: ['body'], hinge: { at: [0, 0, -.22], axis: 'x', turn: -1.3 }, rooms: [[-.3, .001, -.15, .3, .3, .15]], sound: 'door' }] },
