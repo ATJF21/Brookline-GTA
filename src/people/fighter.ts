@@ -68,7 +68,8 @@ export class Fighter {
     if (this.health <= 0 || this.poise <= 0) { this.fall(dir.clone().multiplyScalar(h.push * .55), dir.clone().multiplyScalar(1.2 + h.push * .75).setY((h.up ?? .8)), h.at); this.suffered(h, 'down'); return 'down'; }
     this.stagger(Math.abs(away) < .8 ? 'hitF' : Math.abs(away) > 2.3 ? 'hitB' : away > 0 ? 'hitL' : 'hitR', h.poise > 45 ? .5 : .3, dir.clone().multiplyScalar(h.push)); this.suffered(h, 'hit'); return 'hit';
   }
-  lose(n: number) { const r = this.health - n; if (this.health > 0) this.over = 0; this.health = Math.max(0, r); this.calm = 0; if (r < 0 && !this.dead) { this.over -= r; if (this.over > LETHAL) this.die(); } }
+  /** The player, who can still fall off a school roof. */ static hero: Fighter | null = null;
+  lose(n: number) { if (this !== Fighter.hero && Fighter.peace(this.chest)) return; const r = this.health - n; if (this.health > 0) this.over = 0; this.health = Math.max(0, r); this.calm = 0; if (r < 0 && !this.dead) { this.over -= r; if (this.over > LETHAL) this.die(); } }
   private die() { this.dead = true; this.cold = true; this.health = 0; this.bleed = 0; if (!this.rag && this.body.mode !== 'down') this.fall(V()); this.cold = true; this.died(); }
   /** Whole again, and awake. */
   mendAll() { this.health = this.max; this.over = this.bleed = this.bleedFor = this.hurtLeg = this.hurtArm = 0; this.dead = false; }
@@ -107,8 +108,10 @@ export class Fighter {
   /** Fight to get loose. */
   wriggle(n: number) { const g = this.heldBy; if (!g || this.rag) return; g.struggle += n * (.5 + this.strength) / (.5 + g.strength); if (g.struggle >= 1) { g.let(); const d = V(Math.sin(this.bearing(g)), 0, Math.cos(this.bearing(g))); g.stagger('hitF', .5, d.multiplyScalar(2.6)); audio.play('cloth', this.chest); } }
   let() { const o = this.holds; if (!o) return; this.holds = null; o.heldBy = null; this.drags = false; this.av.clutch = null; }
-  throwHeld() { const o = this.holds; if (!o || this.stun > 0) return; const y = this.body.yaw, d = V(Math.sin(y), 0, Math.cos(y)), k = (4.6 + this.strength * 3) / Math.sqrt(o.size); this.av.gesture('throw'); this.let(); this.body.stamina = Math.max(0, this.body.stamina - .12); audio.play('whoosh', o.chest, .7); this.square(y, .4); if (o.rag) { o.rag.shove(d.multiplyScalar(k * .4).setY(1), 'all'); return; } o.lose(3); o.fall(d.clone().multiplyScalar(k).setY(2.3), d.multiplyScalar(.8)); o.suffered({ hurt: 3, poise: 100, push: k, dir: d, from: this }, 'down'); }
-  shoveHeld() { const o = this.holds; if (!o || o.rag) return this.let(); this.let(); this.start('shove'); }
+  /** Is this a throw that would end, or start, on school grounds? */
+  private atSchool() { const y = this.body.yaw, p = this.body.pos; for (let i = 0; i <= 7; i++) if (Fighter.peace(V(p.x + Math.sin(y) * i, p.y, p.z + Math.cos(y) * i))) return true; return false; }
+  throwHeld() { const o = this.holds; if (!o || this.stun > 0) return; if (this.atSchool()) { this.let(); return; } const y = this.body.yaw, d = V(Math.sin(y), 0, Math.cos(y)), k = (4.6 + this.strength * 3) / Math.sqrt(o.size); this.av.gesture('throw'); this.let(); this.body.stamina = Math.max(0, this.body.stamina - .12); audio.play('whoosh', o.chest, .7); this.square(y, .4); if (o.rag) { o.rag.shove(d.multiplyScalar(k * .4).setY(1), 'all'); return; } o.lose(3); o.fall(d.clone().multiplyScalar(k).setY(2.3), d.multiplyScalar(.8)); o.suffered({ hurt: 3, poise: 100, push: k, dir: d, from: this }, 'down'); }
+  shoveHeld() { const o = this.holds; if (!o || o.rag || this.atSchool()) return this.let(); this.let(); this.start('shove'); }
   /** Slip a blow by stepping aside. `way` is a turn from straight ahead: left is positive. */
   slip(way: number) { const b = this.body; if (!this.ready || this.blow || this.dodge > 0 || b.stamina < .05) return false; b.stamina = Math.max(0, b.stamina - .11); this.dodge = .5; const y = b.yaw + way; b.push.set(Math.sin(y), 0, Math.cos(y)).multiplyScalar(5.4); this.av.gesture(wrap(way) >= 0 ? 'dodgeL' : 'dodgeR'); audio.play('cloth', this.chest, .5); return true; }
 

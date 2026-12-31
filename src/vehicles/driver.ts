@@ -16,6 +16,8 @@ export class Driver {
   goTo(x: number, z: number, yaw?: number) { const R = this.st.roads, c = this.car, a = R.locate(c.pos.x, c.pos.z, c.yaw), b = R.locate(x, z, yaw), w = R.way(a.lane.id, b.lane.id, a.s, b.s); if (!w) return false; this.follow(w, a.s, b.s); return true; }
   /** A line that is not a street. */
   trail(p: P[]) { const at = [0]; for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); this.path = { pts: p, at, len: at[at.length - 1], gates: [] }; this.s = 0; this.done = false; this.stuck = 0; }
+  /** Set down somewhere else on its line: forget what was in the way. */
+  free() { this.jam = this.stuck = this.back = this.aside = this.crash = 0; this.gap = 1e9; this.look = 0; this.from = { x: 1e9, z: 0 }; }
   release() { for (const n of this.st.roads.nodes) if (n.holder === this.name) n.holder = ''; }
   quit() { this.release(); const c = this.car; if (c.driver === this.name) c.driver = ''; c.pedals.gas = 0; c.pedals.steer = 0; c.pedals.brake = 1; }
   step(dt: number) {

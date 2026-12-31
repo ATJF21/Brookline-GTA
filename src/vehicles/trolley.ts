@@ -70,7 +70,7 @@ export class Trolley {
   /** Which section somebody is in or on, or -1. `old` asks about where it was a step ago. */
   aboard(p: THREE.Vector3, old = false) { if (this.state === 'away') return -1; for (let i = 0; i < 2; i++) { const S = this.parts[i], l = p.clone().sub(old ? S.was : S.pos).applyAxisAngle(V(0, 1, 0), -(old ? S.wasYaw : S.yaw)); if (l.y > F - .12 && l.y < 6 && Math.abs(l.x) < W && l.z > -HALF - .06 && l.z < NOSE && (l.y < ROOF - .5 || l.y > ROOF)) return i; } return -1; }
   /** Take a body along with the floor it stands on. */
-  carry(b: Player) { if (this.v < .001 || b.mode === 'sit' || b.mode === 'down') return; const i = this.aboard(b.pos, true); if (i < 0) return; const S = this.parts[i], turn = Math.atan2(Math.sin(S.yaw - S.wasYaw), Math.cos(S.yaw - S.wasYaw)), l = b.pos.clone().sub(S.was).applyAxisAngle(V(0, 1, 0), turn).add(S.pos); b.pos.copy(l); b.yaw += turn; b.sync(); }
+  carry(b: Player) { /* Halfway up on to a seat, or holding on to an edge: where she is going moves as well. */ if (this.v < .001 || b.mode === 'sit' || b.mode === 'down') return; const i = this.aboard(b.pos, true); if (i < 0) return; const S = this.parts[i], turn = Math.atan2(Math.sin(S.yaw - S.wasYaw), Math.cos(S.yaw - S.wasYaw)), l = b.pos.clone().sub(S.was).applyAxisAngle(V(0, 1, 0), turn).add(S.pos); if (b.move) { for (const k of b.move.keys) k.p.sub(S.was).applyAxisAngle(V(0, 1, 0), turn).add(S.pos); b.move.yaw0 += turn; b.move.yaw1 += turn; } b.pos.copy(l); b.yaw += turn; b.sync(); }
   /** Before the physics step. */
   step(dt: number, ahead: (t: Trolley) => { gap: number; who: string }, quiet: boolean) {
     if (this.state === 'away') { if ((this.wait -= dt) <= 0 && !quiet) { this.set(NOSE + GAP + 14); this.v = 8; } return; }

@@ -191,8 +191,8 @@ export const STOPS: Stop[] = ([['west', -92, 73, 1, 1, 'Coolidge Corner'], ['eas
 /** Everything that is walked on: pavements and crossings. */
 const WALKS = CITY.blocks.flatMap(k => k.walk ?? []); const boxes = WALKS.map(r => { const X = r[0].map(p => p[0]), Z = r[0].map(p => p[1]); return [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; });
 export const onWalk = (x: number, z: number) => WALKS.some((r, i) => { const b = boxes[i]; return x > b[0] && x < b[2] && z > b[1] && z < b[3] && within(r[0], x, z) && !r.slice(1).some(h => within(h, x, z)); });
-/** Other open ground that people cross: shops, yards. */
-export const OPEN: [number, number, number, number][] = [];
+/** Other open ground that people cross: shops, yards, and the grass from Tappan Street to Brookline Hills, with one way over the tracks at the end of the platforms. */
+export const OPEN: [number, number, number, number][] = [[-132, 404, -106, 450.6], [-133.6, 449, -130.8, 461]];
 /** Where somebody on foot has any business being. */
 export const footway = (x: number, z: number) => Math.abs(x) < 34.1 && z > -41.2 && z < 13.8 || OPEN.some(o => x > o[0] && z > o[1] && x < o[2] && z < o[3]) || onWalk(x, z) || onCrossing(x, z) || STOPS.some(s => { const u = ((x - s.x) * Math.cos(s.a) + (z - s.z) * Math.sin(s.a)) * s.side, v = -(x - s.x) * Math.sin(s.a) + (z - s.z) * Math.cos(s.a); return u > -14 && u < 30 && Math.abs(v) < 1.35; });
 export const onCrossing = (x: number, z: number) => CROSSINGS.some(([a, c, w]) => seg([x, z], a, c) < w / 2 && ((x - a[0]) * (c[0] - a[0]) + (z - a[1]) * (c[1] - a[1])) > -1 && ((x - c[0]) * (a[0] - c[0]) + (z - c[1]) * (a[1] - c[1])) > -1);
