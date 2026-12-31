@@ -51,3 +51,33 @@ to get the house, movement, and camera right before any real place is built. Rea
 **Marathon Monday**
 - The real course does come down Beacon Street through Coolidge Corner, about two miles from its end. The start and finish lines here are for the player's own run
   and are not real places on the course. No runner is a real person, and no race logo or sponsor is shown.
+
+## Brookline High School and the blocks around it (milestone 7)
+
+**Checked**
+- Streets, outlines of the school's buildings and of the houses, Cypress Field and the D line: OpenStreetMap through Overture Maps, release
+  2026-12-16.0. © OpenStreetMap contributors, ODbL.
+- 22 Tappan: five storeys, stands over the Green Line, faces Cypress Field, a porch in front, mostly glass.
+  https://rawnarch.com/projects/brookline-tappan.html and
+  https://www.archdaily.com/1037234/brookline-high-school-22-tappan-building-william-rawn-associates
+- The main building: long, brick, several storeys, rows of large windows, stone trim. Described from old photographs on Digital Commonwealth.
+  https://www.digitalcommonwealth.org/search/commonwealth:6t053t49g
+
+**Not checked**
+- Colours, window counts, trees, lamps and the fronts of single houses. The gym and the Unified Arts Building are drawn from their outlines and the
+  material, not from photographs of each side.
+
+**Changed**
+- Everything is much closer together. Harvard Street runs on to Greenough Street and Longwood Avenue meets Cypress Street, so the school is a few
+  minutes' walk from Coolidge Corner. Streets in between are left out. Cypress Street ends at Tappan Street.
+- The trolley tracks run level with the street, not in a cut. Brookline Hills station has the same shelter as the other stops.
+- The main building has two storeys here and no tower.
+- The covered bridge over Tappan Street is invented.
+- Some houses are moved up, squeezed, or added to fill the row.
+
+**Invented, all of it**
+- Every room, hall, stair, door, light switch and way in. Nothing inside was drawn from the real school, and nothing here says anything about
+  the real building's layout or its security.
+- The opening hours, the notices, the donor's plaque and the lost tuba.
+
+22 Tappan and the Unified Arts Building are outsides only. Their grilles are down and their signs say closed.

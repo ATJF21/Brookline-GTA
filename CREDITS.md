@@ -18,7 +18,7 @@
 | Stones in the trolley bed | `gravel_stones` | Poly Haven, Amal Kumar | CC0 |
 | Snow | `snow_02` | Poly Haven, Rob Tuytel | CC0 |
 | Theatre and bar carpet | `dirty_carpet` | Poly Haven, Rohit Seervi | CC0 |
-| Street lines, building outlines, heights and shop names in Coolidge Corner | `src/data/city.json`, `src/data/shops.ts` | © OpenStreetMap contributors, through Overture Maps release 2026-12-16.0. Changed as listed in `docs/MAP_NOTES.md` | ODbL 1.0 (https://opendatacommons.org/licenses/odbl/). The changed data in `src/data/city.json` is offered under the same license |
+| Street lines, building outlines, heights and shop names in Coolidge Corner and round the high school | `src/data/city.json`, `src/data/shops.ts` | © OpenStreetMap contributors, through Overture Maps release 2026-12-16.0. Changed as listed in `docs/MAP_NOTES.md` | ODbL 1.0 (https://opendatacommons.org/licenses/odbl/). The changed data in `src/data/city.json` is offered under the same license |
 | Clapboard and sidewalk slabs | `clapboard`, `sidewalk` | Drawn for this game by `tools/textures.py` | This project |
 | Sky | `kloofendal_48d_partly_cloudy_puresky` | Poly Haven, Greg Zaal and Jarod Guest | CC0 |
 | Nell: body, skin, hair, clothes | `people/nell.glb` | MakeHuman data (Data Collection AB, Joel Palmius, Jonas Hauquier, and community pack authors), through `ara3d-data` 1.4.0 | CC0 |

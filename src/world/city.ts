@@ -58,7 +58,7 @@ export class City {
   /** Everything near a place is drawn, and skipped, together. */
   at(x: number, z: number) { const S = 64, k = `${Math.floor(x / S)},${Math.floor(z / S)}`; let b = this.chunks.get(k); if (!b) this.chunks.set(k, b = new Builder(this.physics, this.scene)); return b; }
   build() {
-    const far = new Builder(this.physics, this.scene); far.box('asphalt', -430, -1, -250, 240, 0, 560, { faces: { px: null, nx: null, pz: null, nz: null, ny: null } });
+    const far = new Builder(this.physics, this.scene); for (let x = -430; x < 240; x += 134) for (let z = -250; z < 560; z += 135) far.solidBox(x, -1, z, x + 134, 0, z + 135); /* one huge box is too coarse to stand on exactly */ far.box('asphalt', -430, -1, -250, 240, 0, 560, { solid: false, faces: { px: null, nx: null, pz: null, nz: null, ny: null } });
     for (const k of CITY.blocks) this.block(k); this.rails(); this.paint(); this.furniture(); for (const [i, b] of CITY.buildings.entries()) if (b.near) this.building(b, i); else this.plain(far, b, i);
     // The shops along the Harvard Street end of the flats on Larkin Street.
     for (const [z0, z1, names] of [[-35.9, -8.8, SHOPS.larkin], [-53.9, -41.1, SHOPS.larkinN], [8.8, 21.8, SHOPS.larkinS]] as [number, number, string[]][]) { const w = new Wall(this.at(-36, (z0 + z1) / 2), [-34.02, z1], [-34.02, z0]); this.shops(w, 4.1, STYLE.limestone, names, 3, .34); w.box('granite', 0, w.L, 4.1, 4.3, 0, .5, 0xe6dfcf); w['b'].solidBox(-34.36, 0, z0, -34, 4.3, z1); }

@@ -43,6 +43,7 @@ The game saves by itself in the browser. Start over, on the first screen, erases
 - `src/data/talk/*.json`: each person's conversations. A choice is `[what you say, where it goes, when it is there, what it does]`.
 - `src/data/plans.ts`: where everybody is at each hour.
 - `src/data/venues.ts`: the places to go into: walls, rooms, things, hours, who works there. `prices.ts`: what things cost.
+- `src/data/school.ts`: the high school: walls, rooms, lights, things, and which days there are classes.
 - `src/data/year.ts`: the days and their weather. `ban.ts`, `marathon.ts`, `winter.ts`: what happens on them.
 - `src/data/people.ts`, `locals.ts`: who they are. `social.ts`: what they remember, how they gossip, small talk.
 
