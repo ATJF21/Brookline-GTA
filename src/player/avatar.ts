@@ -72,6 +72,8 @@ export class Avatar {
   }
   /** Full detail close by, the light body further off. */
   detail(near: boolean) { const f = this.far; if (!f || f.userData.near === near) return; f.userData.near = near; const m = f.material as THREE.MeshStandardMaterial; m.colorWrite = m.depthWrite = !near; for (const k of this.meshes) { k.visible = near; k.castShadow = false; } }
+  /** The same shirt in another colour. */
+  dye(was: string, now: string) { const a = new THREE.Color(was), b = new THREE.Color(now); for (const m of this.meshes) { const k = m.material as THREE.MeshStandardMaterial; if (/singlet|tee/i.test(k.name)) { k.map = null; k.color.copy(b); k.needsUpdate = true; } } const c = this.far?.geometry.attributes.color as THREE.BufferAttribute | undefined; if (!c) return; const s = a.r + a.g + a.b + .02; for (let i = 0; i < c.count; i++) { const r = c.getX(i), g = c.getY(i), l = c.getZ(i), t = r + g + l + .02, k = t / s; if (k < .35 || k > 1.6 || Math.abs(r / t - a.r / s) + Math.abs(g / t - a.g / s) + Math.abs(l / t - a.b / s) > .16) continue; c.setXYZ(i, Math.min(1, b.r * k), Math.min(1, b.g * k), Math.min(1, b.b * k)); } c.needsUpdate = true; }
   /** Start a one-off movement. */
   gesture(k: MoveName, rate = 1) { if (this.play) this.extra[this.play.k].weight = 0; this.play = { k, t: MOVES[k][1], g: this.play ? .5 : 0, v: rate }; }
   get acting() { return this.play?.k ?? null; }

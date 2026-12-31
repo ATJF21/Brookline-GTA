@@ -32,7 +32,11 @@ export class Person implements Target {
     this.f.others = () => N.all.filter(o => o !== this.f); this.f.suffered = (h, o) => this.hurt(h, o); this.f.rose = () => this.rose(); this.f.landed = (o, r) => { if (r === 'down' && o === this.foe) { this.beat = 1.8; this.say('win'); } }; this.watch = new Watch(this, N.town);
   }
   /** What to call them before they have been introduced. */
-  get stranger() { return this.spec.job === 'Passing through'; }
+  get stranger() { return this.spec.job === 'Passing through' || this.runner; }
+  /** Here for the marathon, and only for the marathon. */
+  get runner() { return this.spec.job === 'Running the marathon'; } race: ((dt: number) => void) | null = null; /** Until when they have shouted enough. */ cheered = 0;
+  /** One step of running towards a place, round whatever is in the way. */
+  jog(to: THREE.Vector3) { this.f.aim = null; this.body.stamina = 1; if (this.body.mode === 'sit') { this.body.stand(); return; } this.go(to, true, .2); }
   get unnamed() { return this.stranger ? this.spec.name : 'Somebody'; }
   get waitedFor() { return this.waited; }
   /** Too taken up with a fight to think about anything else. */
@@ -145,6 +149,7 @@ export class Person implements Target {
   private level(at: [number, number]) { let y = this.levels.get(at); if (y === undefined) { const h = this.body.probe.ray(at[0], 2.2, at[1], { x: 0, y: -1, z: 0 }, 3, WAY); this.levels.set(at, y = h ? 2.2 - h.timeOfImpact : .15); } return y; }
   private polite = 0;
   private stroll(dt: number) {
+    if (this.race) { this.race(dt); return; }
     const s = this.spec.route[this.stop], b = this.body, W = this.will, P = this.N.player, near = this.f.dist(P); this.f.aim = null; if (this.spec.jogs) { b.pace = .62; b.stamina = Math.max(b.stamina, .6); }
     if (!(this.N.town.law.indoors(b.pos) || Math.abs(b.pos.y - .15) > .7 ? this.travel(V(s.at[0], this.level(s.at), s.at[1]), !!this.spec.jogs, .35) : this.go(V(s.at[0], b.pos.y, s.at[1]), !!this.spec.jogs))) { if (near < 1 && Math.abs(P.body.pos.y - b.pos.y) < 1 && Math.abs(wrap(this.f.bearing(P) - W.yaw)) < .7 && P.body.speed < .3 && !this.spec.jogs) { if ((this.polite += dt) < 1.6) W.down.clear(); else W.yaw += 1.25; } else this.polite = Math.max(0, this.polite - dt * .8); return; }
     this.waited += dt; if (s.look !== undefined) this.f.square(s.look * Math.PI / 180, .2); if (this.waited > 1.5 && !this.av.acting && (s.wait ?? 0) > 5 && this.N.rnd() < dt * .3) this.av.gesture('look'); if (this.waited > (s.wait ?? 0)) { this.waited = 0; this.stop = (this.stop + 1) % this.spec.route.length; }

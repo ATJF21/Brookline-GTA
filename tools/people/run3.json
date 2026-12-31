@@ -1,0 +1,55 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.68,
+  "muscle": 0.5,
+  "weight": 0.42,
+  "height": 0.42,
+  "african": 0,
+  "asian": 1,
+  "caucasian": 0,
+  "skin": "middleage_asian_female",
+  "eyes": "brown",
+  "hair": "ponytail01",
+  "hairTint": "#3a3230",
+  "top": "oversized_tee",
+  "bottom": "resort_shorts",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "oversized_tee": {
+    "pattern": "jersey",
+    "color": "#f0c83a",
+    "color2": "#f0c83a"
+   },
+   "resort_shorts": {
+    "pattern": "solid",
+    "color": "#2a3a34",
+    "color2": "#2a3a34"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#e9e6dc",
+    "color2": "#e9e6dc"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#f3f1ea",
+    "color2": "#f3f1ea"
+   }
+  },
+  "hat": "baseball_cap"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

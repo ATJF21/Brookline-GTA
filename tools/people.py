@@ -57,4 +57,12 @@ people |= {  # Milestone 6: the people behind the counters.
  'keane': officer(gender=0, age=.68, muscle=.55, weight=.6, height=.46, african=0, asian=0, caucasian=1, skin='middleage_caucasian_female', eyes='blue', hair='toigo_blunt_bob', hairTint='#9a948c', hat='none'),
  'teo': adult(1, .42, {'caucasian': .75, 'asian': .25}, 'young_caucasian_male', 'afro01', '#171210', 'suit_shirt_tie', 'uniform_trousers', 'sneakers', {'suit_shirt_tie': S('#e8e0d0', '#7a1f1f'), 'biker_vest': S('#7a1f1f'), 'uniform_trousers': S('#1f1d20'), 'sneakers': S('#191919', None, 'nappa')}, jacket='biker_vest', eyes='brown', height=.62, weight=.38),
 }
+people |= {  # Milestone 6: Marathon Monday. Six runners, who come round again as the field goes by.
+ 'run1': adult(0, .47, AF, 'young_african_female', 'elvs_french_braid_variation', '#17110f', 'singlet', 'resort_shorts', 'sneakers', {'singlet': S('#d8452e', None, 'rib'), 'resort_shorts': S('#1d2230'), 'sneakers': S('#e8f04a', None, 'nappa')}, weight=.32, muscle=.62, height=.54),
+ 'run2': adult(1, .5, CA, 'young_caucasian_male2', 'short03', '#7a5230', 'singlet', 'resort_shorts', 'sneakers', {'singlet': S('#2f6fb0', None, 'rib'), 'resort_shorts': S('#1b1c20'), 'sneakers': S('#f0672c', None, 'nappa')}, weight=.34, muscle=.6, height=.6),
+ 'run3': adult(0, .68, AS, 'middleage_asian_female', 'ponytail01', '#3a3230', 'oversized_tee', 'resort_shorts', 'sneakers', {'oversized_tee': S('#f0c83a', None, 'jersey'), 'resort_shorts': S('#2a3a34'), 'sneakers': S('#e9e6dc', None, 'nappa'), 'baseball_cap': S('#f3f1ea', None, 'jersey')}, hat='baseball_cap', weight=.42, height=.42),
+ 'run4': adult(1, .78, CA, 'old_caucasian_male', 'short01', '#c9c5bd', 'oversized_tee', 'resort_shorts', 'sneakers', {'oversized_tee': S('#e7e3d8', '#7a1f2a', 'jersey'), 'resort_shorts': S('#7a1f2a'), 'sneakers': S('#4a4c52', None, 'nappa')}, weight=.44, height=.52),
+ 'run5': adult(1, .55, AF, 'middleage_african_male', 'buzz', '#1c1614', 'singlet', 'resort_shorts', 'sneakers', {'singlet': S('#3f8a4e', None, 'rib'), 'resort_shorts': S('#f0ede4'), 'sneakers': S('#23c2c8', None, 'nappa')}, weight=.36, muscle=.66, height=.58),
+ 'run6': adult(0, .56, CA, 'middleage_caucasian_female', 'short04', '#b5552f', 'singlet', 'resort_shorts', 'sneakers', {'singlet': S('#7a4aa0', None, 'rib'), 'resort_shorts': S('#20222a'), 'sneakers': S('#ff5fa0', None, 'nappa')}, eyes='green', weight=.46, height=.5),
+}
 for n, p in people.items(): (P / f'{n}.json').write_text(json.dumps([{**base, **p}, {'animations': 'none', 'detail': 'low'}], indent=1) + '\n')

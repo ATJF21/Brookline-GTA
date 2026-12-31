@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.5,
+  "muscle": 0.6,
+  "weight": 0.34,
+  "height": 0.6,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "young_caucasian_male2",
+  "eyes": "brown",
+  "hair": "short03",
+  "hairTint": "#7a5230",
+  "top": "singlet",
+  "bottom": "resort_shorts",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "singlet": {
+    "pattern": "rib",
+    "color": "#2f6fb0",
+    "color2": "#2f6fb0"
+   },
+   "resort_shorts": {
+    "pattern": "solid",
+    "color": "#1b1c20",
+    "color2": "#1b1c20"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#f0672c",
+    "color2": "#f0672c"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

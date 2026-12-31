@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.47,
+  "muscle": 0.62,
+  "weight": 0.32,
+  "height": 0.54,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "young_african_female",
+  "eyes": "brown",
+  "hair": "elvs_french_braid_variation",
+  "hairTint": "#17110f",
+  "top": "singlet",
+  "bottom": "resort_shorts",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "singlet": {
+    "pattern": "rib",
+    "color": "#d8452e",
+    "color2": "#d8452e"
+   },
+   "resort_shorts": {
+    "pattern": "solid",
+    "color": "#1d2230",
+    "color2": "#1d2230"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#e8f04a",
+    "color2": "#e8f04a"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

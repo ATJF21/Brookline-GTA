@@ -1,5 +1,5 @@
 import type { Manner } from './social';
-import { LOCALS, STRANGERS } from './locals';
+import { LOCALS, RUNNERS, STRANGERS } from './locals';
 /**
  * The people of Larkin Street. All of them are invented. Numbers from 0 to 1 unless they say otherwise.
  * `nerve` is how much hurt it takes before they run, `temper` how fast they get angry, `skill` how well they fight.
@@ -25,7 +25,7 @@ const FIRST: PersonSpec[] = [
     lines: { hello: ['Can\'t stop. Well, I stopped. Hi.', 'Four more laps. Talk to me about your knees later.', 'You\'re standing like your back hurts. Does it?'], again: ['You could jog too, you know.', 'Lap nine. Or eight. Somebody count for me.', 'Roll your shoulders. There you go.'],
       shoved: ['Hey! What is wrong with you?', 'Do not push me.'], hurt: ['Ow! What the hell!', 'Seriously?'], flee: ['Nope. Nope, nope, nope.', 'Good luck catching me!'], fight: ['Okay. You asked.', 'I know exactly which nerve that is. Do you?'], down: ['Ow. Okay. Nothing broken.'], win: ['Ice it. Twenty minutes.'], watch: ['Hey! Stop that!', 'Somebody\'s going to get hurt!'], defend: ['Leave her alone!'], calm: ['I\'m keeping my distance from you.'], wary: ['Not you. Keep back.'] } },
 ];
-export const PEOPLE: PersonSpec[] = [...FIRST, ...LOCALS, ...STRANGERS];
+export const PEOPLE: PersonSpec[] = [...FIRST, ...LOCALS, ...STRANGERS, ...RUNNERS];
 /** Every blow: when it lands, how far it reaches, and what it does. `poise` is how much of somebody's balance it takes; at zero they go down. */
 export interface Blow { hit: number; len: number; reach: number; hurt: number; poise: number; push: number; tire: number; step?: number; up?: number; low?: boolean; sound: 'punch' | 'cloth' | 'thud'; }
 export const BLOWS = {

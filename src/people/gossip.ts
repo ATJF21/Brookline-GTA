@@ -5,7 +5,7 @@ import type { Person } from './person';
 
 interface Chat { a: Person; b: Person; lines: [Person, string][]; i: number; t: number; tell: Memory | null; }
 /** First names are enough between neighbours. */
-export const short = (p: Person | undefined) => !p ? 'somebody' : p.spec.job === 'Passing through' ? 'a stranger' : p.spec.name.replace(/^(Officer|Sergeant) (\w+) /, '').split(' ')[0];
+export const short = (p: Person | undefined) => !p ? 'somebody' : p.stranger ? 'a stranger' : p.spec.name.replace(/^(Officer|Sergeant) (\w+) /, '').split(' ')[0];
 /**
  * People who stand about together talk. If one of them knows something about the player that the other does not, that is what they
  * talk about, and then the other one knows it too. Away from the block it goes on without anybody hearing it.
