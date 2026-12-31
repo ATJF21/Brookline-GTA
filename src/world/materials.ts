@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadBytes } from '../core/bytes';
 /** Every surface in the game. `size` is how many metres one repeat of the texture covers. */
 export interface MatDef { tex?: string; size?: number; color?: number; rough?: number; metal?: number; normal?: number; inside?: boolean; /** Brightens a dark texture. */ gain?: number; }
 export const MATS = {
@@ -24,9 +25,12 @@ export const MATS = {
 } satisfies Record<string, MatDef>;
 export type MatKey = keyof typeof MATS;
 
-const loader = new THREE.TextureLoader();
+const loader = new THREE.ImageLoader();
+const images = new Map<string, Promise<HTMLImageElement>>();
+/** Several materials share a picture, so each is fetched once. */
+function image(name: string) { let p = images.get(name); if (!p) images.set(name, p = loadBytes(`./tex/${name}.webp`).then(b => { const u = URL.createObjectURL(new Blob([b], { type: 'image/webp' })); return loader.loadAsync(u).finally(() => URL.revokeObjectURL(u)); })); return p; }
 export function texture(name: string, srgb: boolean, aniso = 8) {
-  const t = loader.load(`./tex/${name}.webp`);
+  const t = new THREE.Texture(); void image(name).then(i => { t.image = i; t.needsUpdate = true; });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
