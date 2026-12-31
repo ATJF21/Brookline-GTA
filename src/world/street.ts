@@ -11,11 +11,10 @@ export const rng = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5
 export function buildStreet(b: Builder) {
   const S = STREET, [X0, X1] = S.road.x, R = S.road.half, W = R + S.walk, L = S.lot;
   // Ground. One thick slab under everything, then the raised walks and yards on top.
-  b.box('asphalt', X0 - 4, -1, -R, X1 + 4, 0, R);
   for (const s of [-1, 1]) {
     const c0 = Math.min(s * R, s * (R + .16)), c1 = Math.max(s * R, s * (R + .16));
-    b.box('granite', X0 - 4, -.5, c0, X1 + 4, YARD, c1, { tint: 0xc8c6c2 });
-    const w0 = Math.min(s * (R + .16), s * W), w1 = Math.max(s * (R + .16), s * W); b.box('sidewalk', X0 - 4, -.5, w0, X1 + 4, YARD, w1);
+    b.box('granite', X0, -.5, c0, X1, YARD, c1, { tint: 0xc8c6c2 });
+    const w0 = Math.min(s * (R + .16), s * W), w1 = Math.max(s * (R + .16), s * W); b.box('sidewalk', X0, -.5, w0, X1, YARD, w1);
   }
   // Yards: strip in front of the flats, the house lot, and the walk to the steps.
   const g = (x0: number, z0: number, x1: number, z1: number, m: 'grass' | 'concrete' | 'asphalt' = 'grass', tint = 0xffffff) => b.box(m, x0, -.5, z0, x1, YARD, z1, { tint });
@@ -23,13 +22,8 @@ export function buildStreet(b: Builder) {
   const hx = HOUSE.x, walk = [1.6, 3.1], drive = [5.5, 8.9];
   g(L.x[0] - .2, -36, hx[0], -W); g(hx[0], -9.35, walk[0], -W); g(walk[0], -9.35, walk[1], -W, 'concrete', 0xf2efe8); g(walk[1], -9.35, hx[1], -W); g(hx[0], -24.5, hx[1], -9.35);
   g(hx[1], -36, drive[0], -W); g(drive[0], -27, drive[1], -W, 'concrete', 0xb9b6b0); g(drive[1], -27, L.x[1] + .2, -W); g(hx[0], -36, hx[1], -24.5); g(drive[0], -36, L.x[1] + .2, -27, 'concrete', 0xa9a6a0);
-  b.box('asphalt', X0 - 4, -.5, S.alley.z[0], X1 + 4, YARD - .02, S.alley.z[1], { tint: 0xbdb9b2 });
-  // Ground seen beyond the block. Visual only.
-  b.box('asphalt', -120, -.6, -110, 120, -.12, 90, { solid: false, faces: { px: null, nx: null, pz: null, nz: null, ny: null }, tint: 0x9a9894 });
+  b.box('asphalt', X0, -.5, S.alley.z[0], X1, YARD - .02, S.alley.z[1], { tint: 0xbdb9b2 });
   for (const f of S.flats) flats(b, f);
-  for (const d of S.distance) distant(b, d.x, d.z, d.y);
-  // Boards across the street and alley ends.
-  for (const x of [X0, X1]) { boards(b, x, -4.5, 4.5, S.boards); boards(b, x, S.alley.z[0], S.alley.z[1], S.boards); for (const s of [-1, 1] as const) corner(b, x, s, S.boards); }
   // Back fence, with an open gap to the alley.
   fence(b, L.x[0] - .2, -7.6, L.back, 1.85); fence(b, -6.5, L.x[1] + .2, L.back, 1.85);
   shed(b); for (const [x, z, seed] of S.trees) tree(b, x, z, seed);
@@ -78,24 +72,6 @@ function flats(b: Builder, f: FlatsSpec) {
   side('x', z0, -1, x0, x1); side('x', z1, 1, x0, x1); side('z', x0, -1, z0, z1); side('z', x1, 1, z0, z1);
 }
 
-function distant(b: Builder, [x0, x1]: [number, number], [z0, z1]: [number, number], y: number) {
-  b.box('brick', x0, -.2, z0, x1, y, z1, { solid: false, tint: 0xcabeb6, faces: { ny: null, py: 'concrete' }, tints: { py: 0x6a6764 } });
-  const o = .06;
-  for (let v = 2.4; v < y - 1.5; v += 3.05) {
-    for (let x = x0 + 1.5; x < x1 - 1; x += 2.8) for (const [z, s] of [[z0, -1], [z1, 1]]) b.box('paint', x, v, Math.min(z, z + s * o), x + 1.05, v + 1.6, Math.max(z, z + s * o), { solid: false, tint: 0x565e66 });
-    for (let z = z0 + 1.5; z < z1 - 1; z += 2.8) for (const [x, s] of [[x0, -1], [x1, 1]]) b.box('paint', Math.min(x, x + s * o), v, z, Math.max(x, x + s * o), v + 1.6, z + 1.05, { solid: false, tint: 0x565e66 });
-  }
-}
-function boards(b: Builder, x: number, z0: number, z1: number, h: number) {
-  const s = Math.sign(x); b.box('planks', x - .04, -.05, z0, x + .04, h, z1, { tint: 0x8fae96 }); b.solidBox(x + s * .04, h, z0, x + s * .5, h + 6, z1);
-  for (let z = z0 + .1; z < z1; z += 1.2) b.box('planks', x + s * .04, 0, z, x + s * .13, h - .1, z + .09, { solid: false });
-}
-/** The way round the corner, for people on foot: through a gap in the boards, along the end of the flats, and out of sight. */
-function corner(b: Builder, x: number, s: 1 | -1, h: number) {
-  const o = Math.sign(x), box = (x0: number, z0: number, x1: number, z1: number) => { b.box('planks', Math.min(x0, x1), -.05, Math.min(z0, z1), Math.max(x0, x1), h, Math.max(z0, z1), { tint: 0x8fae96 }); b.solidBox(Math.min(x0, x1), h, Math.min(z0, z1), Math.max(x0, x1), h + 6, Math.max(z0, z1)); };
-  b.box('sidewalk', Math.min(x, x + o * 8), -.5, Math.min(s * 4.3, s * 14), Math.max(x, x + o * 8), YARD - .004, Math.max(s * 4.3, s * 14), { tint: 0xe4e1da });
-  box(x - o * .04, s * 7.02, x + o * .04, s * 8.62); box(x, s * 4.42, x + o * 2.9, s * 4.5); box(x + o * 2.9, s * 4.42, x + o * 2.98, s * 11); box(x + o * 2.9, s * 11, x + o * 8, s * 10.92); box(x, s * 13.9, x + o * 8, s * 13.98);
-}
 function fence(b: Builder, x0: number, x1: number, z: number, h: number) {
   const n = Math.round((x1 - x0) / .14), w = (x1 - x0) / n, r = rng(Math.round(x0 * 10));
   for (let i = 0; i < n; i++) { const k = .9 + r() * .2, c = Math.round(200 * k); b.box('planks', x0 + i * w + .004, YARD, z - .012, x0 + (i + 1) * w - .004, YARD + h - .06, z + .012, { solid: false, tint: (Math.min(255, c + 30) << 16) | (Math.min(255, c + 22) << 8) | Math.min(255, c + 8) }); }
@@ -119,7 +95,7 @@ function shed(b: Builder) {
   for (const x of [x0, x1 - t]) { const p = [[x, z0], [x + t, z0], [x, z1], [x + t, z1]]; b.hull([...p.map(q => [q[0], a, q[1]] as V3), [x, d, z0], [x + t, d, z0]]); for (const [xx, fl] of [[x, 1], [x + t, 0]]) { const tri: V3[] = [[xx, a, z0], [xx, a, z1], [xx, d, z0]]; b.poly('clapboard', fl ? tri : tri.reverse(), c); } }
   b.box('clapboard', x0, a, z0, x1, d, z0 + t, { tint: c });
 }
-function tree(b: Builder, x: number, z: number, seed: number) {
+export function tree(b: Builder, x: number, z: number, seed: number, twigs = 6) {
   const r = rng(seed * 977), H = 3 + r() * .7, r0 = .17 + r() * .06; b.pole('bark', x, z, YARD - .1, H, r0 * 1.12, r0 * .82, 0xffffff, 10);
   b.box('grass', x - .6, YARD - .01, z - .55, x + .6, YARD + .006, z + .55, { solid: false, tint: 0x8d8576 });
   const grow = (p: THREE.Vector3, d: THREE.Vector3, len: number, rad: number, depth: number) => {
@@ -130,12 +106,12 @@ function tree(b: Builder, x: number, z: number, seed: number) {
       const nd = d.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(side, Math.sin(tilt)); nd.y += .12; nd.normalize(); grow(e, nd, len * (.68 + r() * .16), rad * (i === 0 ? .68 : .55), depth - 1);
     }
   };
-  grow(new THREE.Vector3(x, H - .02, z), new THREE.Vector3((r() - .5) * .1, 1, (r() - .5) * .1).normalize(), 1.35, r0 * .82, 6);
+  grow(new THREE.Vector3(x, H - .02, z), new THREE.Vector3((r() - .5) * .1, 1, (r() - .5) * .1).normalize(), 1.35, r0 * .82, twigs);
 }
-function lamp(b: Builder, x: number, z: number, s: 1 | -1) {
-  b.pole('iron', x, z, YARD, YARD + .5, .11, .09); b.pole('iron', x, z, YARD + .5, 6.4, .065, .05);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * 1.4, c = (i + 1) / 6 * 1.4, p = (t: number): V3 => [x, 6.4 + Math.sin(t) * .45, z + s * (1 - Math.cos(t)) * 1.3]; b.tube('iron', p(a), p(c), .035, .032); }
-  b.box('iron', x - .13, 6.78, z + s * 1.35 - .3, x + .13, 6.9, z + s * 1.35 + .3, { solid: false }); b.box('paint', x - .09, 6.76, z + s * 1.35 - .24, x + .09, 6.78, z + s * 1.35 + .24, { solid: false, tint: 0xf3ead2 });
+export function lamp(b: Builder, x: number, z: number, s: number, ang = 0) {
+  const sx = Math.sin(ang) * s, sz = Math.cos(ang) * s; b.pole('iron', x, z, YARD, YARD + .5, .11, .09); b.pole('iron', x, z, YARD + .5, 6.4, .065, .05);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 1.4, c = (i + 1) / 6 * 1.4, p = (t: number): V3 => [x + sx * (1 - Math.cos(t)) * 1.3, 6.4 + Math.sin(t) * .45, z + sz * (1 - Math.cos(t)) * 1.3]; b.tube('iron', p(a), p(c), .035, .032); }
+  b.tube('iron', [x + sx * 1.05, 6.84, z + sz * 1.05], [x + sx * 1.65, 6.84, z + sz * 1.65], .11, .09, 0xffffff, 8);
 }
 function utility(b: Builder) {
   const H = 9.4, ps = STREET.poles;

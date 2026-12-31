@@ -10,12 +10,20 @@ const FACES = [
   { k: 'py', n: [0, 1, 0], c: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]] }, { k: 'ny', n: [0, -1, 0], c: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
   { k: 'pz', n: [0, 0, 1], c: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] }, { k: 'nz', n: [0, 0, -1], c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
 ] as const;
-const tmp = new THREE.Color();
+const tmp = new THREE.Color(), FLAT = new Set<string>(['asphalt', 'grass', 'line', 'ballast', 'glass']);
 
 /** Turns world data into merged meshes and matching colliders. Nothing else in the game creates fixed colliders. */
 export class Builder {
   private batches = new Map<MatKey | 'glass', Batch>();
   constructor(public physics: RAPIER.World, public scene: THREE.Scene) {}
+  private tri: { v: number[]; i: number[] } = { v: [], i: [] };
+  /** A flat floor of any shape, holes and all, at one height. */
+  floor(mat: MatKey, rings: [number, number][][], y: number, tint = 0xffffff, solid = false) {
+    const V = rings.map(r => r.map(p => new THREE.Vector2(p[0], p[1]))), hole = V.slice(1).map(h => THREE.ShapeUtils.isClockWise(h) ? h : h.slice().reverse()), out = THREE.ShapeUtils.isClockWise(V[0]) ? V[0].slice().reverse() : V[0], all = [out, ...hole].flat(), T = THREE.ShapeUtils.triangulateShape(out, hole), b = this.batch(mat), base = b.pos.length / 3, size = (MATS[mat] as MatDef).size ?? 1; tmp.set(tint);
+    for (const p of all) { b.pos.push(p.x, y, p.y); b.nor.push(0, 1, 0); b.col.push(tmp.r, tmp.g, tmp.b); b.uv.push(p.x / size, p.y / size); } for (const t of T) b.idx.push(base + t[0], base + t[2], base + t[1]); if (solid) this.solidTris(all.map(p => [p.x, y, p.y] as V3), T.flatMap(t => [t[0], t[2], t[1]]));
+  }
+  /** Fixed walls and floors that are not boxes. Joined into one collider when the building is done. */
+  solidTris(v: V3[], i: number[]) { const n = this.tri.v.length / 3; for (const p of v) this.tri.v.push(...p); for (const k of i) this.tri.i.push(n + k); }
   private batch(k: MatKey | 'glass') { let b = this.batches.get(k); if (!b) this.batches.set(k, b = new Batch()); return b; }
 
   /** A flat convex polygon, wound counter-clockwise seen from its front. */
@@ -67,12 +75,12 @@ export class Builder {
     }
   }
   finish() {
-    const stats = { triangles: 0, meshes: 0 };
+    const stats = { triangles: 0, meshes: 0 }; if (this.tri.i.length) { this.physics.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(this.tri.v), new Uint32Array(this.tri.i), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setCollisionGroups(groups(G.WORLD))); this.tri = { v: [], i: [] }; }
     for (const [k, b] of this.batches) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3)); g.setIndex(b.idx);
-      const m = new THREE.Mesh(g, k === 'glass' ? glass() : material(k)); m.name = k; m.castShadow = k !== 'glass' && k !== 'asphalt' && k !== 'grass'; m.receiveShadow = k !== 'glass'; m.matrixAutoUpdate = false;
+      const m = new THREE.Mesh(g, k === 'glass' ? glass() : material(k)); m.name = k; m.castShadow = k !== 'glass' && !FLAT.has(k); m.receiveShadow = k !== 'glass'; m.matrixAutoUpdate = false;
       if (k === 'glass') m.renderOrder = 2;
       this.scene.add(m); stats.triangles += b.idx.length / 3; stats.meshes++;
     }

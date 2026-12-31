@@ -1,0 +1,11 @@
+import { openGame } from './lib.mjs';
+/** Pictures of the town from fixed places. `node tests/city.mjs name name` */
+const V = {
+  larkinwest: { from: [-10, 1.8, 0], to: [-60, 5, -4] }, theatre: { from: [-41, 1.8, 4], to: [-60, 4.6, -11] }, harvardS: { from: [-46, 1.8, 30], to: [-52, 6, 90] }, pierce: { from: [-44, 1.8, 82], to: [-70, 9, 56] }, pierceB: { from: [-62, 2, 108], to: [-72, 8, 58], fov: 75 },
+  beaconW: { from: [-60, 2, 96], to: [-110, 5, 64] }, stop: { from: [-78, 2, 88], to: [-92, 1.6, 74] }, beaconE: { from: [-46, 2, 98], to: [10, 6, 135] }, bank: { from: [-52, 1.8, 104], to: [-66, 7, 135] }, harvardN: { from: [-46, 1.8, -40], to: [-46, 5, -120] }, shops: { from: [-44, 1.7, -75], to: [-34, 2.4, -82] }, larkinE: { from: [24, 1.8, 0], to: [90, 5, -6] }, john: { from: [90, 1.8, 6], to: [100, 5, 60] }, pleasant: { from: [70, 1.8, 126], to: [40, 5, 128] }, pelham: { from: [58, 2, 138], to: [88, 14, 140] }, babcock: { from: [-46, 1.8, -118], to: [10, 5, -128] },
+  over: { from: [-60, 190, 130], to: [-40, 0, 20], fov: 70 }, over2: { from: [30, 60, 190], to: [-50, 0, 70], fov: 60 },
+};
+const pick = process.argv.slice(2), hour = pick[0]?.startsWith('@') ? +pick.shift().slice(1) : 0, t0 = Date.now(), g = await openGame({ query: 'test' }); console.log('open', Date.now() - t0); await g.page.evaluate(h => { if (h) game.clock.to(h); game.step(3); }, hour);
+for (const k of Object.keys(V)) if (!pick.length || pick.includes(k)) { await g.page.evaluate(v => { game.clock.draw(new game.THREE.Vector3(v.from[0] * .7 + v.to[0] * .3, 0, v.from[2] * .7 + v.to[2] * .3)); game.lights.update(new game.THREE.Vector3(...v.from), 1); }, V[k]); await g.shot('city_' + k, V[k]); console.log(k, await g.page.evaluate(() => JSON.stringify([game.renderer.info.render.calls, game.renderer.info.render.triangles]))); }
+console.log(g.errors.slice(0, 5), await g.page.evaluate(() => JSON.stringify(game.stats))); await g.close();
+const { execFileSync } = await import('node:child_process'), done = Object.keys(V).filter(k => !pick.length || pick.includes(k)); execFileSync('python3', ['-c', `from PIL import Image\nn=${JSON.stringify(done)}\nc=2\nr=(len(n)+1)//2\ns=Image.new('RGB',(1920,540*r))\nfor i,x in enumerate(n): s.paste(Image.open('shots/city_'+x+'.jpg').resize((960,540)),(i%2*960,i//2*540))\ns.save('shots/sheet_city.jpg')`]);

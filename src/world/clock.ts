@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { STREET } from '../data/street';
+import { CITY_LAMPS } from './city';
 import type { Lights } from './lights';
+import { material } from './materials';
 /** Time of day. One hour in the game takes two minutes. Late autumn: the sun is up from 6:40 to 16:35 and stays low. */
-const RISE = 6.67, SET = 16.58, S = THREE.MathUtils;
+const ZERO = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), RISE = 6.67, SET = 16.58, S = THREE.MathUtils;
 export class Clock {
   /** Hours since the first midnight. */ time = 13.5; rate = 1 / 120; private sun: THREE.DirectionalLight; private dome: THREE.Mesh; private bulbs: THREE.MeshStandardMaterial; private shown = -1; dark = 0; private c = new THREE.Color();
   constructor(private scene: THREE.Scene, private lights: Lights) {
@@ -14,7 +16,7 @@ export class Clock {
         vec3 glow=mix(vec3(1.,.42,.16),vec3(.32,.3,.5),smoothstep(0.,.45,up));float toward=.35+.65*max(0.,dot(normalize(vec3(n.x,0.,n.z)),west));float a=dusk*.75*toward*(1.-smoothstep(.1,.9,up));
         gl_FragColor=vec4(mix(glow,sky,night),max(night,a));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.dome.renderOrder = -1; this.dome.frustumCulled = false; scene.add(this.dome);
     this.bulbs = new THREE.MeshStandardMaterial({ color: 0xf3ead2, emissive: 0xffc98a, emissiveIntensity: 0 });
-    for (const [i, [x, z, side]] of STREET.lamps.entries()) { const m = new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .5), this.bulbs); m.position.set(x, 6.755, z + side * 1.35); scene.add(m); lights.add({ id: `street${i}`, at: new THREE.Vector3(x, 6.6, z + side * 1.35), color: 0xffc48a, power: 95, range: 19, on: false }); }
+    for (const [i, [x, z, side, ang = 0]] of [...STREET.lamps, ...CITY_LAMPS].entries()) { const m = new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .5), this.bulbs); const bx = x + Math.sin(ang) * side * 1.35, bz = z + Math.cos(ang) * side * 1.35; m.position.set(bx, 6.755, bz); m.rotation.y = ang; scene.add(m); lights.add({ id: `street${i}`, at: new THREE.Vector3(bx, 6.6, bz), color: 0xffc48a, power: 95, range: 19, on: false }); }
   }
   get hour() { return this.time % 24; } get day() { return Math.floor(this.time / 24); }
   get text() { const h = this.hour, H = Math.floor(h), m = Math.floor((h - H) * 60); return `${H % 12 || 12}:${String(m).padStart(2, '0')} ${H < 12 ? 'AM' : 'PM'}`; }
@@ -22,15 +24,21 @@ export class Clock {
   to(hour: number) { let d = hour - this.hour; if (d <= 0) d += 24; this.time += d; this.shown = -1; }
   refresh() { this.shown = -1; }
   step(dt: number) { this.time += dt * this.rate; }
-  draw() {
+  private at = new THREE.Vector3(); private from = new THREE.Vector3(); private eye = new THREE.Matrix4(); private back = new THREE.Matrix4();
+  /** The shadows cover the ground round one place. It moves in whole texels, so that edges do not crawl. */
+  follow(p: THREE.Vector3) { const s = this.sun, t = 80 / 4096; this.eye.lookAt(this.from, ZERO, UP); this.back.copy(this.eye).invert(); const q = this.at.copy(p).applyMatrix4(this.back); q.x = Math.round(q.x / t) * t; q.y = Math.round(q.y / t) * t; q.z = Math.round(q.z / t) * t; q.applyMatrix4(this.eye); s.target.position.copy(q); s.position.copy(q).add(this.from); }
+  draw(near: THREE.Vector3) {
+    this.sky(); this.follow(near);
+  }
+  private sky() {
     const key = Math.floor(this.time * 30); if (key === this.shown) return; this.shown = key;
     const h = this.hour, day = (h - RISE) / (SET - RISE), up = h > RISE && h < SET, a = up ? day : ((h - SET + 24) % 24) / (24 - SET + RISE), el = Math.sin(a * Math.PI) * (up ? .6 : .9), az = Math.PI * a; // east, through south, to west
     const low = S.smoothstep(Math.sin(day * Math.PI) * .6, 0, .3), light = up ? low : 0; this.dark = 1 - S.smoothstep(h < 12 ? h : 24 - h, h < 12 ? RISE - .8 : 24 - SET - .9, h < 12 ? RISE + .5 : 24 - SET + .5);
-    const e = Math.max(.1, el); this.sun.position.set(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)).multiplyScalar(75).add(this.sun.target.position);
+    const e = Math.max(.1, el); this.from.set(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)).multiplyScalar(75);
     if (up) this.sun.color.setHex(0xff9a55).lerp(this.c.setHex(0xffe2bd), low); else this.sun.color.setHex(0x8fa8d8); this.sun.intensity = up ? 4.4 * light : .32 * S.smoothstep(this.dark, .8, 1);
     const k = 1 - this.dark; this.scene.environmentIntensity = .035 + .715 * k; this.scene.backgroundIntensity = .02 + .88 * k;
     const u = (this.dome.material as THREE.ShaderMaterial).uniforms; u.night.value = S.smoothstep(this.dark, .35, 1); u.dusk.value = Math.max(0, 1 - Math.abs(this.dark - .45) / .45); u.west.value.set(h > 12 ? -1 : 1, 0, .25).normalize(); this.dome.visible = u.night.value > 0 || u.dusk.value > 0;
     (this.scene.fog as THREE.Fog).color.setHex(0xb9c6d2).lerp(this.c.setHex(0x0d1119), this.dark);
-    const lit = this.dark > .45; this.bulbs.emissiveIntensity = lit ? 6 : 0; for (const l of this.lights.lamps) if (l.id.startsWith('street')) l.on = lit;
+    const lit = this.dark > .45; material('lit').emissiveIntensity = lit ? .55 * (h > 22.5 || h < 5.5 ? .3 : 1) : 0; this.bulbs.emissiveIntensity = lit ? 6 : 0; for (const l of this.lights.lamps) if (l.id.startsWith('street')) l.on = lit;
   }
 }

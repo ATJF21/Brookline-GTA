@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadBytes } from '../core/bytes';
 /** Every surface in the game. `size` is how many metres one repeat of the texture covers. */
-export interface MatDef { tex?: string; size?: number; color?: number; rough?: number; metal?: number; normal?: number; inside?: boolean; /** Brightens a dark texture. */ gain?: number; }
+export interface MatDef { tex?: string; size?: number; color?: number; rough?: number; metal?: number; normal?: number; inside?: boolean; lift?: boolean; /** Brightens a dark texture. */ gain?: number; }
 export const MATS = {
   asphalt: { tex: 'asphalt_04', size: 4, color: 0x77777a, normal: 0.8 },
   sidewalk: { tex: 'sidewalk', size: 1.5, color: 0xd6d3cc, normal: 0.6 },
@@ -22,6 +22,14 @@ export const MATS = {
   plaster: { tex: 'painted_plaster_wall', size: 2, gain: 1.45, inside: true, normal: 0.35 },
   paintIn: { rough: 0.5, inside: true },
   curtain: { rough: 0.95, inside: true },
+  stucco: { tex: 'painted_plaster_wall', size: 2.4, gain: 1.5, normal: 0.5 },
+  ballast: { tex: 'gravel_stones', size: 2.2, color: 0xa8a39c },
+  steel: { color: 0x8d9094, rough: 0.35, metal: 0.8 },
+  carpet: { tex: 'dirty_carpet', size: 2, inside: true },
+  /** Painted lines, which lie on top of the road. */
+  line: { rough: 0.8, lift: true },
+  /** Windows with somebody home. They light up after dark. */
+  lit: { rough: 0.9, inside: true },
 } satisfies Record<string, MatDef>;
 export type MatKey = keyof typeof MATS;
 
@@ -45,6 +53,8 @@ export function material(key: MatKey): THREE.MeshStandardMaterial {
     m.map = texture(d.tex + '_diff', true); m.normalMap = texture(d.tex + '_nor', false); m.roughnessMap = texture(d.tex + '_arm', false);
     m.aoMap = m.roughnessMap; m.normalScale.setScalar(d.normal ?? 1);
   }
+  if (d.lift) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
+  if (key === 'lit') { m.emissive.set(0xffb868); m.emissiveIntensity = 0; }
   m.envMapIntensity = d.inside ? 0.8 : 1;
   m.name = key; cache.set(key, m); return m;
 }
