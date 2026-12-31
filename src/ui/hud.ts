@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Player } from '../player/player';
 import type { View } from '../things/interact';
 import type { Hands } from '../things/things';
+import type { People } from '../people/people';
 import { TEXTS } from '../data/things';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, key = (x: string, t: string) => `<span><kbd>${x}</kbd>${t}</span>`;
 export class Hud {
@@ -10,7 +11,8 @@ export class Hud {
   hide() { $('start').hidden = true; $('left').hidden = false; this.paused = false; }
   /** Only touches the page when the text changes. */
   private put(id: string, html: string | null) { if (this.cache.get(id) === (html ?? '')) return; this.cache.set(id, html ?? ''); const e = $(id); e.hidden = !html; if (html) e.innerHTML = html; }
-  ready(play: () => void, go: (id: string) => void, places: string[][], kinds: string[][], make: (k: string) => void, time: (h: number) => void, saved: boolean, fresh: () => void) {
+  ready(play: () => void, go: (id: string) => void, places: string[][], kinds: string[][], make: (k: string) => void, time: (h: number) => void, saved: boolean, fresh: () => void, crowd: People) {
+    for (const p of crowd.people) { const x = document.createElement('option'); x.value = p.id; x.textContent = p.spec.name; $('who').append(x); } const who = () => crowd.people.find(p => p.id === $<HTMLSelectElement>('who').value)!; $('bring').onclick = () => { const b = crowd.player.body, f = b.forward, q = who(); q.f.place(b.pos.x + f.x * 1.6, b.pos.y + .1, b.pos.z + f.z * 1.6, b.yaw + Math.PI); }; $('calm').onclick = () => who().calmDown(); $('anger').onclick = () => who().provoke(crowd.player); this.crowd = crowd;
     const b = $<HTMLButtonElement>('play'); $('loading').hidden = true; b.hidden = false; if (saved) { b.textContent = 'Continue'; $('fresh').hidden = false; } b.onclick = () => { this.hide(); play(); }; b.focus(); $('fresh').onclick = () => { if ($('fresh').dataset.sure) fresh(); else { $('fresh').dataset.sure = '1'; $('fresh').textContent = 'Erase this game and start over?'; } };
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && $('debug').hidden && this.locked) this.pause(); this.locked = !!document.pointerLockElement; });
     addEventListener('keydown', e => { if (e.code === 'Escape' && !this.paused && !document.pointerLockElement) this.pause(); });
@@ -29,6 +31,14 @@ export class Hud {
     const h = H.held, big = h?.item?.size === 'big'; this.put('held', h ? `<b>${h.name}</b>${use ? key('F', use) : ''}${big ? '' : key('Click', 'Swing')}${key('Right click', 'Throw')}${key('Q', 'Put down')}${h.item!.size === 'pocket' ? key('X', 'Pocket') : ''}` : null);
     this.put('pockets', $('pockets').dataset.open ? `<b>Pockets</b> &ensp; $${H.cash}<ol>${H.pockets.map((i, n) => `<li>${key(String(n + 1), i.name)}</li>`).join('') || '<li>Empty</li>'}</ol>` : null); if (this.cache.get('clock') !== clock) { this.cache.set('clock', clock); $('clock').textContent = `${clock}${H.cash ? `   $${H.cash}` : ''}`; } if (this.debugOpen && document.activeElement !== $('time')) { $<HTMLInputElement>('time').value = String(hour); } if (this.debugOpen) $('hour').textContent = clock;
     const st = $('stam'); st.hidden = p.stamina > .995; if (!st.hidden) { (st.firstElementChild as HTMLElement).style.width = p.stamina * 100 + '%'; st.style.opacity = p.tired ? '.5' : '1'; }
+  }
+  private crowd: People | null = null; private hint = 0;
+  /** Health, what people say, and the fighting keys while somebody is close. */
+  fight(P: People, yaw: number) {
+    const f = P.player, hurt = f.health < 99.5, l = P.line; const h = $('hp'); if (h.hidden === hurt) h.hidden = !hurt; if (hurt) { (h.firstElementChild as HTMLElement).style.width = f.health + '%'; } this.put('say', l ? `${l.who ? `<b></b>` : ''}<span></span>` : null); if (l) { const e = $('say'); if (l.who) e.firstElementChild!.textContent = l.who; const t = e.lastElementChild!; if (t.textContent !== l.text) t.textContent = l.text; }
+    const near = P.idle && !f.down && f.body.mode === 'ground' && P.people.some(p => p.f.dist(f) < 3.2 && Math.abs(p.body.pos.y - f.body.pos.y) < 1.2); this.hint = near ? 1.2 : Math.max(0, this.hint - 1 / 60); void yaw;
+    this.put('moves', f.heldBy ? key('Space', 'Break free') : f.holds ? (f.drags ? key('W A S D', 'Drag') + key('R', 'Heave') + key('Q', 'Let go') : key('Click', 'Hit') + key('R', 'Throw') + key('F', 'Shove away') + key('Q', 'Let go')) : f.guard ? key('Space', 'Dodge') : this.hint > 0 && P.idle && !f.down ? key('Click', 'Punch. Hold to hit hard') + key('Right click', 'Hold to block') + key('R', 'Grab') + key('F', 'Shove') : null);
+    if (this.crowd && this.debugOpen) { const q = this.crowd.people.find(p => p.id === $<HTMLSelectElement>('who').value)!; $('mood').textContent = `${q.mood}, health ${q.f.health.toFixed(0)} of ${q.f.max}, anger ${(q.anger * 100).toFixed(0)}, fear ${(q.fear * 100).toFixed(0)}`; }
   }
   read(id: string) { const t = TEXTS[id]; this.reading = true; const e = $('page'); e.innerHTML = ''; const h = document.createElement('h2'); h.textContent = t.title; const s = document.createElement('small'); s.textContent = 'E to close'; e.append(h, t.body, s); e.hidden = false; }
   shut() { this.reading = false; $('page').hidden = true; }

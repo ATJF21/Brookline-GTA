@@ -18,6 +18,7 @@
 | Clapboard and sidewalk slabs | `clapboard`, `sidewalk` | Drawn for this game by `tools/textures.py` | This project |
 | Sky | `kloofendal_48d_partly_cloudy_puresky` | Poly Haven, Greg Zaal and Jarod Guest | CC0 |
 | Nell: body, skin, hair, clothes | `people/nell.glb` | MakeHuman data (Data Collection AB, Joel Palmius, Jonas Hauquier, and community pack authors), through `ara3d-data` 1.4.0 | CC0 |
+| Peg, Gus and Imani: body, skin, hair, clothes | `people/peg.glb`, `people/gus.glb`, `people/imani.glb` | The same MakeHuman data through `ara3d-data` 1.4.0. They borrow Nell's movements | CC0 |
 | Nell: movement | `people/nell.glb` | Clips from `ara3d` 0.34.0 (Joshua Olatunde), MIT. Some, including Walk and Run, are retargeted from the CMU motion-capture database | MIT; CMU terms below |
 
 CMU terms: free to use, including in products that are sold, but the motion data itself may not be resold.

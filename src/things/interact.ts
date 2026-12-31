@@ -29,7 +29,7 @@ export class Interact {
   get dir() { return this.cam.cam.getWorldDirection(new THREE.Vector3()); }
   private find(): Target | null {
     const p = this.p, eye = this.cam.cam.position, dir = this.dir, head = p.pos.clone().setY(p.pos.y + (p.stance === 'stand' ? 1.35 : p.stance === 'crouch' ? .8 : .4)); let best: Target | null = null, score = .42; if (p.mode !== 'ground') return null;
-    const ray = new RAPIER.Ray(eye, dir), direct = this.T.world.castRay(ray, 6, true, undefined, undefined, p.collider)?.collider.handle, near: Target[] = [...this.T.targets(head, 2.05)]; for (const d of this.doors) { d.at.copy(d['d'].handleAt()); if (d.at.distanceTo(head) < 1.7) near.push(d); }
+    const ray = new RAPIER.Ray(eye, dir), direct = this.T.world.castRay(ray, 6, true, undefined, undefined, p.collider)?.collider.handle, near: Target[] = [...this.T.targets(head, 2.05)]; for (const t of this.people()) if (t.at.distanceTo(head) < 2.1) near.push(t); for (const d of this.doors) { d.at.copy(d['d'].handleAt()); if (d.at.distanceTo(head) < 1.7) near.push(d); }
     for (const t of near) {
       const to = t.at.clone().sub(eye), L = to.length(), off = Math.acos(THREE.MathUtils.clamp(to.dot(dir) / L, -1, 1)), a = Math.max(0, off - Math.atan(t.size / L) * .8), d = t.at.distanceTo(head), s = a + off * .35 + d * .05 - (direct !== undefined && t.own(direct) ? .08 : 0) - (t === this.focus ? .025 : 0); if (s >= score) continue;
       const line = t.at.clone().sub(head), hit = this.T.world.castRay(new RAPIER.Ray(head, line.clone().normalize()), Math.max(0, line.length() - .12), true, undefined, SEE, p.collider, undefined, c => !t.own(c.handle)); if (hit) continue; if (!t.acts().length) continue; score = s; best = t;
@@ -40,7 +40,7 @@ export class Interact {
     const H = this.T.hands, p = this.p; if (p.mode === 'sit') { const L: Act[] = []; if (p.seat?.lie) L.push({ label: 'Sleep until morning', run: () => this.sleep(7) }, { label: 'Sleep until night', run: () => this.sleep(22) }); return L; }
     const L = this.focus?.acts() ?? []; if (H.held && this.place && !this.focus) L.push({ label: `Put ${H.held.name.toLowerCase()} here`, run: () => H.putDown(this.place) }); else if (H.held && this.place) L.push({ label: `Put ${H.held.name.toLowerCase()} here`, run: () => H.putDown(this.place) }); return L;
   }
-  sleep: (hour: number) => void = () => {};
+  sleep: (hour: number) => void = () => {}; /** People can be looked at too. */ people: () => Target[] = () => [];
   /** True while the choice list is open, so the camera holds still. */
   step(dt: number, input: Input) {
     const H = this.T.hands, p = this.p; H.eye.copy(this.cam.cam.position); this.wait = Math.max(0, this.wait - dt); if (!this.open) { this.focus = this.find(); this.place = H.held && p.mode === 'ground' ? H.spot(this.cam.cam.position, this.dir) : null; this.acts = this.actions(); }
@@ -50,6 +50,6 @@ export class Interact {
     else { input.wheel = 0; for (let i = 0; i < 8; i++) if (input.take('Digit' + (i + 1))) H.draw(i); }
     if (H.held && !this.open) { if (input.take('KeyF')) this.T.useAct(H.held)?.run(); if (H.held && input.take('KeyQ')) H.putDown(this.place); if (H.held && input.take('KeyX') && H.held.item!.size === 'pocket') H.pocket(H.held); if (H.held && input.take('Mouse2')) H.throw(); if (input.take('Mouse0')) H.startSwing(); }
   }
-  private do(a: Act) { this.wait = .12; if (this.focus && this.p.mode === 'ground') this.T.act('use', 0); a.run(); }
+  private do(a: Act) { this.wait = .12; if (this.focus && this.p.mode === 'ground' && !this.people().includes(this.focus)) this.T.act('use', 0); a.run(); }
   view(): View | null { if (!this.acts.length) return null; const a = this.acts; return { name: this.focus?.name ?? '', main: a[0].label, more: a.length > 1, at: this.focus?.at ?? this.place, list: this.open ? a.map(x => x.label) : null, pick: this.pick }; }
 }

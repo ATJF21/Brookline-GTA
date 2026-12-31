@@ -20,10 +20,13 @@ That builds the game and opens it. `npm run dev` runs the version being worked o
 | F | Use what you are holding: eat, read, light, play, sweep |
 | Click, right click | Swing it, throw it |
 | Q, X | Put it down, pocket it |
+| With empty hands: click | Punch. Click again in rhythm for a jab, cross, hook. Hold for a haymaker. While running, kick |
+| Right click | Hold to block. Just in time, it turns the blow back. Space and a direction dodges |
+| R, F | Grab somebody, then throw them. Shove. R on somebody lying down drags them |
 | Tab, 1 to 8 | Show pockets, take something out |
-| F3, ` | Frame meter, debug menu: teleport, time of day, make an object |
+| F3, ` | Frame meter, debug menu: teleport, time of day, make an object, see and change how a person feels |
 | Esc | Pause |
 
 The game saves by itself in the browser. Start over, on the first screen, erases it.
 
-Tests: `npm test` (scripted play, objects, and whether every object can be reached), `npm run test:real` (mouse and keyboard), `npm run shots`, `npm run perf`. They need Playwright.
+Tests: `npm test` (scripted play, objects, people and fighting, and whether every object can be reached), `npm run test:real` (mouse and keyboard), `npm run shots`, `npm run perf`. They need Playwright.

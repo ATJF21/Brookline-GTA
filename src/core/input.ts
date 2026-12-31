@@ -1,5 +1,7 @@
+/** What a body listens to: a real keyboard, or somebody's mind. */
+export interface Keys { take(code: string): boolean; held(...c: string[]): boolean; }
 /** Keyboard and mouse. Tests press keys through the same `press` and `release` calls the browser events use. */
-export class Input {
+export class Input implements Keys {
   down = new Set<string>(); private hits = new Set<string>(); look = { x: 0, y: 0 }; wheel = 0; locked = false; active = false;
   private last: { x: number; y: number } | null = null; private edge = { x: 0, y: 0 };
   constructor(private el: HTMLElement) {

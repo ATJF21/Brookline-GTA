@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "reflective_vest",
+   "belt"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.62,
+  "muscle": 0.78,
+  "weight": 0.74,
+  "height": 0.5,
+  "african": 0,
+  "asian": 0.05,
+  "caucasian": 0.95,
+  "skin": "middleage_caucasian_male",
+  "eyes": "brown",
+  "hair": "short04",
+  "hairTint": "#2b2320",
+  "facialHair": "mustache_stubble",
+  "beardColor": "#2b2320",
+  "top": "uniform_shirt_long",
+  "bottom": "cargo_pants",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#33475c",
+    "color2": "#33475c"
+   },
+   "cargo_pants": {
+    "pattern": "solid",
+    "color": "#4a4336",
+    "color2": "#4a4336"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

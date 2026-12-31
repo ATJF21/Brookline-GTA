@@ -49,7 +49,11 @@
     "color": "#4a5238",
     "color2": "#2e3324"
    }
-  }
+  },
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false
  },
  {
   "animations": [

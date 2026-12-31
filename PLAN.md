@@ -60,7 +60,8 @@ static geometry per material. Resolution scales down by itself when a machine fa
 1. **One house, one street, movement, climbing, camera.** Done when you can walk down the street, climb onto the roof, drop
    off, and go in through the front door, with no clipping or camera problems.
 2. **Interaction system.** The house gets its furniture, and every object in it works. Changes persist.
-3. **Melee and ragdolls,** with three people.
+3. **Melee and ragdolls,** with three people: Peg Halloran, Gus Tavares, Imani Brooks. Everybody, the player included, runs the same body,
+   the same blows and the same falls (`src/people/fighter.ts`). A person is a data record plus a mind that presses the same keys.
 4. **Break-ins, noise, witnesses, police.**
 5. **Schedules, memory, dialogue** for about 20 named adults. Voice-recording page.
 6. **The rest of Coolidge Corner:** vehicles, trolleys, the overnight ban, weather, turkeys.
@@ -80,7 +81,7 @@ The debug menu grows with each milestone (teleport first; spawn, time, weather, 
 ## Stable versions
 
 Each milestone is published as its own frozen page and is never updated afterwards. The next milestone gets a new page.
-Work in progress never touches a version that Alex may be playing.
+Work in progress never touches a version somebody may be playing.
 
 ## Real places
 

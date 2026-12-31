@@ -1,0 +1,51 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "watch"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.47,
+  "muscle": 0.7,
+  "weight": 0.4,
+  "height": 0.56,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "young_african_female",
+  "eyes": "brown",
+  "hair": "elvs_double_mh_braid",
+  "hairTint": "#2a1d18",
+  "top": "techwear_jacket",
+  "bottom": "techwear_pants",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "techwear_jacket": {
+    "pattern": "solid",
+    "color": "#1f6f78",
+    "color2": "#16484e"
+   },
+   "techwear_pants": {
+    "pattern": "solid",
+    "color": "#23252b",
+    "color2": "#23252b"
+   },
+   "sneakers": {
+    "pattern": "workwear",
+    "color": "#c8552f",
+    "color2": "#e8e2d4"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]
