@@ -50,7 +50,9 @@ export class Fighter {
     if (r === 'turned') { this.stagger('hitF', .55, dir.clone().multiplyScalar(-2)); this.poise -= 25; }
   }
   // ---- taking
+  /** Places where nobody can be hurt, or hurt anybody. */ static peace: (p: THREE.Vector3) => boolean = () => false;
   take(h: Hurt): Outcome {
+    if (Fighter.peace(this.body.pos) || h.from && Fighter.peace(h.from.body.pos)) return 'miss';
     const b = this.body, dir = h.dir; this.calm = 0; if (this.dodge > .12) { this.suffered(h, 'miss'); return 'miss'; }
     if (this.rag) { this.rag.shove(dir.clone().multiplyScalar(h.push * .55).setY((h.up ?? .4) * .6), h.at ?? 'chest'); this.lose(h.hurt * .8); if (h.sound) audio.play(h.sound, this.chest, .8); this.out = Math.max(this.out, this.cold ? 0 : 1.2); this.suffered(h, 'hit'); return 'hit'; }
     if (this.down) { this.lose(h.hurt); this.suffered(h, 'hit'); return 'hit'; }

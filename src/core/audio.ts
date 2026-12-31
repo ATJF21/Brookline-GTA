@@ -61,6 +61,14 @@ export class Audio {
       case 'starter': for (let i = 0; i < 6; i++) T(i * .1, .08, 95, .4, 'sawtooth', 70); break;
       case 'gobble': for (let i = 0; i < 11; i++) T(i * .055, .05, 620 + Math.sin(i * 1.7) * 160 - i * 14, .22, 'sawtooth', 360); H(0, .6, 1500, 2, .07); break;
       case 'scrape': H(0, .8, 1500, .7, .5, 'bandpass', 800); T(0, .7, 140, .12, 'sawtooth', 120); break;
+      case 'splash': H(0, .5, 700, .6, .9, 'lowpass', 220); H(.04, .8, 2600, .7, .35, 'bandpass', 1200); for (let i = 0; i < 6; i++) T(.1 + Math.random() * .5, .06, 500 + Math.random() * 700, .06, 'sine', 900 + Math.random() * 500); break;
+      case 'wade': H(0, .3, 900, .8, .22, 'bandpass', 500); T(.05, .07, 420, .05, 'sine', 700); break;
+      case 'schoolbell': for (let i = 0; i < 26; i++) for (const [f, k] of [[1240, .22], [2480, .1], [3310, .06]]) T(i * .062, .07, f / r, k, 'triangle'); break;
+      case 'buzzer': T(0, .9, 220 / r, .3, 'sawtooth', 220 / r); T(0, .9, 277 / r, .2, 'sawtooth', 277 / r); break;
+      case 'swish': H(0, .22, 2600, .8, .3, 'bandpass', 1300); break;
+      case 'bounce': T(0, .1, 150, .5, 'sine', 80); H(0, .03, 900, .8, .2); break;
+      case 'tune': for (const [i, n] of TUNES[Math.floor(Math.random() * TUNES.length)].entries()) if (n) this.tone(g, t + i * .27, 1.1, 261.63 * 2 ** ((n - 1) / 12), .22, 'triangle'); break;
+      case 'note': { const n = [0, 2, 4, 5, 7, 9, 11, 12][Math.floor(Math.random() * 8)]; this.tone(g, t, 1.6, 261.63 * 2 ** (n / 12), .28, 'triangle'); this.tone(g, t, .9, 523.25 * 2 ** (n / 12), .07, 'sine'); break; }
       case 'coin': T(0, .18, 1900, .16); T(.07, .3, 2550, .18); break;
     }
   }
@@ -81,5 +89,7 @@ export class Audio {
     return { stop: () => { clearInterval(timer); this.loops.delete(e); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => { for (const n of live) n.stop(); g.disconnect(); }, 250); }, move: q => { e.p.copy(q); }, set: (r, v2) => { e.v = v2; tune(r); } };
   }
 }
-export type Sound = 'step' | 'knock' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk' | 'crash' | 'horn' | 'gong' | 'chime' | 'starter' | 'gobble' | 'scrape';
+/** Two little pieces made up for this game: steps above middle C, with 0 for a rest. */
+const TUNES = [[5, 8, 13, 12, 8, 0, 5, 8, 10, 8, 5, 0, 1, 5, 8, 6, 5, 3, 1], [13, 0, 12, 13, 15, 13, 8, 0, 10, 0, 8, 6, 5, 6, 8, 0, 1]];
+export type Sound = 'splash' | 'wade' | 'schoolbell' | 'buzzer' | 'swish' | 'bounce' | 'tune' | 'note' | 'step' | 'knock' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk' | 'crash' | 'horn' | 'gong' | 'chime' | 'starter' | 'gobble' | 'scrape';
 export const audio = new Audio();

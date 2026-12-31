@@ -7,7 +7,7 @@ export interface DoorSpec { id: string; axis: 'x' | 'z'; wall: number; at: numbe
 const T = 0.045, OPEN = 1.65, SPEED = 3.4;
 /** A hinged door. It swings, stops against people instead of passing through them, and stays how you leave it. */
 export class Door {
-  group = new THREE.Group(); body: RAPIER.RigidBody; collider: RAPIER.Collider; angle = 0; target = 0; prev = 0; blocked = false; locked: boolean; broken = false; forced = false; private glass: THREE.Mesh | null = null;
+  group = new THREE.Group(); body: RAPIER.RigidBody; collider: RAPIER.Collider; angle = 0; target = 0; prev = 0; blocked = false; locked: boolean; broken = false; forced = false; /** Why nobody gets in just now, whatever tools they have. */ barred = ''; private glass: THREE.Mesh | null = null;
   readonly centre: THREE.Vector3; private hinge: THREE.Vector3; private base: number; private half: THREE.Vector3;
   constructor(b: Builder, public spec: DoorSpec) {
     this.locked = !!spec.locked; const s = spec, L = s.w - .012, H = s.y1 - s.y0 - .015, h = s.at + s.hinge * (s.w / 2 - .006);
