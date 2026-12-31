@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadBytes } from '../core/bytes';
 import type { Player } from './player';
 import { R } from './probe';
 
@@ -15,7 +16,7 @@ export class Avatar {
   private w = {} as Record<Clip, number>; private lift = {} as Partial<Record<Clip, number[]>>; private phase = 0; private crawl = 0; private crawlPhase = 0; private breath = 0; private poleT = 0; private visY = 0; private hand = 0; private stride = { walk: 1.4, run: 4, crouchWalk: 1.2 };
   meshes: THREE.Mesh[] = []; private lean = 0;
   static async load(url: string) {
-    const g = await new GLTFLoader().loadAsync(url), s = new Avatar(); s.root.add(g.scene);
+    const g = await new GLTFLoader().parseAsync(await loadBytes(url), ''), s = new Avatar(); s.root.add(g.scene);
     g.scene.traverse(o => {
       if ((o as THREE.Bone).isBone) s.bones.set(o.name, o as THREE.Bone);
       const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; s.meshes.push(m);

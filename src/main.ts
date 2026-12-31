@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadBytes } from './core/bytes';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { createPhysics } from './core/physics';
 import { Input } from './core/input';
@@ -22,7 +23,7 @@ export const PLACES: Record<string, [string, number, number, number, number]> = 
 async function boot() {
   const hud = new Hud(), canvas = document.querySelector('canvas')!, scene = new THREE.Scene(), physics = await createPhysics(), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.25; renderer.info.autoReset = false;
-  hud.loading('Sky', .1); const sky = await new HDRLoader().loadAsync('./sky/kloofendal_48d_partly_cloudy_puresky.hdr'); sky.mapping = THREE.EquirectangularReflectionMapping; scene.background = sky; scene.environment = sky; scene.backgroundRotation.y = scene.environmentRotation.y = 2.2; scene.environmentIntensity = .75; scene.backgroundIntensity = .9; scene.fog = new THREE.Fog(0xb9c6d2, 60, 260);
+  hud.loading('Sky', .1); const sky = new HDRLoader().createDataTexture(await loadBytes('./sky/kloofendal_48d_partly_cloudy_puresky.hdr')); sky.mapping = THREE.EquirectangularReflectionMapping; scene.background = sky; scene.environment = sky; scene.backgroundRotation.y = scene.environmentRotation.y = 2.2; scene.environmentIntensity = .75; scene.backgroundIntensity = .9; scene.fog = new THREE.Fog(0xb9c6d2, 60, 260);
   hud.loading('Larkin Street', .35); const b = new Builder(physics, scene), doors: Door[] = []; buildStreet(b); buildHouse(b, HOUSE, YARD, doors); const stats = b.finish(); scatterLeaves(scene);
   // Late-autumn sun from the south-west. One shadow map covers the whole block.
   const sun = new THREE.DirectionalLight(0xffe2bd, 4.2); sun.position.set(-34, 40, 48).add(new THREE.Vector3(0, 0, -14)); sun.target.position.set(0, 0, -14); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 32, bottom: -30, near: 5, far: 130 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
