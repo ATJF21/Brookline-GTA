@@ -1,0 +1,46 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "utility_belt"
+  ],
+  "jacket": "none",
+  "gender": 0,
+  "age": 0.64,
+  "muscle": 0.6,
+  "weight": 0.58,
+  "height": 0.55,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "middleage_caucasian_female",
+  "eyes": "green",
+  "hair": "short04",
+  "hairTint": "#8a5a3a",
+  "top": "uniform_shirt_long",
+  "bottom": "uniform_trousers",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#3f4a45",
+    "color2": "#c0a85a"
+   },
+   "uniform_trousers": {
+    "pattern": "solid",
+    "color": "#23282c",
+    "color2": "#23282c"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

@@ -25,6 +25,8 @@ export class Fx {
   sweep(at: THREE.Vector3, r: number) { const n = this.bits.length; this.bits = this.bits.filter(b => b.live || b.p.distanceTo(at) > r); this.sites = this.sites.filter(s => Math.hypot(s.p[0] - at.x, s.p[2] - at.z) > r + .3 || Math.abs(s.p[1] - at.y) > 2.5); this.dirty = true; return n - this.bits.length; }
   clear() { this.bits = []; this.sites = []; this.dirty = true; }
   steam(at: THREE.Vector3) { const m = new THREE.Sprite(this.puff.clone()); m.position.copy(at); m.scale.setScalar(.05); this.scene.add(m); this.puffs.push({ m, t: 0, v: .3 + Math.random() * .2 }); }
+  /** A little red in the air. */
+  mist(at: THREE.Vector3, d: THREE.Vector3) { for (let i = 0; i < 3; i++) { const k = this.puff.clone(); k.color.set(0x7a1512); k.opacity = .55; const m = new THREE.Sprite(k); m.position.copy(at).addScaledVector(d, .05 + i * .09); m.scale.setScalar(.06); this.scene.add(m); this.puffs.push({ m, t: .9 + i * .12, v: -.35 }); } }
   step(dt: number) {
     for (const b of this.bits) if (b.live) { b.v.y -= 9.8 * dt; b.p.addScaledVector(b.v, dt); b.r.x += b.w.x * dt; b.r.y += b.w.y * dt; b.r.z += b.w.z * dt; if (b.p.y <= b.floor && b.v.y < 0) { if (b.v.y < -1.2) { b.p.y = b.floor; b.v.y *= -.22; b.v.x *= .4; b.v.z *= .4; b.w.multiplyScalar(.4); } else this.rest(b); } this.dirty = true; }
     this.puffs = this.puffs.filter(p => { p.t += dt; p.m.position.y += p.v * dt; p.m.scale.setScalar(.05 + p.t * .16); (p.m.material as THREE.SpriteMaterial).opacity = .3 * Math.max(0, 1 - p.t / 1.6); if (p.t < 1.6) return true; this.scene.remove(p.m); (p.m.material as THREE.Material).dispose(); return false; });

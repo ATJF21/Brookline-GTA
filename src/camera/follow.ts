@@ -12,17 +12,17 @@ const along = (k: { t: number; p: THREE.Vector3 }[], t: number) => { let i = 0; 
  * usually eased closer before a wall arrives; it only moves in at once when it would otherwise be inside something.
  */
 export class FollowCamera {
-  yaw = 0; pitch = .16; dist = 3; readonly cam: THREE.PerspectiveCamera; private y = 0; private eye = 1.5; private shoulder = .4; private idle = 9; sensitivity = .0023; invertY = false; private ball = new RAPIER.Ball(.16);
+  yaw = 0; pitch = .16; dist = 3; readonly cam: THREE.PerspectiveCamera; /** Looking down a gun: 0 to 1. */ zoom = 0; /** Chosen in the settings. */ fov = 62; private y = 0; private eye = 1.5; private shoulder = .4; private idle = 9; sensitivity = .0023; invertY = false; private ball = new RAPIER.Ball(.16);
   head = new THREE.Vector3(); private init = false; private swing = false; private want = 2.9; private duck = 0;
   /** Somebody she is talking to: stand so that both faces show, unless the mouse says otherwise. */ mate: THREE.Vector3 | null = null;
   /** Riding in something: watch it from behind and above, and drift round to follow where it goes. */ ride: { at: THREE.Vector3; yaw: number; speed: number; far: number; up: number } | null = null; private lift = 0;
   constructor(private world: RAPIER.World) { this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); }
   reset(yaw: number) { this.yaw = yaw; this.pitch = .16; this.init = false; }
-  look(input: Input, dt: number) { const l = input.takeLook(dt); this.yaw = wrap(this.yaw - l.x * this.sensitivity); this.pitch = THREE.MathUtils.clamp(this.pitch + l.y * this.sensitivity * (this.invertY ? -1 : 1), -1.15, 1.3); this.idle = l.x || l.y ? 0 : this.idle + dt; }
+  look(input: Input, dt: number) { const l = input.takeLook(dt); const s = this.sensitivity * (1 - .45 * this.zoom); this.yaw = wrap(this.yaw - l.x * s); this.pitch = THREE.MathUtils.clamp(this.pitch + l.y * s * (this.invertY ? -1 : 1), -1.15, 1.3); this.idle = l.x || l.y ? 0 : this.idle + dt; }
   private sweep(from: THREE.Vector3, to: THREE.Vector3, self: RAPIER.Collider, g = CAMERA) { const d = to.clone().sub(from), L = d.length(); if (L < 1e-4) return 0; d.divideScalar(L); const h = this.world.castShape(from, Q0, d, this.ball, .0, L, true, undefined, g, self); return h ? Math.max(0, h.time_of_impact - .02) : L; }
   private follow(r: NonNullable<FollowCamera['ride']>, p: Player, dt: number) {
     const e = (k: number) => 1 - Math.exp(-k * dt); if (this.idle > 1.1 && Math.abs(r.speed) > 1.5) { const off = wrap((r.speed < -1.5 ? r.yaw + Math.PI : r.yaw) - this.yaw); this.yaw = wrap(this.yaw + off * e(Math.min(3.2, .8 + Math.abs(r.speed) * .16))); this.pitch += (.2 - this.pitch) * e(1.4); } this.pitch = Math.max(-.12, this.pitch);
-    this.lift += (r.up - this.lift) * e(6); this.head.set(r.at.x, r.at.y + this.lift, r.at.z); this.y = r.at.y; const cp = Math.cos(this.pitch), back = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp), far = r.far + Math.min(1.6, Math.abs(r.speed) * .07), free = this.sweep(this.head, this.head.clone().addScaledVector(back, far), p.collider); this.dist = free < this.dist ? free : this.dist + (free - this.dist) * e(3); this.cam.position.copy(this.head).addScaledVector(back, this.dist); this.cam.rotation.set(-this.pitch, this.yaw + Math.PI, 0, 'YXZ'); const fov = 62 + Math.min(12, Math.abs(r.speed) * .45); if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(3); this.cam.updateProjectionMatrix(); } return 1;
+    this.lift += (r.up - this.lift) * e(6); this.head.set(r.at.x, r.at.y + this.lift, r.at.z); this.y = r.at.y; const cp = Math.cos(this.pitch), back = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp), far = r.far + Math.min(1.6, Math.abs(r.speed) * .07), free = this.sweep(this.head, this.head.clone().addScaledVector(back, far), p.collider); this.dist = free < this.dist ? free : this.dist + (free - this.dist) * e(3); this.cam.position.copy(this.head).addScaledVector(back, this.dist); this.cam.rotation.set(-this.pitch, this.yaw + Math.PI, 0, 'YXZ'); const fov = this.fov + Math.min(12, Math.abs(r.speed) * .45); if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(3); this.cam.updateProjectionMatrix(); } return 1;
   }
   update(p: Player, alpha: number, dt: number) {
     if (this.ride) return this.follow(this.ride, p, dt); this.lift = 1.5;
@@ -36,9 +36,9 @@ export class FollowCamera {
     const cp = Math.cos(this.pitch), back = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp), right = new THREE.Vector3(-Math.cos(this.yaw), 0, Math.sin(this.yaw));
     // One slanted line from the head to over the shoulder: through a doorway it starts in the middle of the opening, so the frame
     // does not catch it. If the shoulder side is blocked and straight back is clearer, the camera slides in behind the head.
-    this.want += ((p.stance === 'stand' ? (p.fists ? 3.2 : this.mate ? 2.2 : 2.9) : 2.4) - this.want) * e(6); const want = this.want, end = (o: number) => this.head.clone().addScaledVector(right, o).addScaledVector(back, want), far = (o: number) => this.sweep(this.head, end(o), p.collider) / Math.hypot(o, want) * want;
-    let best = 0, goal = 0; for (const o of p.fists || this.mate ? [.8, .45, .2, 0] : [.45, .3, .15, 0]) { const f = far(o); if (f > best * 1.12 + .05) { best = f; goal = o; } }
-    this.shoulder += (goal - this.shoulder) * e(goal < this.shoulder ? 12 : 2.5);
+    this.want += ((this.zoom ? 1.35 : p.stance === 'stand' ? (p.fists ? 3.2 : this.mate ? 2.2 : 2.9) : 2.4) - this.want) * e(this.zoom ? 12 : 6); const want = this.want, end = (o: number) => this.head.clone().addScaledVector(right, o).addScaledVector(back, want), far = (o: number) => this.sweep(this.head, end(o), p.collider) / Math.hypot(o, want) * want;
+    let best = 0, goal = 0; for (const o of this.zoom ? [.52, .34, .16, 0] : p.fists || this.mate ? [.8, .45, .2, 0] : [.45, .3, .15, 0]) { const f = far(o); if (f > best * 1.12 + .05) { best = f; goal = o; } }
+    this.shoulder += (goal - this.shoulder) * e(goal < this.shoulder ? 12 : this.zoom ? 9 : 2.5);
     // Jumping under a lintel: keep the view a little lower than her head, instead of being pushed up against it.
     { let low = 0; if (p.mode === 'air' || this.duck > .01) { const h = this.head.y, need = Math.min(this.dist, 2.6) - .25; for (const d of [0, .12, .24, .36, .5, .64]) { this.head.y = h - d; if (this.sweep(this.head, end(this.shoulder), p.collider) >= need) { low = d; break; } } this.head.y = h; } this.duck += (low - this.duck) * e(low > this.duck ? 90 : 6); if (this.duck > .001) this.head.y -= this.duck; }
     const line = end(this.shoulder).sub(this.head), L = line.length(); line.divideScalar(L); const solid = this.sweep(this.head, end(this.shoulder), p.collider);
@@ -55,7 +55,7 @@ export class FollowCamera {
     }
     this.dist = Math.min(solid, this.dist + Math.max(-11 * dt, (ease - this.dist) * e(ease < this.dist ? 14 : 4.5)));
     this.cam.position.copy(this.head).addScaledVector(line, this.dist); this.cam.rotation.set(-this.pitch, this.yaw + Math.PI, 0, 'YXZ');
-    const fov = 62 + THREE.MathUtils.clamp((p.speed - 3) * 2.2, 0, 6); if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(4); this.cam.updateProjectionMatrix(); }
+    const fov = this.fov + THREE.MathUtils.clamp((p.speed - 3) * 2.2, 0, 6) - this.zoom * 17; if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(this.zoom ? 12 : 4); this.cam.updateProjectionMatrix(); }
     /** How much of the player to draw: fades out when the lens is pushed right up to them. */
     const near = this.cam.position.distanceTo(new THREE.Vector3(at.x, Math.min(this.cam.position.y, at.y + 1.55), at.z)); return THREE.MathUtils.clamp((near - .42) / .45, 0, 1);
   }

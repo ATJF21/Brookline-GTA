@@ -9,6 +9,7 @@ import type { Lookouts } from '../law/lookouts';
 import { BAND, type Pick } from '../law/pick';
 import { Officer } from '../law/police';
 import { Outfit } from '../player/wardrobe';
+import type { Guns } from '../people/guns';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, key = (x: string, t: string) => `<span><kbd>${x}</kbd>${t}</span>`;
 export class Hud {
   paused = true; private cache = new Map<string, string>(); private statsOn = false; private timer = 0; private n = 0; private locked = false; private v = new THREE.Vector3(); reading = false; photoSoon = false; private snap = 0; onPause: () => void = () => {};
@@ -38,7 +39,7 @@ export class Hud {
   frame(p: Player, v: View | null, H: Hands, use: string | null, cam: THREE.Camera, clock: string, hour: number) {
     let s: string | null = null; if (p.mode === 'hang' || p.mode === 'pole') s = this.climb(p.mode); else if (v?.list) s = `<b>${v.name}</b>` + v.list.map((l, i) => `<div class="pick${i === v.pick ? ' on' : ''}">${i + 1}&ensp;${l}</div>`).join(''); else if (v) s = (v.name ? `<b>${v.name}</b>` : '') + `<div class="row">${key('E', v.main)}${v.more ? '<span style="opacity:.75">hold for more</span>' : ''}${p.mode === 'sit' ? key('W', 'Get up') : ''}</div>`; else if (p.mode === 'sit') s = `<div class="row">${key('W', this.hidden ? 'Climb out' : 'Get up')}</div>`; this.put('prompt', this.reading ? null : s);
     const d = $('dot'); if (v?.at && !v.list && p.mode === 'ground') { this.v.copy(v.at).project(cam); d.hidden = this.v.z > 1; d.style.transform = `translate(${((this.v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - this.v.y) / 2 * innerHeight).toFixed(1)}px)`; } else d.hidden = true;
-    const h = H.held, big = h?.item?.size === 'big'; this.put('held', h ? `<b>${h.name}</b>${use ? key('F', use) : ''}${big ? '' : key('Click', 'Swing')}${key('Right click', 'Throw')}${key('Q', 'Put down')}${h.item!.size === 'pocket' ? key('X', 'Pocket') : ''}` : null);
+    const h = H.held, big = h?.item?.size === 'big'; this.put('held', h?.item?.gun ? `<b>${h.name}</b><div class="ammo"><b>${h.left}</b> / ${this.spare}</div>${key('Right click', 'Aim')}${key('Click', 'Fire')}${key('R', 'Reload')}${h.item!.size === 'pocket' ? key('X', 'Pocket') : key('Q', 'Put down')}` : h ? `<b>${h.name}</b>${use ? key('F', use) : ''}${big ? '' : key('Click', 'Swing')}${key('Right click', 'Throw')}${key('Q', 'Put down')}${h.item!.size === 'pocket' ? key('X', 'Pocket') : ''}` : null);
     this.put('pockets', $('pockets').dataset.open ? `<b>Pockets</b> &ensp; $${H.cash}<ol>${H.pockets.map((i, n) => `<li>${key(String(n + 1), i.name)}</li>`).join('') || '<li>Empty</li>'}</ol>${this.worn}${this.folks()}` : null); if (this.cache.get('clock') !== clock) { this.cache.set('clock', clock); $('clock').textContent = `${clock}${H.cash ? `   $${H.cash}` : ''}`; } if (this.debugOpen && document.activeElement !== $('time')) { $<HTMLInputElement>('time').value = String(hour); } if (this.debugOpen) { $('hour').textContent = clock; this.today(); }
     const st = $('stam'); st.hidden = p.stamina > .995; if (!st.hidden) { (st.firstElementChild as HTMLElement).style.width = p.stamina * 100 + '%'; st.style.opacity = p.tired ? '.5' : '1'; }
   }
@@ -50,6 +51,9 @@ export class Hud {
     this.put('moves', this.keys ? this.keys.map(k => key(k[0], k[1])).join('') : f.heldBy ? key('Space', 'Break free') : f.holds ? (f.drags ? key('W A S D', 'Drag') + key('R', 'Heave') + key('Q', 'Let go') : key('Click', 'Hit') + key('R', 'Throw') + key('F', 'Shove away') + key('Q', 'Let go')) : f.guard ? key('Space', 'Dodge') : this.hint > 0 && P.idle && !f.down ? key('Click', 'Punch. Hold to hit hard') + key('Right click', 'Hold to block') + key('R', 'Grab') + key('F', 'Shove') : null);
     if (this.crowd && this.debugOpen) { const q = this.crowd.people.find(p => p.id === $<HTMLSelectElement>('who').value)!; $('mood').textContent = `${q.mood}, health ${q.f.health.toFixed(0)} of ${q.f.max}, anger ${(q.anger * 100).toFixed(0)}, fear ${(q.fear * 100).toFixed(0)}. ${q.heart.opinion[0].toUpperCase() + q.heart.opinion.slice(1)} (${q.heart.like.toFixed(0)}). Remembers ${q.heart.memories.length ? q.heart.memories.map(m => `${m.what} ${m.who}${m.from ? ' from ' + m.from : ''}`).join(', ') : 'nothing'}.`; if (document.activeElement !== $('likes')) $<HTMLInputElement>('likes').value = String(q.heart.like); }
   }
+  private spare = 0;
+  /** The cross in the middle, and what is wrong with you. */
+  gun(g: Guns) { this.spare = g.spare; const c = $('cross'), on = g.up > .5 && !!g.spec; if (c.hidden === on) c.hidden = !on; if (on) c.className = g.target ? 'on' : ''; const f = g['people'].player; this.put('wounds', f.dead ? null : [f.bleed > 0 ? 'Bleeding' : '', f.hurtLeg > 0 ? 'Bad leg' : '', f.hurtArm > 0 ? 'Bad arm' : ''].filter(Boolean).join(', ') || null); }
   /** The conversation. */
   talk(P: People) {
     const T = P.talk; this.known = P; if (!T.on) { this.put('talk', null); return; }

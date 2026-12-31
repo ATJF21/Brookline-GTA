@@ -6,6 +6,9 @@ import type { PersonSpec } from '../data/people';
 import type { Avatar } from '../player/avatar';
 import { Person, type Neighbours } from '../people/person';
 import type { Law } from './law';
+import { Fighter, type Hurt, type Outcome } from '../people/fighter';
+import { POLICE_FIRE } from '../data/guns';
+/** Who comes instead. */ const RELIEF = ['Dana Whitlock', 'Teo Marsh', 'Ruth Abelard', 'Colm Reardon', 'Ines Vega', 'Paul Sung', 'Gail Norcross', 'Amir Haddad'];
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** The ends of the block, where the police walk in from and back out to. */
@@ -17,10 +20,21 @@ const spec = (o: OfficerSpec): PersonSpec => ({ ...o, age: 40, job: 'Police offi
 export class Officer extends Person {
   job: 'off' | 'going' | 'searching' | 'chasing' | 'arresting' | 'leaving' = 'off'; /** 0 to 1 while somebody is being arrested. */ cuffs = 0; sees = false; private notice = 0; private look = 0; private goal2: THREE.Vector3 | null = null; private pause = 0; private radius = 4; private exit = V(); private yell = 0; private from = 0; private lately = 9; private swing = 0; /** Seconds before another try, after somebody tears loose. */ private cool = 0;
   constructor(o: OfficerSpec, av: Avatar, world: RAPIER.World, N: Neighbours) { super(spec(o), av, world, N); this.duty = true; this.met = true; this.name = o.name; this.leaveNow(); }
+  private trigger = 0; private burst = 0; private yelled = false; /** Their pistol is somewhere on the ground. */ private dropped = false; private static names = 0;
+  /** This one died: next time it is somebody else. */
+  replace() { this.f.name = this.name = 'Officer ' + RELIEF[Officer.names++ % RELIEF.length]; (this.spec as { name: string }).name = this.name; this.leaveNow(); }
+  /** Gun out, and used, once it has come to that. Returns true while standing still to do it. */
+  private guns(dt: number): boolean {
+    const L = this.law, P = this.N.player, f = this.f, b = this.body, d = f.dist(P); if (this.sees && L.gunOut() && !L.armed) { L.armed = true; if (!L.level) L.commit('gunman', P.chest); }
+    const go = !this.dropped && (L.armed || L.level >= POLICE_FIRE.level + 1) && L.level > 0 && this.sees && !P.down && !P.heldBy && d > (L.gunOut() ? 1.6 : POLICE_FIRE.near) && d < POLICE_FIRE.far && b.mode === 'ground' && !Fighter.peace(P.body.pos) && !Fighter.peace(b.pos); if (!go) { if (this.aimAt && (this.trigger -= dt) < -1.2) { this.aimAt = null; this.carry(null); } return false; }
+    if (!this.aimAt) { this.carry('pistol'); audio.play('cock', b.pos, .8); this.trigger = 1.5; this.burst = 0; if (!this.yelled) { this.yelled = true; this.say('drop', true); this.trigger = 2.3; } } this.aimAt = P.chest; f.square(f.bearing(P), .3); f.guard = false; b.fists = false;
+    if (this.burst < 0) { this.burst += dt; return false; } if ((this.trigger -= dt) <= 0) { this.N.shoot(this, this.aimAt.clone()); this.trigger = POLICE_FIRE.wait[0] * .55 + this.N.rnd() * POLICE_FIRE.wait[1] * .5; if (++this.burst >= 3) { this.burst = -1.6; this.trigger = .5; } } return d < 14 || this.burst > 0;
+  }
+  protected hurt(h: Hurt, o: Outcome) { if (this.carried && o === 'down') { this.dropped = true; this.aimAt = null; } super.hurt(h, o); }
   private get law() { return this.N.town.law; }
   get mood(): string { return this.away ? 'not here' : this.f.down || this.f.heldBy || this.state === 'fighting' ? super.mood : this.job; }
   acts() { return this.away || this.job === 'chasing' || this.job === 'arresting' ? [] : super.acts(); }
-  leaveNow() { this.away = true; this.job = 'off'; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.cuffs = 0; }
+  leaveNow() { this.away = true; this.carry(null); this.aimAt = null; this.dropped = this.yelled = false; this.deadFor = 0; this.job = 'off'; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.cuffs = 0; }
   arrive(at: [number, number]) { this.away = false; this.f.health = this.f.max; this.f.place(at[0], .2, at[1], at[0] < 0 ? Math.PI / 2 : -Math.PI / 2); this.job = 'going'; this.notice = 0; this.radius = 4; this.goal2 = null; this.anger = this.fear = 0; this.state = 'walking'; this.foe = null; audio.by = this.id; audio.play('squawk', this.body.pos, .9); audio.by = ''; this.say('arrive', true); }
   private perceive(dt: number) {
     const L = this.law, P = this.N.player, b = this.body, eye = V(b.pos.x, b.pos.y + 1.6, b.pos.z), v = L.sight(eye, b.yaw, 1.1), wanted = L.known || L.place === 'trespass' || (L.place === 'prowl' && this.N.town.law.night) || this.job === 'chasing', rate = wanted ? 2.6 : P.dist(this.f) < 5 ? .5 : .1; if (v > 0) this.notice = Math.min(1.4, this.notice + (.12 + v) * rate * dt); else this.notice = Math.max(0, this.notice - dt * .35); this.sees = v > 0 && this.notice >= 1; if (v > 0) L.seen = Math.max(L.seen, Math.min(1, this.notice)); if (this.sees) L.spot();
@@ -32,6 +46,7 @@ export class Officer extends Person {
     this.cool = Math.max(0, this.cool - dt); if (f.holds === P) return this.arrest(dt); if (this.cuffs > 0) this.cool = 1.9; this.cuffs = 0;
     // Knocked down, or worn out on the ground: that is an arrest too.
     if ((this.sees || this.lately < 2) && (P.down || P.cold)) { this.job = 'chasing'; this.state = 'walking'; if (P.rag && this.travel(P.body.pos, true, 1)) { f.square(f.bearing(P), .3); this.swing += dt; if (this.swing > (P.cold ? 1 : 2)) { this.swing = 0; this.N.arrested(this); } } return true; } this.swing = 0;
+    if (this.guns(dt)) { if (this.state === 'fighting') this.state = 'walking'; this.job = 'chasing'; return true; }
     if (this.state === 'fighting') { if (this.lately > 4) { this.state = 'walking'; this.foe = null; f.aim = null; } else { if (f.dist(P) < 1.35 && f.ready && !f.busy && !P.guard && !P.busy && this.N.rnd() < dt * 1.3) this.take(); return false; } }
     if (this.state === 'fleeing' || this.state === 'wary' || this.state === 'watching') this.state = 'walking'; if (this.state === 'talking') return false;
     if (this.sees || (this.job === 'chasing' && this.lately < 1.6)) {
@@ -64,7 +79,7 @@ export class Dispatch {
   /** On wheels: leave it to the cars. */ rolling: () => boolean = () => false;
   report(was: number) { if (!was) { this.wait = 9; this.sent = 0; } }
   step(dt: number) {
-    const L = this.law, here = this.officers.filter(o => !o.away); L.onScene = here.filter(o => o.job !== 'leaving').length; if (!L.level || this.rolling()) return; this.wait -= dt; if (this.wait > 0 || L.onScene >= HUNT[L.level].men) return; const o = here.find(o => o.job === 'leaving') ?? this.officers.find(o => o.away); if (!o) return; if (!o.away) { o.job = 'going'; this.wait = 5; return; }
+    const L = this.law, here = this.officers.filter(o => !o.away && !o.f.dead); L.onScene = here.filter(o => o.job !== 'leaving').length; if (!L.level || this.rolling()) return; this.wait -= dt; if (this.wait > 0 || L.onScene >= HUNT[L.level].men) return; const o = here.find(o => o.job === 'leaving' && !o.f.down) ?? this.officers.find(o => o.away); if (!o) return; if (!o.away) { o.job = 'going'; this.wait = 5; return; }
     const P = this.N.player.body.pos, ends = ways(this.N, P).map(e => ({ e, d: Math.hypot(e[0] - P.x, e[1] - P.z), hid: !this.looking(V(e[0], 1.2, e[1])) })).filter(x => x.d > 14 && (x.hid || x.d > 40)).sort((a, b) => +b.hid - +a.hid || a.d - b.d); const pick = ends[this.sent % Math.max(1, Math.min(2, ends.length))]; if (!pick) { this.wait = .5; return; } o.arrive(pick.e); this.sent++; this.wait = 5;
   }
   clear() { for (const o of this.officers) o.leaveNow(); this.wait = 0; }

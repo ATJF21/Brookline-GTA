@@ -80,7 +80,8 @@ export class Avatar {
   quiet() { if (this.play) this.extra[this.play.k].weight = 0; this.play = null; }
   /** Forget any fall or half-finished move, as when somebody is put somewhere new. */
   /** Where both hands go when they are busy with something. */ tool: [THREE.Vector3, THREE.Vector3] | null = null;
-  reset() { this.quiet(); this.was = null; this.limp = null; this.clutch = null; this.tool = null; this.shield = false; }
+  /** Holding a gun up: which way it points. */ grasp: { dir: THREE.Vector3; long: boolean } | null = null; private firm = 0;
+  reset() { this.grasp = null; this.quiet(); this.was = null; this.limp = null; this.clutch = null; this.tool = null; this.shield = false; }
   /** The body has gone limp: from here the ragdoll poses it. */
   drop(l: Limp) { this.quiet(); this.was = null; this.limp = l; }
   /** Take the body back from the ragdoll, easing out of the pose it was left in. */
@@ -125,7 +126,7 @@ export class Avatar {
     if (this.was) { const r = this.was; r.t += dt; if (r.t >= r.len) this.was = null; else { const k = 1 - r.t / r.len, w = k * k * (3 - 2 * k); for (const [n, b] of this.bones) b.quaternion.slerp(r.q.get(n)!, w); this.root.updateMatrixWorld(true); const h = this.bone('Hips'), at = h.getWorldPosition(V()).lerp(r.hips, w); h.position.copy(h.parent!.worldToLocal(at)); } }
     // Clips that lift the feet: take that lift back out, since the body's own path already carries it.
     let off = 0; for (const k of ['climb', 'vault', 'hang', 'ladder'] as Clip[]) if (this.w[k] > 0) off += this.w[k] / sum * this.liftAt(k, this.act[k].time); pos.y -= off * (m?.tight ? 1 - this.crawl : 1); void snapTo;
-    this.lean += ((p.mode === 'ground' ? THREE.MathUtils.clamp(-p.turnRate * sp * .006, -.14, .14) : 0) - this.lean) * Math.min(1, dt * 7); this.root.rotation.z = 0;
+    this.lean += ((p.mode === 'ground' ? THREE.MathUtils.clamp(-p.turnRate * sp * .006, -.14, .14) : 0) + (p.lame && p.mode === 'ground' ? Math.sin(this.phase * Math.PI * 2) * .11 * p.lame * Math.min(1, sp) : 0) - this.lean) * Math.min(1, dt * (p.lame ? 16 : 7)); this.root.rotation.z = 0;
     this.root.updateMatrixWorld(true); if (Math.abs(this.lean) > .002) { const h = this.bone('Hips'); this.turnWorld(h, q.setFromAxisAngle(d.copy(p.forward), this.lean)); }
     if (this.crawl > 0) this.poseCrawl(sp, dt);
     if (p.mode === 'sit' && !p.seat?.stand) this.poseSeat(p, pos);
@@ -137,6 +138,9 @@ export class Avatar {
     // Fists stay up while guarding; both hands close on somebody being held.
     this.guard += ((this.shield ? 1 : 0) - this.guard) * Math.min(1, dt * 16); if (this.guard > .01) { const f = p.forward, h = this.bone('Head').getWorldPosition(V()); for (const [n, s] of [['Left', 1], ['Right', -1]] as const) this.reach(n, h.clone().addScaledVector(f, .2).add(V().set(f.z * s * .085, -.05, -f.x * s * .085)), this.guard * .9, V().set(f.z * s * .5, -1, -f.x * s * .5)); }
     const C = this.clutch ?? this.tool; this.hug += ((C ? 1 : 0) - this.hug) * Math.min(1, dt * (this.clutch ? 14 : 6)); if (C && this.hug > .01) { this.reach('Left', C[0], this.hug); this.reach('Right', C[1], this.hug); }
+    { const g = this.grasp; this.firm += ((g ? 1 : 0) - this.firm) * Math.min(1, dt * 14); if (g && this.firm > .05) { // Both hands closed round a grip, pointing where the barrel points.
+      const right = V().set(-g.dir.z, 0, g.dir.x).normalize(), up = V().crossVectors(right, g.dir), put = (n: 'Left' | 'Right', y: THREE.Vector3, z: THREE.Vector3) => { y.normalize(); z.addScaledVector(y, -z.dot(y)).normalize(); const h = this.bone(n + 'Hand'); this.aim(n + 'Hand', h.getWorldQuaternion(new THREE.Quaternion()).slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)), this.firm)); for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) { const o = this.bones.get(`${n}Hand${f}${j}`); if (o) o.quaternion.slerp(q.setFromAxisAngle(X, f === 'Index' && n === 'Right' ? .45 : j === 1 ? .95 : 1.25), this.firm); } };
+      put('Right', g.dir.clone().addScaledVector(up, g.long ? -.35 : -.12), right.clone().negate()); if (g.long) put('Left', right.clone().addScaledVector(g.dir, .9), up.clone()); else put('Left', g.dir.clone().addScaledVector(right, .35).addScaledVector(up, -.25), right.clone()); } }
     // Hands on the ledge.
     this.hand += (hands - this.hand) * Math.min(1, dt * 18); const l = m?.ledge ?? (p.mode === 'hang' ? p.ledge : null);
     if (l && this.hand > .01) { const sway = p.shimmy ? Math.sin(this.breath * 9) * .07 : 0; for (const [n, s] of [['Left', -1], ['Right', 1]] as const) { t.copy(l.edge); const body = d.copy(pos).sub(l.edge); t.x += -l.into.z * (body.x * -l.into.z + body.z * l.into.x); t.z += l.into.x * (body.x * -l.into.z + body.z * l.into.x); t.x += -l.into.z * (s * .21 + sway * s); t.z += l.into.x * (s * .21 + sway * s); t.addScaledVector(l.into, -.035); t.y = l.y + .025; this.reach(n, t, this.hand); } }

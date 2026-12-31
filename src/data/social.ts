@@ -1,5 +1,5 @@
 /** How people feel about what is done to them, what they say about it, and what they pass on. */
-export type Deed = 'nice' | 'flirt' | 'insult' | 'threat' | 'bribe' | 'robbed' | 'gift' | 'helped' | 'hit' | 'floored' | 'defended' | 'thief' | 'breakin' | 'tailed' | 'armed';
+export type Deed = 'nice' | 'flirt' | 'insult' | 'threat' | 'bribe' | 'robbed' | 'gift' | 'helped' | 'hit' | 'floored' | 'defended' | 'thief' | 'breakin' | 'tailed' | 'armed' | 'gun' | 'killed';
 export interface DeedDef { /** What it does to how much the one it was done to likes you. */ me: number; /** The same for somebody who sees it or hears of it, before counting how much they care about that person. */ other: number; /** Lasting fear, for each. */ dread?: [number, number]; /** Not worth passing on when 0. */ juicy: number; mine: string[]; saw: string[]; heard: string[]; }
 /** `{who}` is the person it was done to, `{from}` is whoever told them. */
 export const DEEDS: Record<Deed, DeedDef> = {
@@ -17,10 +17,13 @@ export const DEEDS: Record<Deed, DeedDef> = {
   thief: { me: -26, other: -10, juicy: 4, mine: ['Things go missing when you visit.', 'I counted the spoons after you left.'], saw: ['I saw you helping yourself to what belongs to {who}.'], heard: ['{from} says you have been taking things from {who}.'] },
   breakin: { me: -30, other: -12, dread: [.1, .05], juicy: 5, mine: ['You were in my house. In my house!'], saw: ['I saw you get into the house at number fourteen.'], heard: ['{from} says you broke into {who}\'s house.', 'There was a break-in at number fourteen. {from} says it was you.'] },
   tailed: { me: -8, other: -2, dread: [.08, 0], juicy: 2, mine: ['You were following me, before. I noticed.'], saw: [], heard: ['{from} says you were following {who} about.'] },
+  gun: { me: -20, other: -14, dread: [.4, .3], juicy: 6, mine: ['You had a gun. On our street. A gun.'], saw: ['I heard the shots. I saw who was holding it.'], heard: ['{from} says that was you, with the gun.'] },
+  killed: { me: -80, other: -60, dread: [.6, .5], juicy: 9, mine: [], saw: ['I saw what you did to {who}. I see it when I close my eyes.'], heard: ['{who} is dead. {from} says it was you.', 'I know about {who}. Do not come any closer.'] },
   armed: { me: -4, other: -4, dread: [.15, .12], juicy: 3, mine: ['You are the one who swings things at people.'], saw: ['Last time I saw you, you were waving something heavy about.'], heard: ['{from} says you walk about with something heavy in your hand.'] },
 };
 /** What one person says to another when passing it on. */
 export const TELL: Partial<Record<Deed, string[]>> = {
+  gun: ['Nell has a gun. I saw it.'], killed: ['{who} is dead. It was Nell. I saw it.'],
   flirt: ['You know who was flirting with {who}? That Nell.'], insult: ['You should have heard what Nell called {who}.'], threat: ['Nell threatened {who}. I am not joking.'], bribe: ['I saw {who} take money from Nell.'], robbed: ['{who} got robbed. By Nell. On this street!'], gift: ['Nell brought {who} a present. Can you believe it?'], helped: ['Nell helped {who} up. I thought that was decent.'], hit: ['Nell hit {who}. Just like that.'], floored: ['Nell knocked {who} out cold.'], defended: ['Nell stood up for {who}, you know.'], thief: ['Things go missing when Nell has been round to {who}.'], breakin: ['Somebody broke into {who}\'s house. It was Nell.'], tailed: ['Nell was following {who} all down the block.'], armed: ['Did you see Nell, waving that thing about?'],
 };
 /** And how the other one takes it: badly, well, or not at all. */

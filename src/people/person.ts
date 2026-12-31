@@ -21,10 +21,10 @@ class Will implements Keys { down = new Set<string>(); hits = new Set<string>();
 /** The corners of the block people run to and between. */
 const CORNERS: [number, number][] = [[-31, -6.1], [-31, 6.1], [31, -6.1], [31, 6.1], [0, 6.1], [-16, 0], [16, 0]];
 /** What the people in charge can do for each person. */
-export interface Neighbours { all: Fighter[]; player: Fighter; people: Person[]; doors: Door[]; say: (p: Person, text: string) => void; trail: THREE.Vector3[]; rnd: () => number; mark: () => void; town: Town; /** An officer has the player. */ arrested: (o: Person) => void; hides: () => { id: string; at: THREE.Vector3 }[]; /** Look inside a hiding place. True if the player was in it. */ search: (id: string) => boolean; harmed: (victim: Person, o: Outcome, hurt: number) => void; /** What the player has found out. */ facts: Set<string>; /** Can the player see this place now? */ watched: (p: THREE.Vector3) => boolean; /** The player wants a word. */ converse: (p: Person) => void; helped: (p: Person) => void; }
+export interface Neighbours { all: Fighter[]; player: Fighter; people: Person[]; doors: Door[]; say: (p: Person, text: string) => void; trail: THREE.Vector3[]; rnd: () => number; mark: () => void; town: Town; /** An officer has the player. */ arrested: (o: Person) => void; hides: () => { id: string; at: THREE.Vector3 }[]; /** Look inside a hiding place. True if the player was in it. */ search: (id: string) => boolean; harmed: (victim: Person, o: Outcome, hurt: number) => void; /** What the player has found out. */ facts: Set<string>; /** Can the player see this place now? */ watched: (p: THREE.Vector3) => boolean; /** Pull the trigger. */ shoot: (p: Person, at: THREE.Vector3) => void; /** Hand over the money. */ robbed: (p: Person) => void; bandaged: (p: Person) => void; canBandage: () => boolean; /** The player wants a word. */ converse: (p: Person) => void; helped: (p: Person) => void; }
 
 export class Person implements Target {
-  /** What they think of the player, and why. */ heart: Mind; /** Walking with the player, and for how many more seconds. */ tag: { left: number } | null = null; /** Talking to a neighbour. */ chat = false; /** For strangers: how long they stop, and which way they leave. */ stay = 0; out: Way = 'se'; /** Seconds until they run. */ scareSoon = 0; private inHand: { kind: string; mesh: THREE.Object3D } | null = null;
+  /** What they think of the player, and why. */ heart: Mind; /** Walking with the player, and for how many more seconds. */ tag: { left: number } | null = null; /** Talking to a neighbour. */ chat = false; /** For strangers: how long they stop, and which way they leave. */ stay = 0; out: Way = 'se'; /** Seconds until they run. */ scareSoon = 0; /** Hands up, for this much longer. */ cower = 0; /** Where they are pointing a gun. */ aimAt: THREE.Vector3 | null = null; /** Seconds since they died. */ deadFor = 0; private inHand: { kind: string; mesh: THREE.Object3D } | null = null;
   f: Fighter; body: Player; will = new Will(); state: State = 'walking'; /** 0 to 1. */ anger = 0; fear = 0; foe: Fighter | null = null; met = false;
   name: string; id: string; at = V(); size = .4; /** Not in this part of town at all. */ away = false; /** On police business. */ duty = false; watch: Watch; /** No way there. */ lost = false; private route: THREE.Vector3[] | null = null; private leg = 0; private goal = V(); private stale = 0; private held: THREE.Mesh | null = null; private behind: Door | null = null; protected stop = 0; protected waited = 0; private t = 0; private think = 0; protected beat = 0; private side = 1; protected gone = 0; private stuck = 0; private last = V(); private turn = 0; private refuge: [number, number] | null = null; private said = new Map<string, number>(); private hush = 0; private bored = 0; private talk = 0; private grabbedFor = 0; private boldness = 0;
   constructor(public spec: PersonSpec, public av: Avatar, world: RAPIER.World, public N: Neighbours) {
@@ -42,10 +42,12 @@ export class Person implements Target {
   /** Too taken up with a fight to think about anything else. */
   get busyMind() { return this.state === 'fighting' || this.state === 'fleeing' || this.f.down || !!this.f.heldBy; }
   scare(who: Fighter) { this.foe = who; this.fear = Math.max(this.fear, .6); this.state = 'fleeing'; this.refuge = null; this.gone = 0; this.phone(false); this.say('flee'); }
+  /** Somebody is pointing a gun at them. */
+  gunpoint(first: boolean) { if (this.duty || this.f.heldBy) return; const S = this.spec; this.phone(false); this.watch.mode = 'free'; if (first && S.nerve > .84 && this.N.rnd() < .55) { this.provoke(this.N.player); this.say('fight', true); return; } if (this.state === 'fighting') return; if (first) { this.say('gunpoint', true); this.idleHands(); if (this.body.mode === 'sit') this.body.stand(); } this.foe = this.N.player; this.fear = 1; this.cower = 1.7; this.f.guard = false; }
   phone(on: boolean) { if (on) { this.av.gesture('phone'); if (!this.held) { this.held = new THREE.Mesh(new THREE.BoxGeometry(.07, .145, .009), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .25, emissive: 0x9fc4ff, emissiveIntensity: .12 })); this.held.position.set(0, .09, .03); this.av.bone('LeftHand').add(this.held); } } else if (this.av.acting === 'phone') this.av.quiet(); if (this.held) this.held.visible = on; }
   own = (h: number) => h === this.body.collider.handle;
   /** How they feel about the player, in a word, for the debug menu. */
-  get mood(): string { const f = this.f; return this.away ? 'not here' : f.rag ? (f.cold ? 'out cold' : 'knocked down') : f.down ? 'getting up' : f.heldBy ? 'grabbed' : (this.state === 'walking' || this.watch.mode === 'calling' ? this.watch.mood : null) ?? this.state; }
+  get mood(): string { const f = this.f; return this.away ? 'not here' : f.rag ? (f.dead ? 'dead' : f.cold ? (f.bleed ? 'bleeding to death' : 'out cold') : 'knocked down') : f.down ? 'getting up' : f.heldBy ? 'grabbed' : (this.state === 'walking' || this.watch.mode === 'calling' ? this.watch.mood : null) ?? this.state; }
   say(m: string, force = false) { if (!force && (this.hush > 0 || (this.said.get(m) ?? -99) > this.t - 9)) return false; const L = this.words(m); if (!L) return false; this.said.set(m, this.t); this.hush = 2.4; this.N.say(this, L[Math.floor(this.N.rnd() * L.length)]); return true; }
   /** Their words for a moment, from their own lines first. */
   words(m: string): string[] | null { return (this.duty ? SAY.police[m] : null) ?? this.spec.lines[m as Mood] ?? SAY[this.id]?.[m] ?? this.heart.bank(m) ?? SAY.any[m] ?? null; }
@@ -57,12 +59,12 @@ export class Person implements Target {
   /** Put away whatever they were busy with. */
   idleHands() { this.carry(null); this.phone(false); this.chat = false; }
   /** Off the block, out of sight and out of reach. */
-  leave() { this.idleHands(); this.away = true; this.tag = null; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.anger = this.fear = 0; this.f.health = this.f.max; }
+  leave() { this.idleHands(); this.away = true; this.tag = null; this.cower = 0; this.aimAt = null; this.deadFor = 0; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.anger = this.fear = 0; this.f.health = this.f.max; }
   arrive(at: [number, number]) { this.away = false; this.f.place(at[0], .2, at[1], at[0] < 0 ? Math.PI / 2 : -Math.PI / 2); this.route = this.round = null; this.lost = false; this.stuck = 0; this.watch.stage = null; this.watch.mode = 'free'; }
   /** Keep talking for a little longer. */
   attend(t = 1) { this.state = 'talking'; this.talk = t; }
   acts(): Act[] {
-    const f = this.f, P = this.N.player, L: Act[] = []; if (P.holds) return []; if (f.rag) return [...(f.cold ? [] : [{ label: 'Help up', run: () => this.N.helped(this) }]), { label: 'Drag', run: () => P.grab(f) }]; if (f.down || this.watch.asleep) return [];
+    const f = this.f, P = this.N.player, L: Act[] = []; if (P.holds) return []; if (f.rag) return [...(f.bleed > 0 && !f.dead && this.N.canBandage() ? [{ label: 'Bandage them', run: () => this.N.bandaged(this) }] : []), ...(f.cold ? [] : [{ label: 'Help up', run: () => this.N.helped(this) }]), { label: 'Drag', run: () => P.grab(f) }]; if (f.down || this.watch.asleep) return []; if (this.cower > 0) return this.heart.purse >= 1 ? [{ label: 'Take their money', run: () => this.N.robbed(this) }] : [];
     if (this.watch.mode !== 'calling' && this.watch.mode !== 'warning') if (this.state === 'walking' || this.state === 'talking' || this.state === 'watching') L.push({ label: 'Talk', run: () => this.greet() }); if (this.tag) L.push({ label: 'Tell them to go', run: () => { this.tag = null; this.say('go', true); this.watch.stage = null; } }); return L;
   }
   private greet() { this.N.converse(this); }
@@ -85,7 +87,7 @@ export class Person implements Target {
     if (before !== this.state || now) this.say(this.state === 'fleeing' ? 'flee' : this.state === 'fighting' ? (before === 'fighting' ? 'hurt' : 'fight') : 'hurt'); if (before !== this.state) { this.gone = 0; this.waited = 0; this.boldness = 0; }
   }
   protected rose() { if (!this.foe) return; this.beat = .5; this.f.blow = null; this.decide(); this.say(this.state === 'fleeing' ? 'flee' : 'fight', true); }
-  calmDown() { this.anger = this.fear = 0; this.foe = null; this.state = 'walking'; this.f.health = this.f.max; this.f.aim = null; }
+  calmDown() { this.cower = 0; this.f.bleed = 0; this.anger = this.fear = 0; this.foe = null; this.state = 'walking'; this.f.health = this.f.max; this.f.aim = null; }
   provoke(who: Fighter) { this.anger = 1; this.fear = 0; this.foe = who; this.state = 'fighting'; }
 
   // ---- moving
@@ -126,6 +128,7 @@ export class Person implements Target {
   step(dt: number) {
     const f = this.f, b = this.body, W = this.will, S = this.spec, r = this.N.rnd; this.t += dt; this.hush = Math.max(0, this.hush - dt); this.beat = Math.max(0, this.beat - dt); W.clear(); this.at.copy(f.chest); this.anger = Math.max(0, this.anger - dt * (this.state === 'fighting' ? .004 : .007)); this.fear = Math.max(0, this.fear - dt * (this.state === 'fleeing' ? .004 : .007)); b.pace = S.pace; if (this.scareSoon > 0 && (this.scareSoon -= dt) <= 0 && !f.down) this.scare(this.N.player);
     if (f.down) { this.grabbedFor = 0; return; }
+    if (this.cower > 0) { f.square(f.bearing(this.N.player), .2); if ((this.cower -= dt) <= 0) this.scare(this.N.player); return; }
     if (f.heldBy) { this.grabbedFor += dt; f.wriggle(dt * (this.state === 'fleeing' || this.state === 'fighting' ? .42 : .3)); if (this.grabbedFor > .6 && !this.foe) { this.foe = f.heldBy; this.anger += .25 * (.4 + S.temper); this.fear += .2 * (1.2 - S.nerve); this.say('shoved'); } if (f.heldBy) return; this.decide(); } this.grabbedFor = 0;
     if (this.mind(dt)) { this.unstick(dt); return; }
     const foe = this.foe; switch (this.state) {

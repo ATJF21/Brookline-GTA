@@ -20,6 +20,7 @@ export interface Trace { at: THREE.Vector3; found: boolean; }
  * is seen costs nothing either until the witness has got through to the police.
  */
 export class Law {
+  /** The police know there is a gun. */ armed = false; /** Set by the game: is one in her hand? */ gunOut: () => boolean = () => false;
   /** Nobody minds anything. For tests of other things. */ off = false; ears: Ear[] = []; crimes: Crime[] = []; traces: Trace[] = []; time = 0; heat = 0; level = 0; /** What the police think she is wearing. Null if nobody described her. */ look: string | null = null; last: THREE.Vector3 | null = null; /** Seconds since anybody after her last saw her. */ cold = 0; since = 0; /** 0 to 1, for the screen. */ light = 1; noise = 0; seen = 0; onScene = 0;
   /** Set by the game. */ clothes: () => string = () => ''; hidden: () => boolean = () => false; torch: () => boolean = () => false; onReport: (level: number, was: number) => void = () => {}; onClear: () => void = () => {}; onCrime: (c: Crime) => void = () => {};
   constructor(private world: RAPIER.World, private p: Player, private lights: Lights, private clock: Clock, private wins: Windows, private doors: Door[]) { audio.heard = (what, at, v, by) => this.sound(what, at, (LOUD[what] ?? 0) * Math.min(1.3, v), by); }
@@ -54,7 +55,7 @@ export class Law {
   trace(at: THREE.Vector3) { if (!this.traces.some(t => t.at.distanceTo(at) < 1)) this.traces.push({ at: at.clone(), found: false }); }
   /** Somebody has got through. `look` is what they saw her wearing, if they saw her. */
   report(list: Crime[], at: THREE.Vector3, look: string | null) {
-    let more = false; for (const c of list) if (!c.reported) { c.reported = true; this.heat += CRIMES[c.kind].heat; more = true; } if (!more && !this.level) { this.heat = Math.max(this.heat, 5); } if (look) this.look = look; const was = this.level; this.level = Math.max(was, 1, LEVELS.filter(h => this.heat >= h).length); this.last = at.clone(); this.cold = Math.min(this.cold, 4); if (!was) this.since = 0; this.onReport(this.level, was);
+    let more = false; for (const c of list) if (!c.reported) { c.reported = true; this.heat += CRIMES[c.kind].heat; more = true; } if (!more && !this.level) { this.heat = Math.max(this.heat, 5); } if (look) this.look = look; if (list.some(c => c.kind === 'shooting' || c.kind === 'gunman' || c.kind === 'murder')) this.armed = true; const was = this.level; this.level = Math.max(was, 1, LEVELS.filter(h => this.heat >= h).length); this.last = at.clone(); this.cold = Math.min(this.cold, 4); if (!was) this.since = 0; this.onReport(this.level, was);
   }
   /** Does she still look like whoever they are after? */
   get known() { return this.level > 0 && this.look !== null && this.look === this.clothes(); }
@@ -62,11 +63,11 @@ export class Law {
   spot() { this.last = this.p.pos.clone(); this.cold = 0; this.look = this.clothes(); }
   get limit() { return HUNT[this.level].cold; }
   setLevel(n: number) { if (n <= 0) { this.clear(); return; } const was = this.level; this.heat = LEVELS[n - 1]; this.level = n; this.look = this.clothes(); this.last = this.p.pos.clone(); this.cold = 0; if (!was) this.since = 0; this.onReport(n, was); }
-  clear() { const was = this.level; this.heat = this.level = this.cold = 0; this.look = null; this.last = null; this.since = 0; for (const c of this.crimes) c.reported = true; if (was) this.onClear(); }
+  clear() { const was = this.level; this.heat = this.level = this.cold = 0; this.look = null; this.last = null; this.since = 0; this.armed = false; for (const c of this.crimes) c.reported = true; if (was) this.onClear(); }
   step(dt: number) {
     this.time += dt; this.noise = Math.max(0, this.noise - dt * .9); this.seen = Math.max(0, this.seen - dt * 1.6); if (Math.floor(this.time * 10) !== Math.floor((this.time - dt) * 10)) this.light = this.lightAt();
     if (this.level) { this.since += dt; if (this.onScene > 0 || this.since > 40) this.cold += dt * (this.look !== null && this.look !== this.clothes() ? 1.7 : 1) * (this.hidden() ? 1.25 : 1); if (this.cold > this.limit) this.clear(); }
   }
-  save() { return { h: this.heat, l: this.level, k: this.look, c: +this.cold.toFixed(1), p: this.last?.toArray().map(v => +v.toFixed(1)) ?? null, t: this.traces.map(t => [...t.at.toArray().map(v => +v.toFixed(2)), +t.found]) }; }
-  load(d: ReturnType<Law['save']>) { this.heat = d.h; this.level = d.l; this.look = d.k; this.cold = d.c; this.last = d.p ? V(...d.p as [number, number, number]) : null; this.since = this.level ? 20 : 0; this.traces = d.t.map(t => ({ at: V(t[0], t[1], t[2]), found: !!t[3] })); this.crimes = []; if (this.level) this.onReport(this.level, 0); }
+  save() { return { h: this.heat, l: this.level, k: this.look, c: +this.cold.toFixed(1), p: this.last?.toArray().map(v => +v.toFixed(1)) ?? null, g: +this.armed, t: this.traces.map(t => [...t.at.toArray().map(v => +v.toFixed(2)), +t.found]) }; }
+  load(d: Omit<ReturnType<Law['save']>, 'g'> & { g?: number }) { this.armed = !!d.g; this.heat = d.h; this.level = d.l; this.look = d.k; this.cold = d.c; this.last = d.p ? V(...d.p as [number, number, number]) : null; this.since = this.level ? 20 : 0; this.traces = d.t.map(t => ({ at: V(t[0], t[1], t[2]), found: !!t[3] })); this.crimes = []; if (this.level) this.onReport(this.level, 0); }
 }

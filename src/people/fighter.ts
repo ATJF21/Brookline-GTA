@@ -5,9 +5,11 @@ import { moveTime, type Avatar, type MoveName } from '../player/avatar';
 import type { Player } from '../player/player';
 import { STAND, LOW } from '../player/probe';
 import { BLOWS, type Blow, type BlowName } from '../data/people';
+import { BLEED } from '../data/guns';
 import { Ragdoll } from './ragdoll';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** How much more than all their health somebody can take before they die of it. */ const LETHAL = 40;
 export type Outcome = 'miss' | 'blocked' | 'turned' | 'hit' | 'down';
 export interface Hurt { hurt: number; poise: number; push: number; up?: number; /** Which way it drives the body. */ dir: THREE.Vector3; from: Fighter | null; /** Where it lands. */ at?: THREE.Vector3; sound?: 'punch' | 'cloth' | 'thud'; }
 /**
@@ -21,6 +23,7 @@ export class Fighter {
   /** Set by whoever is in charge of everybody. */
   others: () => Fighter[] = () => []; landed: (to: Fighter, what: Outcome, dmg: number) => void = () => {}; suffered: (h: Hurt, o: Outcome) => void = () => {}; fell: () => void = () => {}; rose: () => void = () => {}; crash: (at: THREE.Vector3, v: THREE.Vector3) => void = () => {};
   constructor(public id: string, public name: string, public body: Player, public av: Avatar, private world: RAPIER.World, public max = 100, public strength = .75, public size = 1) { this.health = max; }
+  /** Dead: this one does not get up again. */ dead = false; private over = 0; /** Health lost each second to a wound. */ bleed = 0; private bleedFor = 0; /** Seconds of limping, and of an arm that will not hold still. */ hurtLeg = 0; hurtArm = 0; died: () => void = () => {};
   get down() { return this.body.mode === 'down'; }
   /** Free to act: on the ground, on their feet, not being thrown about. */
   get ready() { return this.body.mode === 'ground' && this.stun <= 0 && !this.heldBy && this.body.busy <= 0; }
@@ -65,15 +68,28 @@ export class Fighter {
     if (this.health <= 0 || this.poise <= 0) { this.fall(dir.clone().multiplyScalar(h.push * .55), dir.clone().multiplyScalar(1.2 + h.push * .75).setY((h.up ?? .8)), h.at); this.suffered(h, 'down'); return 'down'; }
     this.stagger(Math.abs(away) < .8 ? 'hitF' : Math.abs(away) > 2.3 ? 'hitB' : away > 0 ? 'hitL' : 'hitR', h.poise > 45 ? .5 : .3, dir.clone().multiplyScalar(h.push)); this.suffered(h, 'hit'); return 'hit';
   }
-  lose(n: number) { this.health = Math.max(0, this.health - n); this.calm = 0; }
+  lose(n: number) { const r = this.health - n; if (this.health > 0) this.over = 0; this.health = Math.max(0, r); this.calm = 0; if (r < 0 && !this.dead) { this.over -= r; if (this.over > LETHAL) this.die(); } }
+  private die() { this.dead = true; this.cold = true; this.health = 0; this.bleed = 0; if (!this.rag && this.body.mode !== 'down') this.fall(V()); this.cold = true; this.died(); }
+  /** Whole again, and awake. */
+  mendAll() { this.health = this.max; this.over = this.bleed = this.bleedFor = this.hurtLeg = this.hurtArm = 0; this.dead = false; }
+  /** A bandage: stops the bleeding. */
+  bandage(n: number) { this.bleed = this.bleedFor = 0; this.over = 0; this.hurtLeg *= .3; this.hurtArm *= .3; if (this.health > 0) this.health = Math.min(this.max, this.health + n); }
+  /** Hit by a bullet. */
+  shot(h: { hurt: number; dir: THREE.Vector3; from: Fighter | null; at: THREE.Vector3; zone: 'head' | 'body' | 'arm' | 'leg' }): Outcome {
+    if (this.dead) { this.rag?.shove(h.dir.clone().multiplyScalar(1.6), h.at); return 'miss'; } if (Fighter.peace(this.body.pos) || h.from && Fighter.peace(h.from.body.pos)) return 'miss';
+    const w: Hurt = { hurt: h.hurt, poise: 0, push: 1, dir: h.dir, from: h.from, at: h.at }; audio.play('cloth', this.chest, 1); this.bleed = Math.min(BLEED.most, this.bleed + h.hurt * BLEED.rate); this.bleedFor = BLEED.lasts; if (h.zone === 'leg') this.hurtLeg = 60; if (h.zone === 'arm') this.hurtArm = 50; const was = this.health; this.lose(h.hurt); if (this.dead) { this.rag?.shove(h.dir.clone().multiplyScalar(2.6).setY(.5), h.at); this.suffered(w, 'down'); return 'down'; }
+    if (this.rag) { this.rag.shove(h.dir.clone().multiplyScalar(2), h.at); if (this.health <= 0) this.cold = true; this.suffered(w, 'hit'); return 'hit'; } if (this.down) { this.suffered(w, 'hit'); return 'hit'; }
+    if (this.health <= 0 || h.zone === 'leg' && h.hurt > 14 && was < this.max * .8 || h.hurt > this.max * .55) { this.fall(h.dir.clone().multiplyScalar(1.1), h.dir.clone().multiplyScalar(2.2).setY(.6), h.at); this.suffered(w, 'down'); return 'down'; }
+    this.stagger(Math.abs(wrap(Math.atan2(-h.dir.x, -h.dir.z) - this.body.yaw)) < 1.4 ? 'hitF' : 'hitB', .28, h.dir.clone().multiplyScalar(.9)); this.suffered(w, 'hit'); return 'hit';
+  }
   private stagger(k: MoveName, len: number, push: THREE.Vector3) { this.blow = null; this.queued = null; this.stun = len; this.guard = false; this.body.push.copy(push); this.av.gesture(k); if (this.holds) this.let(); }
   /** Knocked off their feet. */
   fall(v: THREE.Vector3, blow?: THREE.Vector3, at?: THREE.Vector3) {
     if (this.rag) { if (blow) this.rag.shove(blow, 'all'); return; } const b = this.body; this.let(); this.heldBy?.let(); this.blow = null; this.queued = null; this.guard = false; this.stun = 0; this.aim = null; this.dodge = 0; this.rising = 0; const vel = b.vel.clone().add(v).addScaledVector(b.push, .5); if (b.mode === 'ground') vel.y = Math.max(0, vel.y); else vel.y = Math.max(-14, vel.y);
-    b.seat = null; b.move = null; b.mode = 'down'; b.face = null; b.push.set(0, 0, 0); b.vel.set(0, 0, 0); b.collider.setEnabled(false); this.top = b.pos.y + 1; this.av.update(b, 1, 0); this.rag = new Ragdoll(this.world, this.av, vel, this.size); if (blow) this.rag.shove(blow, 'chest'); void at; this.cold = this.health <= 0; this.out = this.cold ? 9 : 1.1 + (1 - this.health / this.max) * 1.6; this.fell();
+    b.seat = null; b.move = null; b.mode = 'down'; b.face = null; b.push.set(0, 0, 0); b.vel.set(0, 0, 0); b.collider.setEnabled(false); this.top = b.pos.y + 1; this.av.update(b, 1, 0); this.rag = new Ragdoll(this.world, this.av, vel, this.size); if (blow) this.rag.shove(blow, 'chest'); void at; this.cold = this.health <= 0; this.out = this.cold ? 16 : 1.1 + (1 - this.health / this.max) * 1.6; this.fell();
   }
   /** Put on their feet somewhere, whatever they were doing. */
-  place(x: number, y: number, z: number, yaw: number) { this.let(); this.heldBy?.let(); this.rag?.end(); this.rag = null; this.cold = false; this.blow = null; this.queued = null; this.guard = false; this.stun = this.dodge = this.rising = this.out = 0; this.aim = null; this.av.reset(); this.body.teleport(x, y, z, yaw); }
+  place(x: number, y: number, z: number, yaw: number) { this.let(); this.heldBy?.let(); this.rag?.end(); this.rag = null; this.cold = this.dead = false; this.over = this.bleed = this.hurtLeg = this.hurtArm = 0; this.blow = null; this.queued = null; this.guard = false; this.stun = this.dodge = this.rising = this.out = 0; this.aim = null; this.av.reset(); this.body.teleport(x, y, z, yaw); }
   private getUp() {
     const r = this.rag!, up = r.faceUp, k = up ? 'riseBack' : 'riseFront', L = this.av.layout(k), hip = r.hips.p1, head = r.head.p1.clone().sub(hip); const yaw = up ? Math.atan2(-head.x, -head.z) : Math.atan2(head.x, head.z), b = this.body, c = Math.cos(yaw), s = Math.sin(yaw), z = L.hips.z, x = L.hips.x;
     const p = V(hip.x - (x * c + z * s), hip.y, hip.z - (-x * s + z * c)), g = (q: THREE.Vector3) => { const h = b.probe.ray(q.x, hip.y + .25, q.z, { x: 0, y: -1, z: 0 }, 1.4, ALL); return h && h.timeOfImpact > 0 ? hip.y + .25 - h.timeOfImpact : null; }, fits = (q: THREE.Vector3, h: number) => { const y = g(q); if (y === null) return false; q.y = y + .02; return b.probe.clear(q, h); };
@@ -100,7 +116,9 @@ export class Fighter {
   pre() { const r = this.rag; if (!r) return; const g = this.heldBy; if (g && r.age > .1) { const y = g.body.yaw, to = V(g.body.pos.x + Math.sin(y) * .5, g.body.pos.y + .62, g.body.pos.z + Math.cos(y) * .5).sub(r.chest.p1), L = to.length(); if (L > 1.8) g.let(); else { to.multiplyScalar(9); if (to.length() > 4) to.setLength(4); r.still = 0; for (const l of [r.chest, r.head]) l.body.setLinvel(to, true); } } r.bend(); }
   /** After the physics step. */
   step(dt: number) {
-    const b = this.body; this.calm += dt; this.since += dt; this.stun = Math.max(0, this.stun - dt); this.dodge = Math.max(0, this.dodge - dt); this.guardFor = this.guard ? this.guardFor + dt : 0; if (this.calm > .9) this.poise = Math.min(100, this.poise + dt * 34); if (this.calm > 7 && !this.cold) this.health = Math.min(this.max * .7 > this.health ? this.health + dt * 1.4 : this.health, this.max);
+    const b = this.body; this.calm += dt; this.since += dt; this.stun = Math.max(0, this.stun - dt); this.dodge = Math.max(0, this.dodge - dt); this.guardFor = this.guard ? this.guardFor + dt : 0; if (this.calm > .9) this.poise = Math.min(100, this.poise + dt * 34); if (this.dead && this.rag) { this.out = 9; } this.hurtLeg = Math.max(0, this.hurtLeg - dt); this.hurtArm = Math.max(0, this.hurtArm - dt); b.lame = this.hurtLeg > 0 && !this.rag ? Math.min(1, this.hurtLeg / 6) : 0;
+    if (this.bleed > 0 && !this.dead) { if (this.cold) this.lose(Math.max(1.25, this.bleed) * dt); else { this.lose(this.bleed * dt); if ((this.bleedFor -= dt) <= 0) this.bleed = 0; if (this.health <= 0 && !this.dead) { if (this.rag) this.cold = true; else if (!this.down) this.fall(V()); } } if (this.cold) this.out = Math.max(this.out, 4); }
+    if (this.calm > 7 && !this.cold) this.health = Math.min(this.max * .7 > this.health ? this.health + dt * 1.4 : this.health, this.max);
     if (this.aimFor > 0 && (this.aimFor -= dt) <= 0) this.aim = null; if (b.crash) { const d = b.crash; b.crash = 0; if (b.mode === 'ground') { this.lose((d - 4) * 11); this.fall(V(0, -1, 0)); audio.play('thud', b.pos, 1.2); this.suffered({ hurt: (d - 4) * 11, poise: 100, push: 0, dir: V(), from: null }, 'down'); } }
     const w = this.blow; if (w) { const was = w.t; w.t += dt * w.rate; if (!w.done && w.t >= w.spec.hit && was < w.spec.hit + .1) { w.done = true; this.land(w); } if (this.blow === w && w.t >= w.spec.len) { this.blow = null; this.since = 0; if (this.queued) { b.busy = 0; this.punch(); } } }
     const o = this.holds; if (o) { if (!this.ready && this.stun > 0) this.let(); else if (!o.rag) {
@@ -109,12 +127,11 @@ export class Fighter {
       if (this.holds) { const L = o.av.bone('LeftArm').getWorldPosition(V()), R = o.av.bone('RightArm').getWorldPosition(V()), f = V(Math.sin(b.yaw), 0, Math.cos(b.yaw)), mid = L.clone().add(R).multiplyScalar(.5), left = V(f.z, 0, -f.x); const near = L.clone().sub(mid).dot(left) > 0 ? L : R, far = near === L ? R : L; this.av.clutch = [near.lerp(mid, .25).addScaledVector(f, -.07), far.lerp(mid, .25).addScaledVector(f, -.07)]; } }
     const r = this.rag; if (r) {
       r.step(dt); const h = r.hips.p1; this.top = Math.max(this.top, h.y); const g = b.probe.ray(h.x, h.y + .1, h.z, { x: 0, y: -1, z: 0 }, 3, ALL); b.pos.set(h.x, g && g.timeOfImpact > 0 ? Math.max(h.y - 1, h.y + .1 - g.timeOfImpact) : h.y - 1, h.z); b.yaw = b.prevYaw;
-      if (r.speed.length() > 2.6) this.crash(r.chest.p1, r.speed); if (r.knock > 3.2) { audio.play('thud', h, Math.min(1.3, r.knock * .14)); const drop = this.top - h.y; this.top = h.y; if (r.knock > 5.5 || drop > 2.4) { this.lose(Math.max(0, r.knock - 5) * 3 + Math.max(0, drop - 2) * 9); if (this.health <= 0 && !this.cold) { this.cold = true; this.out = 9; } } r.knock = 0; }
+      if (r.speed.length() > 2.6) this.crash(r.chest.p1, r.speed); if (r.knock > 3.2) { audio.play('thud', h, Math.min(1.3, r.knock * .14)); const drop = this.top - h.y; this.top = h.y; if (r.knock > 5.5 || drop > 2.4) { this.lose(Math.max(0, r.knock - 5) * 3 + Math.max(0, drop - 2) * 9); if (this.health <= 0 && !this.cold) { this.cold = true; this.out = 16; } } r.knock = 0; }
       if (this.heldBy) this.out = Math.max(this.out, .8); if (r.still > .25 || r.age > 14) this.out -= dt; if (this.out <= 0 || (r.age > 20 && !this.cold)) { this.heldBy?.let(); this.getUp(); }
     } else if (this.down) { this.rising -= dt; if (this.rising <= 0) { b.mode = 'ground'; b.fallFrom = b.pos.y; b.landed = 0; this.rose(); } }
     this.av.shield = this.guard && !this.blow && this.dodge <= 0 && this.stun <= 0;
   }
   /** Face, fists and feet, handed to the body before it moves. */
   settle(fists: boolean) { const b = this.body; if (this.heldBy) return; b.face = this.aim; b.fists = fists || this.guard || !!this.blow || !!this.holds; if (this.stun > 0 || (this.blow && !this.holds)) b.busy = Math.max(b.busy, .02); }
-  save() { return { h: +this.health.toFixed(1) }; }
 }

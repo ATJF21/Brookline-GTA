@@ -1,0 +1,53 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "headphones"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.69,
+  "muscle": 0.5,
+  "weight": 0.66,
+  "height": 0.48,
+  "african": 0.2,
+  "asian": 0,
+  "caucasian": 0.8,
+  "skin": "old_caucasian_male",
+  "eyes": "brown",
+  "hair": "short03",
+  "hairTint": "#6a645c",
+  "top": "oversized_tee",
+  "bottom": "cargo_pants",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "oversized_tee": {
+    "pattern": "jersey",
+    "color": "#4f6b7a",
+    "color2": "#4f6b7a"
+   },
+   "cargo_pants": {
+    "pattern": "solid",
+    "color": "#3a4046",
+    "color2": "#3a4046"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#e2ded4",
+    "color2": "#e2ded4"
+   }
+  },
+  "facialHair": "mustache",
+  "beardColor": "#7a746c"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

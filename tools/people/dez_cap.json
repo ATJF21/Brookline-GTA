@@ -1,0 +1,59 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "watch"
+  ],
+  "jacket": "racing_jacket_long",
+  "gender": 1,
+  "age": 0.58,
+  "muscle": 0.72,
+  "weight": 0.62,
+  "height": 0.6,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "middleage_african_male",
+  "eyes": "brown",
+  "hair": "buzz",
+  "hairTint": "#2a2422",
+  "top": "uniform_shirt_long",
+  "bottom": "cargo_pants",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "uniform_shirt_long": {
+    "pattern": "solid",
+    "color": "#8a4a2a",
+    "color2": "#8a4a2a"
+   },
+   "racing_jacket_long": {
+    "pattern": "solid",
+    "color": "#26384f",
+    "color2": "#1b2838"
+   },
+   "cargo_pants": {
+    "pattern": "solid",
+    "color": "#3b3831",
+    "color2": "#3b3831"
+   },
+   "baseball_cap": {
+    "pattern": "jersey",
+    "color": "#7a2f2a",
+    "color2": "#7a2f2a"
+   }
+  },
+  "facialHair": "full_beard",
+  "beardColor": "#4a4540",
+  "hat": "baseball_cap"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]
