@@ -3,13 +3,17 @@ import { RAPIER, CAMERA, G, groups } from '../core/physics';
 import type { Player } from '../player/player';
 import type { Input } from '../core/input';
 const Q0 = { x: 0, y: 0, z: 0, w: 1 }, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** Directions to feel in: turn, tilt, and how much farther than the obstacle the camera may still be. */
+const FEEL: [number, number, number][] = [...[.12, .25, .4, .56, .74, .95].flatMap(a => [[a, 0, a * 2.4], [-a, 0, a * 2.4]]), ...[.14, .3, .5, .75].flatMap(a => [[0, a, a * 2.8], [0, -a, a * 2.8]])] as [number, number, number][], feel = new THREE.Vector3(), ahead = new THREE.Vector3();
+const along = (k: { t: number; p: THREE.Vector3 }[], t: number) => { let i = 0; while (i < k.length - 2 && t > k[i + 1].t) i++; return new THREE.Vector3().lerpVectors(k[i].p, k[i + 1].p, THREE.MathUtils.clamp((t - k[i].t) / (k[i + 1].t - k[i].t), 0, 1)); };
 /**
  * Third-person camera. It sweeps a small ball from the player's head to the shoulder and back to the camera, so the lens can
- * never end up inside a wall. It pulls in at once and eases out slowly.
+ * never end up inside a wall. It also feels ahead, so it has
+ * usually eased closer before a wall arrives; it only moves in at once when it would otherwise be inside something.
  */
 export class FollowCamera {
   yaw = 0; pitch = .16; dist = 3; readonly cam: THREE.PerspectiveCamera; private y = 0; private eye = 1.5; private shoulder = .4; private idle = 9; sensitivity = .0023; invertY = false; private ball = new RAPIER.Ball(.16);
-  head = new THREE.Vector3(); private init = false; private swing = false;
+  head = new THREE.Vector3(); private init = false; private swing = false; private want = 2.9;
   constructor(private world: RAPIER.World) { this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); }
   reset(yaw: number) { this.yaw = yaw; this.pitch = .16; this.init = false; }
   look(input: Input, dt: number) { const l = input.takeLook(dt); this.yaw = wrap(this.yaw - l.x * this.sensitivity); this.pitch = THREE.MathUtils.clamp(this.pitch + l.y * this.sensitivity * (this.invertY ? -1 : 1), -1.15, 1.3); this.idle = l.x || l.y ? 0 : this.idle + dt; }
@@ -25,13 +29,22 @@ export class FollowCamera {
     const cp = Math.cos(this.pitch), back = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp), right = new THREE.Vector3(-Math.cos(this.yaw), 0, Math.sin(this.yaw));
     // One slanted line from the head to over the shoulder: through a doorway it starts in the middle of the opening, so the frame
     // does not catch it. If the shoulder side is blocked and straight back is clearer, the camera slides in behind the head.
-    const want = p.stance === 'stand' ? 2.9 : 2.4, end = (o: number) => this.head.clone().addScaledVector(right, o).addScaledVector(back, want), far = (o: number) => this.sweep(this.head, end(o), p.collider) / Math.hypot(o, want) * want;
+    this.want += ((p.stance === 'stand' ? 2.9 : 2.4) - this.want) * e(6); const want = this.want, end = (o: number) => this.head.clone().addScaledVector(right, o).addScaledVector(back, want), far = (o: number) => this.sweep(this.head, end(o), p.collider) / Math.hypot(o, want) * want;
     let best = 0, goal = 0; for (const o of [.45, .3, .15, 0]) { const f = far(o); if (f > best * 1.12 + .05) { best = f; goal = o; } }
     this.shoulder += (goal - this.shoulder) * e(goal < this.shoulder ? 12 : 2.5);
     const line = end(this.shoulder).sub(this.head), L = line.length(); line.divideScalar(L); const solid = this.sweep(this.head, end(this.shoulder), p.collider);
     // A rail or post right in front of the lens would fill the view, so come in front of it. Thin things farther off are ignored.
     const thin = this.sweep(this.head.clone().addScaledVector(line, solid), this.head, p.collider, groups(0xffff, G.THIN)), free = solid > 1.1 && thin < .55 ? Math.max(.9, solid - thin - .55) : solid;
-    this.dist = free < this.dist ? free : this.dist + (free - this.dist) * e(4.5);
+    // Feel to the sides, above and below. The farther off an obstacle is, the less it counts, so the camera has already come
+    // closer by the time a wall edge reaches it, and does not have to jump.
+    let ease = free; for (const [dy, dp, give] of FEEL) { if (give >= ease) continue; const p2 = THREE.MathUtils.clamp(this.pitch + dp, -1.4, 1.4), c2 = Math.cos(p2), y2 = this.yaw + dy; feel.set(-Math.sin(y2) * c2 * want - Math.cos(y2) * this.shoulder, Math.sin(p2) * want, -Math.cos(y2) * c2 * want + Math.sin(y2) * this.shoulder).add(this.head); ease = Math.min(ease, this.sweep(this.head, feel, p.collider) + give); }
+    // Feel from where the head is about to be, too: over a fence, past the edge of a porch.
+    for (const t of [.12, .25, .4, .6]) {
+      const m = p.move, give = t * 2.5, up = this.head.y - at.y; if (give >= ease) continue; if (m) ahead.copy(along(m.keys, Math.min(1, m.t + t / m.dur))); else ahead.copy(at).addScaledVector(p.vel, t); ahead.y += m ? eye : up;
+      if (!m) { const go = ahead.clone().sub(this.head), l = go.length(); if (l < .05) continue; ahead.copy(this.head).addScaledVector(go.divideScalar(l), this.sweep(this.head, ahead, p.collider)); }
+      ease = Math.min(ease, this.sweep(ahead, feel.copy(ahead).addScaledVector(line, L), p.collider) + give);
+    }
+    this.dist = Math.min(solid, this.dist + Math.max(-11 * dt, (ease - this.dist) * e(ease < this.dist ? 14 : 4.5)));
     this.cam.position.copy(this.head).addScaledVector(line, this.dist); this.cam.rotation.set(-this.pitch, this.yaw + Math.PI, 0, 'YXZ');
     const fov = 62 + THREE.MathUtils.clamp((p.speed - 3) * 2.2, 0, 6); if (Math.abs(this.cam.fov - fov) > .02) { this.cam.fov += (fov - this.cam.fov) * e(4); this.cam.updateProjectionMatrix(); }
     /** How much of the player to draw: fades out when the lens is pushed right up to them. */
