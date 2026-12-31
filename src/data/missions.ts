@@ -54,3 +54,15 @@ export const PASS: MissionText = {
   extras: { dark: 'Never trip a light', seen: 'Never be seen', back: 'Every trophy back where it was' },
   after: 'Fourteen years of cars that were towed twice, paid for twice, and once in a while never towed at all. It is all in his handwriting. He has lovely handwriting.',
 };
+export const DAWN: MissionText = {
+  id: 'dawn', title: 'Five A.M.', hint: 'We have the books, and he has six cars that are not in them. I would like to give those back, all at once, on his own street. I left a mark by the yard gate.', start: [60.6, 91.2], day: 7, hour: 3.8, pay: 700, tune: 'drive',
+  brief: ['In Brookline no car may stand on the street overnight. Nobody knows that better than Whit Carmody, who lives on John Street and sleeps like a baby.', 'Drive his hidden cars out of the yard and park them between the chalk lines on his street before five. While one of us drives, the other walks back for the next. Gus is out in the truck. He only notices what moves.'],
+  stages: {
+    two: ['Park two cars on John Street', 'Stop between the chalk lines. When Gus comes by, pull over and sit still.'],
+    four: ['Park two more', 'He only notices what moves. The closer he is, the faster he notices.'],
+    six: ['Two more, if you dare', 'Four is enough. Six is all of them. If he catches this one, you still have four.'],
+    five: ['Watch', 'It is five o\'clock.'],
+  },
+  extras: { six: 'All six cars', square: 'Every car square between its lines', ghost: 'Gus never gives you a second look' },
+  after: 'The whole block came out to look. Somebody brought coffee. By eight o\'clock the town had the books, the tow company had a new owner called "pending," and Whit Carmody had six tickets in his own name.',
+};
