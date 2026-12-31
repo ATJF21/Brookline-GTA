@@ -20,6 +20,8 @@ import { Talk } from './talk';
 import { Gossip } from './gossip';
 import { gunPose } from './guns';
 import { Partner } from './partner';
+import { Actor } from './actor';
+import { CAST } from '../data/cast';
 import type { Mind, World } from './mind';
 import type { Deed } from '../data/social';
 import { SOCIAL } from '../data/social';
@@ -51,6 +53,7 @@ export class People implements Neighbours {
     for (const [s, a] of made) { this.scene.add(a.root, a.blob); if (DYE[s.id]) a.dye(...DYE[s.id]); const p = new Person(s, a, this.physics, this); p.f.crash = (at, v) => this.through(at, v); this.people.push(p); }
     for (const o of await Promise.all(OFFICERS.map(async s => [s, await Avatar.load(`./people/${s.model}.glb`, this.player.av)] as const))) { this.scene.add(o[1].root, o[1].blob); const p = new Officer(o[0], o[1], this.physics, this); p.f.crash = (at, v) => this.through(at, v); this.officers.push(p); this.people.push(p); }
     { const a = await Avatar.load('./people/dez.glb', this.player.av, true); this.scene.add(a.root, a.blob); this.partner = new Partner(a, this.physics, this); this.partner.f.crash = (at, v) => this.through(at, v); this.people.push(this.partner); }
+    for (const [s, a] of await Promise.all(CAST.map(async s => [s, await Avatar.load(`./people/${s.model}.glb`, this.player.av)] as const))) { this.scene.add(a.root, a.blob); const p = new Actor(s, a, this.physics, this); this.cast.set(s.id, p); this.people.push(p); }
     const L = this.town.law, cam = V(); this.dispatch = new Dispatch(this.officers, L, this, p => (cam.copy(this.player.chest), L.spotClear(cam, p) && this.watching(p))); const body = await DogBody.load(); this.scene.add(body.root); this.dog = new Dog(body, this.physics, this.town, this.player, () => { const p = this.people.find(p => p.id === 'peg')!; return { pos: p.body.pos, home: L.indoors(p.body.pos), down: p.f.down }; }, () => this.mark()); this.muster();
   }
   /** Set by the game: could the player's camera see this place? */ watching: (p: THREE.Vector3) => boolean = () => true;
@@ -59,7 +62,7 @@ export class People implements Neighbours {
   /** Everybody dresses for the day. */
   dress(cold: number) { this.people.forEach((p, i) => { if (p.duty) return; let h = this.hats.get(p); if (h === undefined) { if (cold > 3) return; this.hats.set(p, h = hat(p.av, i * 7 + 1)); } if (h) h.visible = cold < 3 - (i % 4) * 1.6; }); }
   get here() { return this.people.filter(p => !p.away); }
-  /** The other lead. */ partner!: Partner;
+  /** The other lead. */ partner!: Partner; /** People who are only here when a mission needs them. */ cast = new Map<string, Actor>();
   private muster() { this.all.length = 0; this.all.push(this.player, ...this.here.map(p => p.f)); }
   byId(id: string) { return this.people.find(p => p.id === id); }
   get now() { return this.town.clock.time; }

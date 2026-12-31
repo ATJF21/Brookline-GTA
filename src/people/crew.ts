@@ -19,6 +19,7 @@ export class Crew {
     const why = this.busy(), P = this.people.player, m = this.partner, b = P.body; if (this.wait > 0 && !force) return false; if (!force && (why || m.away || m.f.down || m.f.heldBy || m.seatIn || P.down || P.heldBy || P.holds || b.mode !== 'ground' && b.mode !== 'sit' || b.seat?.ride)) { this.note(why || (m.f.down ? `${m.lead.name} is down.` : m.seatIn || b.seat?.ride ? 'Not while riding.' : 'Not just now.')); return false; }
     this.wait = .7; this.blink(() => this.change()); return true;
   }
+  /** At once, whatever they are doing. */ force() { const P = this.people.player; this.partner.ride(null as never); if (P.down || P.body.mode !== 'ground') { P.mendAll(); } this.change(); }
   private change() {
     const P = this.people.player, m = this.partner, b = P.body, q = m.body, here = [b.pos.x, b.pos.y + .02, b.pos.z, b.yaw] as const, there = [q.pos.x, q.pos.y + .02, q.pos.z, q.yaw] as const, low = [b.stance, q.stance]; if (b.mode === 'sit') { b.stand(); here[0]; } this.pack(); const A = P.av as unknown as Record<string, unknown>, B = m.av as unknown as Record<string, unknown>; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) [A[k], B[k]] = [B[k], A[k]];
     const keep = (f: typeof P) => ({ health: f.health / f.max, bleed: f.bleed, bleedFor: f['bleedFor'], hurtLeg: f.hurtLeg, hurtArm: f.hurtArm }), put = (f: typeof P, s: ReturnType<typeof keep>) => { f.health = s.health * f.max; f.bleed = s.bleed; f['bleedFor'] = s.bleedFor; f.hurtLeg = s.hurtLeg; f.hurtArm = s.hurtArm; }, sp = keep(P), sq = keep(m.f);
