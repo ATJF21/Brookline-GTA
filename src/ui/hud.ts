@@ -9,27 +9,29 @@ import type { Lookouts } from '../law/lookouts';
 import { BAND, type Pick } from '../law/pick';
 import { Officer } from '../law/police';
 import { Outfit } from '../player/wardrobe';
+import { settings } from '../core/settings';
 import type { Guns } from '../people/guns';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, key = (x: string, t: string) => `<span><kbd>${x}</kbd>${t}</span>`;
 export class Hud {
   paused = true; private cache = new Map<string, string>(); private statsOn = false; private timer = 0; private n = 0; private locked = false; private v = new THREE.Vector3(); reading = false; photoSoon = false; private snap = 0; onPause: () => void = () => {};
   loading(what: string, f: number) { $('load').textContent = what; $('bar').style.width = f * 100 + '%'; }
-  hide() { $('start').hidden = true; $('left').hidden = false; this.paused = false; }
+  hide() { $('start').hidden = true; $('left').hidden = false; this.paused = false; this.begun = true; }
   /** Only touches the page when the text changes. */
   private put(id: string, html: string | null) { if (this.cache.get(id) === (html ?? '')) return; this.cache.set(id, html ?? ''); const e = $(id); e.hidden = !html; if (html) e.innerHTML = html; }
   /** The kinds of day there are, and today's. */
   seasons(names: string[], now: () => number, pick: (i: number) => void) { const s = $<HTMLSelectElement>('season'); names.forEach((n, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n; s.append(o); }); s.onchange = () => pick(+s.value); this.today = () => { if (document.activeElement !== s) s.value = String(now()); }; }
   private today = () => {};
-  ready(play: () => void, go: (id: string) => void, places: string[][], kinds: string[][], make: (k: string) => void, time: (h: number) => void, saved: boolean, fresh: () => void, crowd: People, wanted: (n: number) => void, ring: () => void) {
+  ready(play: () => void, go: (id: string) => void, places: string[][], kinds: string[][], make: (k: string) => void, time: (h: number) => void, saved: boolean, crowd: People, wanted: (n: number) => void, ring: () => void) {
     for (let i = 0; i < 6; i++) { const x = document.createElement('button'); x.textContent = String(i); x.setAttribute('aria-label', `Wanted level ${i}`); x.onclick = () => wanted(i); $('level').append(x); } $('ring').onclick = ring;
     for (const p of crowd.people) { const x = document.createElement('option'); x.value = p.id; x.textContent = p.spec.name; $('who').append(x); } const who = () => crowd.people.find(p => p.id === $<HTMLSelectElement>('who').value)!; $('bring').onclick = () => { const b = crowd.player.body, f = b.forward, q = who(); if (q.away) q.arrive([0, 0]); q.f.place(b.pos.x + f.x * 1.6, b.pos.y + .1, b.pos.z + f.z * 1.6, b.yaw + Math.PI); }; $('calm').onclick = () => who().calmDown(); $('anger').onclick = () => who().provoke(crowd.player); $('likes').oninput = () => { who().heart.like = +$<HTMLInputElement>('likes').value; }; $('goto').onclick = () => { const q = who(), b = q.body, f = b.forward; if (!q.away) crowd.player.place(b.pos.x + f.x * 1.7, b.pos.y + .1, b.pos.z + f.z * 1.7, b.yaw + Math.PI); }; this.crowd = crowd;
-    const b = $<HTMLButtonElement>('play'); $('loading').hidden = true; b.hidden = false; if (saved) { b.textContent = 'Continue'; $('fresh').hidden = false; } b.onclick = () => { this.hide(); play(); }; b.focus(); $('fresh').onclick = () => { if ($('fresh').dataset.sure) fresh(); else { $('fresh').dataset.sure = '1'; $('fresh').textContent = 'Erase this game and start over?'; } };
+    const b = $<HTMLButtonElement>('play'); $('loading').hidden = true; $('nav').hidden = false; if (saved) b.textContent = 'Continue'; b.onclick = () => { this.hide(); play(); }; b.focus();
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && $('debug').hidden && this.locked) this.pause(); this.locked = !!document.pointerLockElement; });
-    addEventListener('keydown', e => { if (e.code === 'Escape' && !this.paused && !document.pointerLockElement) this.pause(); });
+    addEventListener('keydown', e => { if (e.code === 'Escape' && !this.paused && !document.pointerLockElement) this.pause(); else if (this.paused && this.begun && $('booth').hidden && (e.code === 'Escape' || e.code === 'KeyM')) this.back(e.code); });
     for (const [id, name] of places) { const x = document.createElement('button'); x.textContent = name; x.onclick = () => { go(id); this.toggleDebug(); play(); }; $('places').append(x); }
     for (const [id, name] of kinds) { const x = document.createElement('option'); x.value = id; x.textContent = name; $('kind').append(x); } $('make').onclick = () => make($<HTMLSelectElement>('kind').value); $('time').oninput = () => time(+$<HTMLInputElement>('time').value);
   }
-  private pause() { this.paused = true; $('start').hidden = false; $('play').textContent = 'Resume'; $('play').focus(); $('fresh').hidden = false; this.onPause(); }
+  /** Set by the game: Escape or M while the menu is up. */ back: (code: string) => void = () => {}; private begun = false;
+  pause() { this.paused = true; $('start').hidden = false; $('play').textContent = 'Resume'; $('play').focus(); this.onPause(); }
   toggleDebug() { const d = $('debug'); d.hidden = !d.hidden; if (!d.hidden && document.pointerLockElement) document.exitPointerLock(); }
   get debugOpen() { return !$('debug').hidden; }
   toggleStats() { this.statsOn = !this.statsOn; $('stats').hidden = !this.statsOn; }
@@ -46,8 +48,8 @@ export class Hud {
   /** The keys for whatever she is riding in. */ keys: [string, string][] | null = null; private crowd: People | null = null; private hint = 0;
   /** Health, what people say, and the fighting keys while somebody is close. */
   fight(P: People, yaw: number) {
-    const f = P.player, hurt = f.health < 99.5, l = P.line; const h = $('hp'); if (h.hidden === hurt) h.hidden = !hurt; if (hurt) { (h.firstElementChild as HTMLElement).style.width = f.health + '%'; } this.put('say', l && !P.talk.on ? `${l.who ? `<b></b>` : ''}<span></span>` : null); if (l && !P.talk.on) { const e = $('say'); if (l.who) e.firstElementChild!.textContent = l.who; const t = e.lastElementChild!; if (t.textContent !== l.text) t.textContent = l.text; }
-    const near = !P.talk.on && P.idle && !f.down && f.body.mode === 'ground' && P.people.some(p => p.f.dist(f) < 3.2 && Math.abs(p.body.pos.y - f.body.pos.y) < 1.2); this.hint = near ? 1.2 : Math.max(0, this.hint - 1 / 60); void yaw;
+    const f = P.player, hurt = f.health < 99.5, l = P.line; const h = $('hp'); if (h.hidden === hurt) h.hidden = !hurt; if (hurt) { (h.firstElementChild as HTMLElement).style.width = f.health + '%'; } this.put('say', l && !P.talk.on && settings.subtitles ? `${l.who ? `<b></b>` : ''}<span></span>` : null); if (l && !P.talk.on && settings.subtitles) { const e = $('say'); if (l.who) e.firstElementChild!.textContent = l.who; const t = e.lastElementChild!; if (t.textContent !== l.text) t.textContent = l.text; }
+    const near = !P.talk.on && P.idle && !f.down && f.body.mode === 'ground' && P.people.some(p => p !== P.partner && p.f.dist(f) < 3.2 && Math.abs(p.body.pos.y - f.body.pos.y) < 1.2); this.hint = near ? 1.2 : Math.max(0, this.hint - 1 / 60); void yaw;
     this.put('moves', this.keys ? this.keys.map(k => key(k[0], k[1])).join('') : f.heldBy ? key('Space', 'Break free') : f.holds ? (f.drags ? key('W A S D', 'Drag') + key('R', 'Heave') + key('Q', 'Let go') : key('Click', 'Hit') + key('R', 'Throw') + key('F', 'Shove away') + key('Q', 'Let go')) : f.guard ? key('Space', 'Dodge') : this.hint > 0 && P.idle && !f.down ? key('Click', 'Punch. Hold to hit hard') + key('Right click', 'Hold to block') + key('R', 'Grab') + key('F', 'Shove') : null);
     if (this.crowd && this.debugOpen) { const q = this.crowd.people.find(p => p.id === $<HTMLSelectElement>('who').value)!; $('mood').textContent = `${q.mood}, health ${q.f.health.toFixed(0)} of ${q.f.max}, anger ${(q.anger * 100).toFixed(0)}, fear ${(q.fear * 100).toFixed(0)}. ${q.heart.opinion[0].toUpperCase() + q.heart.opinion.slice(1)} (${q.heart.like.toFixed(0)}). Remembers ${q.heart.memories.length ? q.heart.memories.map(m => `${m.what} ${m.who}${m.from ? ' from ' + m.from : ''}`).join(', ') : 'nothing'}.`; if (document.activeElement !== $('likes')) $<HTMLInputElement>('likes').value = String(q.heart.like); }
   }

@@ -36,7 +36,7 @@ export class Partner extends Person {
   leave() { this.seatIn = null; super.leave(); }
   arrive(at: [number, number]) { super.arrive(at); this.coming = true; }
   /** Next to the player, out of the way. */
-  beside() { const P = this.N.player.body, a = this.N.town.nav.around(P.pos, 1.8, this.N.rnd) ?? P.pos.clone().add(V(.9, .05, .4)); this.away = false; this.f.place(a.x, a.y + .03, a.z, Math.atan2(P.pos.x - a.x, P.pos.z - a.z)); }
+  beside() { const P = this.N.player.body, s = V(-Math.cos(P.yaw) * 1.3 + Math.sin(P.yaw) * .7, 0, Math.sin(P.yaw) * 1.3 + Math.cos(P.yaw) * .7), n = this.N.town.nav.near(P.pos.clone().add(s), .8), a = n >= 0 ? this.N.town.nav.point(n) : this.N.town.nav.around(P.pos, 1.8, this.N.rnd) ?? P.pos.clone().add(V(.9, .05, .4)); this.away = false; this.f.place(a.x, a.y + .03, a.z, Math.atan2(P.pos.x - a.x, P.pos.z - a.z)); }
   ride(c: Car | null) {
     if (c === this.seatIn) return; if (c) { this.seatIn = c; const s = c.spec.seat, at = c.world3(-s.x, s.y, s.z); this.body.sit(at, c.yaw, false); this.body.seat!.ride = true; this.body.collider.setEnabled(false); return; }
     const o = this.seatIn!; this.seatIn = null; const side = o.spec.seat.x > 0 ? -1 : 1, at = o.world3(side * (o.spec.W / 2 + .55), .1, o.spec.seat.z); this.body.collider.setEnabled(true); this.f.place(at.x, Math.max(at.y, .05) + .05, at.z, o.yaw);

@@ -34,6 +34,7 @@ export class Marathon {
   private kerb(s: number, back = 0) { const q = along(this.line, s); let d = 4.5; while (d < 9 && !onWalk(q.x - Math.cos(q.yaw) * d, q.z + Math.sin(q.yaw) * d)) d += .1; d += .55 + back; return { x: q.x - Math.cos(q.yaw) * d, z: q.z + Math.sin(q.yaw) * d, yaw: q.yaw }; }
   get on() { const h = this.clock.hour; return this.weather.index === RACE.day && h >= RACE.from && h < RACE.to; }
   /** Cars are kept away a little earlier. */
+  /** How loud the crowd is from here. */ crowd(p: THREE.Vector3) { if (!this.on) return 0; const d = nearest(this.line, p.x, p.z).d; return Math.max(0, 1 - d / 70); }
   get soon() { const h = this.clock.hour; return this.weather.index === RACE.day && h >= RACE.from - .4 && h < RACE.to; }
   private stripe(s: number, text: string, colour: string) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const x = c.getContext('2d')!; x.fillStyle = colour; x.fillRect(0, 0, 1024, 160); x.fillStyle = '#f1e9d6'; x.fillRect(0, 10, 1024, 8); x.fillRect(0, 142, 1024, 8); x.font = 'bold 104px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text.split('').join('\u2009'), 512, 84);

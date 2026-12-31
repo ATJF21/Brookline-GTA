@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 const { chromium } = createRequire('/')('playwright');
 /** Opens the real game in a real browser, stopped, so a script can press keys and step time exactly. */
 export async function openGame({ w = 1280, h = 720, query = 'test', law = false, empty = false, args = [] } = {}) {
-  const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
+  const server = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
   const url = server.resolvedUrls.local[0], browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...args] });
   const page = await browser.newPage({ viewport: { width: w, height: h } }), errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
