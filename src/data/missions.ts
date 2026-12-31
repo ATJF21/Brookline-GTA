@@ -19,3 +19,14 @@ export const VAN: MissionText = {
   extras: { dark: 'Never touched by the light', key: 'The right key the first time', clean: 'Not a scratch on the van' },
   after: 'The van is yours again. It is parked behind the house, off the street, where nobody can tow it.',
 };
+export const SIGNS: MissionText = {
+  id: 'signs', title: 'Sign Language', hint: 'He puts tow signs next to cars that belong to nobody important. Come and find me on Larkin Street. I have had an idea about that.', start: [2, -7.2], day: 0, hour: 2.6, pay: 250, tune: 'sneak',
+  brief: ['Carmody has put out his own tow signs on Larkin Street, beside the neighbors and never beside his friends. The truck takes whatever stands inside a yellow ring, nearest first.', 'So move the signs. A sign in your hands is the only thing he can hold against you, and he is out here himself tonight, with a flashlight and very nice manners.'],
+  stages: {
+    one: ['Get a friend of Carmody towed', 'Pick up a sign and set it down beside a friend. Never let him see you carry it.'],
+    two: ['Get a second friend towed', 'One of you can keep him talking while the other one carries. T changes over.'],
+    three: ['Get the last friend towed', 'The truck goes for whatever is nearest to it first.'],
+  },
+  extras: { none: 'Not one neighbor towed', quiet: 'He never suspects a thing' },
+  after: 'Three of his best friends will be at his gate at nine with checkbooks. He will have to look them in the eye. The pawn shop on Harvard Street paid for the hubcaps.',
+};

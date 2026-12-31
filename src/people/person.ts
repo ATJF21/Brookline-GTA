@@ -92,7 +92,7 @@ export class Person implements Target {
 
   // ---- moving
   /** Head for a place. Feels ahead and slides round whatever is in the way. */
-  protected go(to: THREE.Vector3, run: boolean, near = .35): boolean {
+  go(to: THREE.Vector3, run: boolean, near = .35): boolean {
     const p = this.body.pos, W = this.will, dx = to.x - p.x, dz = to.z - p.z, L = Math.hypot(dx, dz); if (L < near) { this.stuck = 0; return true; } const want = Math.atan2(dx, dz); let best = want, score = -9; const rise = THREE.MathUtils.clamp((to.y - p.y) / Math.max(1, L), 0, .75);
     for (const o of [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.6, -1.6, 2.3, -2.3]) { const a = want + o, d = V(Math.sin(a), rise, Math.cos(a)).normalize(), far = Math.min(L, run ? 2.2 : 1.3); let free = far; for (const h of [.45, 1.15]) for (const s of [-.2, .2]) { const r = this.body.probe.ray(p.x + d.z * s, p.y + h, p.z - d.x * s, d, far, SOLID); if (r) free = Math.min(free, r.timeOfImpact); } const k = free / far * 1.5 - Math.abs(o) * .42 + (Math.sign(o) === this.side ? .1 : 0) - Math.abs(wrap(a - W.yaw)) * .06; if (k > score) { score = k; best = a; if (o && Math.sign(o) !== this.side) this.turn = Math.sign(o); } if (!o && free >= far) break; }
     if (this.turn) { this.side = this.turn; this.turn = 0; } W.yaw = best; W.down.add('KeyW'); if (run) W.down.add('ShiftLeft'); return false;
