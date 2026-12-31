@@ -65,6 +65,8 @@ export class Traffic {
   /** In front of the car, on its own side of the street. From inside the yard, out by the gate first. */
   private route(c: Car) { const T = this.truck, R = this.cars.roads, a = R.locate(c.pos.x, c.pos.z, c.yaw), D = this.tower!; D.side = 0; const l = a.lane, s = Math.min(l.len - .5, a.s + (c.spec.L + T.spec.L) / 2 + 1.2), q = { x: 0, z: 0 }; const f = R.locate(T.pos.x, T.pos.z, T.yaw), w = R.way(f.lane.id, l.id, f.s, s); void q; if (w) D.follow(w, f.s, s); else this.home(); }
   private home() { this.job = { car: this.job!.car, t: 0, stage: 'home' }; if (!this.tower!.goTo(57.8, 95)) this.tower!.done = true; }
+  /** For anybody who asks where the player's car went. */
+  whereHers() { return this.caught.includes(this.hers) ? 'It is in Carmody\'s yard, by Beacon Street. The box on the gate takes money.' : null; }
   pay(): boolean { if (this.hands.cash < FEE) return false; this.hands.cash -= FEE; this.paid = true; this.shut(false); this.hers.ticket = 0; return true; }
   /** The box by the gate. */
   get box(): Target { const [x, z] = YARD_LOT.box; return { id: 'yard.box', name: 'Carmody & Daughters', at: V(x, 1.35, z + .2), size: .5, own: () => false, acts: (): Act[] => { const L: Act[] = [{ label: 'Read the notice', run: () => this.cars.note(`Tow $${BAN.tow}. Storage $${BAN.storage}. Handling $${BAN.handling}. Kindness free. Total $${FEE}, exact change.`) }]; if (this.caught.includes(this.hers) && !this.paid) L.unshift({ label: `Pay $${FEE} for the hatchback`, run: () => { if (this.pay()) { audio.play('coin', null, .7); audio.play('metal', V(x, 1.4, z)); this.cars.note('Thank you for parking with us. The gate is open.'); } else this.cars.note(`You have $${this.hands.cash}. It wants $${FEE}.`); } }); return L; } }; }

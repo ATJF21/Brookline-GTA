@@ -53,9 +53,10 @@ export function buildHouse(b: Builder, h: HouseSpec, yard: number, doors: Door[]
   }
 }
 
-function wall(b: Builder, h: HouseSpec, w: WallSpec, yard: number, doors: Door[], wins: Windows) {
-  const f = h.floors[w.floor], y0 = f.y + yard - (w.outside ? .05 : 0), top = w.outside ? (w.floor === 0 ? h.floors[1].y - .05 : h.eave) + yard : f.ceil + yard, fy = f.y + yard;
-  const t = (w.outside ? h.wall : h.partition) / 2, plus: MatKey = w.outside === 1 ? 'clapboard' : 'plaster', minus: MatKey = w.outside === -1 ? 'clapboard' : 'plaster';
+export interface WallStyle { id: string; floors: { y: number; ceil: number }[]; eave: number; wall: number; partition: number; siding: number; trim: number; skin?: MatKey; }
+export function wall(b: Builder, h: WallStyle, w: WallSpec, yard: number, doors: Door[], wins: Windows) {
+  const f = h.floors[w.floor], y0 = f.y + yard - (w.outside ? .05 : 0), top = w.top !== undefined ? w.top + yard : w.outside ? (w.floor === 0 ? h.floors[1].y - .05 : h.eave) + yard : f.ceil + yard, fy = f.y + yard;
+  const t = (w.outside ? h.wall : h.partition) / 2, plus: MatKey = w.outside === 1 ? h.skin ?? 'clapboard' : 'plaster', minus: MatKey = w.outside === -1 ? h.skin ?? 'clapboard' : 'plaster';
   const tp = w.outside === 1 ? h.siding : w.paint![0], tm = w.outside === -1 ? h.siding : w.paint![1];
   const piece = (u0: number, u1: number, v0: number, v1: number, mid = false) => {
     if (w.axis === 'x') b.box('paintIn', u0, v0, w.at - t, u1, v1, w.at + t, { tint: PAINT.trim, faces: { pz: plus, nz: minus, ...(mid ? { px: null, nx: null } : ends(u0, u1, 'nx', 'px')) }, tints: { pz: tp, nz: tm } });
@@ -85,10 +86,10 @@ function wall(b: Builder, h: HouseSpec, w: WallSpec, yard: number, doors: Door[]
       if (o.kind === 'window') part(mat, a - .14, c + .14, lo - .05, lo, s > 0 ? t : -t - .07, s > 0 ? t + .07 : -t, tint);
     }
     if (o.kind === 'window') {
-      const mid = (lo + hi) / 2, q = .05, tr = h.trim; // the frame and the fixed upper sash; the lower sash and all glass belong to Windows
+      const mid = o.fixed ? lo + (hi - lo) * .78 : (lo + hi) / 2, q = .05, tr = h.trim; // the frame and the fixed upper sash; the lower sash and all glass belong to Windows
       part('paint', a, a + .015, lo, hi, -.06, .06, tr); part('paint', c - .015, c, lo, hi, -.06, .06, tr); part('paint', a, c, lo, lo + .015, -.06, .06, tr);
       const s = w.outside ?? 1, d0 = Math.min(.004 * s, .04 * s), d1 = Math.max(.004 * s, .04 * s); part('paint', a, a + q, mid, hi, d0, d1, tr); part('paint', c - q, c, mid, hi, d0, d1, tr); part('paint', a, c, hi - q, hi, d0, d1, tr); part('paint', a, c, mid - .03, mid + .02, d0, d1, tr); part('paint', o.at - .012, o.at + .012, mid, hi, d0, d1, tr);
-      wins.add({ id: `${h.id}.w${wins.all.length + 1}`, axis: w.axis, wall: w.at, a, c, lo, hi, out: s, latched: !o.loose });
+      wins.add({ id: `${h.id}.w${wins.all.length + 1}`, axis: w.axis, wall: w.at, a, c, lo, hi, out: s, latched: !o.loose, fixed: o.fixed, mid });
     }
     if (o.kind === 'door') doors.push(new Door(b, { id: `${h.id}.${o.id}`, axis: w.axis, wall: w.at, at: o.at, w: o.w, y0: fy, y1: hi, hinge: o.hinge, swing: o.swing, color: o.color, panes: !!o.front, out: w.outside, locked: !!o.locked }));
   }

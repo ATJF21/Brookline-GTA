@@ -1,0 +1,118 @@
+{
+ "lines": {
+  "sold": [
+   "Enjoy! It's sad, then it's snowy, then it's both.",
+   "Here you go. Extra butter means I pressed the thing twice."
+  ],
+  "ticket": [
+   "Uh, hi, sorry, ticket? It's nine dollars. It's a really good nine dollars."
+  ],
+  "advice": [
+   "Middle of the row. The springs are younger."
+  ],
+  "closing": [
+   "That was the last show. I've got to sweep under you."
+  ],
+  "unpaid": [
+   "Hey, that's, okay, I'm going to have to write that down!"
+  ],
+  "out": [
+   "Oh, that's just me and the popcorn back here. You can't, sorry."
+  ],
+  "hello": [
+   "One for the picture? It's the only one we have."
+  ],
+  "again": [
+   "Seeing it again? I've seen it two hundred times. I still hope she finds it."
+  ],
+  "bye": [
+   "Tell people! Tell anybody!"
+  ],
+  "hiLike": [
+   "You get the good bucket. Don't ask what the other one is."
+  ],
+  "hiHate": [
+   "We're, um, sold out. For you."
+  ],
+  "call": [
+   "Hi, police? The theatre on Harvard Street. There's somebody in here who isn't in the movie."
+  ]
+ },
+ "hub": [
+  [
+   "What's playing?",
+   "film"
+  ],
+  [
+   "Do people come?",
+   "come"
+  ],
+  [
+   "Do you like it here?",
+   "like"
+  ]
+ ],
+ "nodes": {
+  "film": {
+   "say": [
+    "The Long Winter of Mrs. Pell. She parks her car for one evening, and it's gone. That's the whole plot. It ruins people."
+   ],
+   "pick": [
+    [
+     "That hits close to home.",
+     "home",
+     "",
+     "fact:signs"
+    ],
+    [
+     "Does she find it?",
+     "find"
+    ]
+   ]
+  },
+  "home": {
+   "say": [
+    "Right? A guy from the tow company walked out in reel three."
+   ]
+  },
+  "find": {
+   "say": [
+    "I'm not allowed to say. My lip is doing it, isn't it. Don't look at my lip."
+   ],
+   "pick": [
+    [
+     "I didn't see anything.",
+     "",
+     "",
+     "like+3"
+    ]
+   ]
+  },
+  "come": {
+   "say": [
+    "When it snows. When there's a ban on, they can't drive home, so they stay for the second show."
+   ]
+  },
+  "like": {
+   "say": [
+    "I get to sit in the dark and get paid. I'd do it for the dark."
+   ]
+  }
+ },
+ "want": {
+  "kind": "camera",
+  "ask": "I want to make my own picture. I don't have a camera, which people say is a big part of it.",
+  "thanks": "It winds! It actually winds! You're in the credits. First name.",
+  "like": 26
+ },
+ "news": [
+  [
+   0,
+   "Sofia letters the marquee for free tickets. She's never once seen the end."
+  ],
+  [
+   15,
+   "Marcus played along to the silent one night. Eleven people cried. One was me."
+  ]
+ ]
+}

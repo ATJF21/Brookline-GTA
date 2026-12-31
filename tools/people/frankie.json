@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "biker_vest",
+  "gender": 0,
+  "age": 0.57,
+  "muscle": 0.66,
+  "weight": 0.5,
+  "height": 0.58,
+  "african": 0,
+  "asian": 0,
+  "caucasian": 1,
+  "skin": "middleage_caucasian_female",
+  "eyes": "blue",
+  "hair": "ponytail01",
+  "hairTint": "#8a2f1e",
+  "top": "oversized_tee",
+  "bottom": "baggy_jeans",
+  "shoes": "combat_boots",
+  "garmentStyles": {
+   "oversized_tee": {
+    "pattern": "jersey",
+    "color": "#1f2326",
+    "color2": "#1f2326"
+   },
+   "baggy_jeans": {
+    "pattern": "solid",
+    "color": "#2a3442",
+    "color2": "#2a3442"
+   },
+   "biker_vest": {
+    "pattern": "leather",
+    "color": "#23211f",
+    "color2": "#23211f"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

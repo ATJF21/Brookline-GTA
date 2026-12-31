@@ -1,0 +1,124 @@
+{
+ "lines": {
+  "sold": [
+   "Yours. No returns, no questions, no stories.",
+   "Sold. Don't tell me what it's for."
+  ],
+  "bought": [
+   "I can move that. Here.",
+   "Fair price. Well, a price."
+  ],
+  "hot": [
+   "That still has somebody's fingerprints on it. Quarter price, and I never saw you.",
+   "Hm. I read the paper, you know. Take it or leave it."
+  ],
+  "advice": [
+   "Clocks. Cameras. Anything a grandmother would miss. No umbrellas.",
+   "Bring me something shiny and I'll bring you something green."
+  ],
+  "closing": [
+   "Closing up. The gate comes down with or without you."
+  ],
+  "unpaid": [
+   "That has a price on it! And now so do you!"
+  ],
+  "out": [
+   "Back of the counter is mine. Everything on it, too."
+  ],
+  "hello": [
+   "Buying, selling, or hiding from the rain?"
+  ],
+  "again": [
+   "Back to visit your things?"
+  ],
+  "bye": [
+   "Bring receipts. Kidding. Never bring receipts."
+  ],
+  "hiLike": [
+   "For you I'll round up. Once."
+  ],
+  "hiHate": [
+   "I'm not buying anything from you."
+  ],
+  "call": [
+   "Police. Brass Ring Loans, on Larkin. Somebody's helping themselves."
+  ]
+ },
+ "hub": [
+  [
+   "Where does it all come from?",
+   "where"
+  ],
+  [
+   "Do you know Whit Carmody?",
+   "whit"
+  ],
+  [
+   "Is that ukulele any good?",
+   "uke"
+  ]
+ ],
+ "nodes": {
+  "where": {
+   "say": [
+    "Basements, breakups, and people who bought a boat. Mostly boats."
+   ]
+  },
+  "whit": {
+   "say": [
+    "He sells me hubcaps. By the box. Funny thing for a tow yard to have so many of."
+   ],
+   "pick": [
+    [
+     "Whose hubcaps?",
+     "caps",
+     "",
+     "fact:signs"
+    ],
+    [
+     "Hubcaps fall off.",
+     "off"
+    ]
+   ]
+  },
+  "caps": {
+   "say": [
+    "I keep a ledger. Dates, makes. If somebody honest ever asks to see it, I might even let them."
+   ]
+  },
+  "off": {
+   "say": [
+    "In fours?"
+   ]
+  },
+  "uke": {
+   "say": [
+    "It has all its strings and most of its dignity."
+   ],
+   "pick": [
+    [
+     "I know the feeling.",
+     "",
+     "",
+     "like+3"
+    ]
+   ]
+  }
+ },
+ "want": {
+  "kind": "vaseBlue",
+  "ask": "My father wants a patterned vase, blue. Not one of mine. He says mine are all sad.",
+  "thanks": "That is not a sad vase. He'll pretend not to like it. Perfect.",
+  "like": 20
+ },
+ "news": [
+  [
+   0,
+   "June sells houses and I sell what falls out of them. We should be partners."
+  ],
+  [
+   15,
+   "Eddie pawned his radio in October, and Gus bought it back for him. Didn't tell him."
+  ]
+ ]
+}

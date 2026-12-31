@@ -1,0 +1,54 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [],
+  "jacket": "biker_vest",
+  "gender": 1,
+  "age": 0.42,
+  "muscle": 0.5,
+  "weight": 0.38,
+  "height": 0.62,
+  "african": 0,
+  "asian": 0.25,
+  "caucasian": 0.75,
+  "skin": "young_caucasian_male",
+  "eyes": "brown",
+  "hair": "afro01",
+  "hairTint": "#171210",
+  "top": "suit_shirt_tie",
+  "bottom": "uniform_trousers",
+  "shoes": "sneakers",
+  "garmentStyles": {
+   "suit_shirt_tie": {
+    "pattern": "solid",
+    "color": "#e8e0d0",
+    "color2": "#7a1f1f"
+   },
+   "biker_vest": {
+    "pattern": "solid",
+    "color": "#7a1f1f",
+    "color2": "#7a1f1f"
+   },
+   "uniform_trousers": {
+    "pattern": "solid",
+    "color": "#1f1d20",
+    "color2": "#1f1d20"
+   },
+   "sneakers": {
+    "pattern": "nappa",
+    "color": "#191919",
+    "color2": "#191919"
+   }
+  }
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

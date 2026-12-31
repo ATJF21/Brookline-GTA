@@ -1,0 +1,49 @@
+[
+ {
+  "expression": "neutral",
+  "makeup": 0,
+  "outfit": "none",
+  "faceShapes": false,
+  "speechShapes": false,
+  "teeth": "none",
+  "tongue": false,
+  "accessories": [
+   "aviators",
+   "watch_gold"
+  ],
+  "jacket": "none",
+  "gender": 1,
+  "age": 0.63,
+  "muscle": 0.5,
+  "weight": 0.7,
+  "height": 0.55,
+  "african": 1,
+  "asian": 0,
+  "caucasian": 0,
+  "skin": "middleage_african_male",
+  "eyes": "brown",
+  "hair": "buzz",
+  "hairTint": "#2b2624",
+  "top": "camp_shirt",
+  "bottom": "suit_trousers",
+  "shoes": "oxfords",
+  "garmentStyles": {
+   "camp_shirt": {
+    "pattern": "tropical",
+    "color": "#5a2a4a",
+    "color2": "#c9a44a"
+   },
+   "suit_trousers": {
+    "pattern": "suiting",
+    "color": "#2a2628",
+    "color2": "#2a2628"
+   }
+  },
+  "facialHair": "mustache",
+  "beardColor": "#4a4642"
+ },
+ {
+  "animations": "none",
+  "detail": "low"
+ }
+]

@@ -1,0 +1,126 @@
+{
+ "lines": {
+  "deposit": [
+   "Thank you. I'll put it with its friends.",
+   "Received, counted, and counted again."
+  ],
+  "withdraw": [
+   "There you are. Do count it, I won't be offended.",
+   "Fresh ones. Mind the edges."
+  ],
+  "balance": [
+   "Let me see. Yes. There it is.",
+   "I looked it up twice, to be polite."
+  ],
+  "advice": [
+   "Save a little. Then forget where you put it."
+  ],
+  "closing": [
+   "I'm afraid it's five o'clock. The door is very strict about it."
+  ],
+  "unpaid": [
+   "Excuse me! That is, that isn't, that's the bank's!"
+  ],
+  "out": [
+   "Oh. Oh, no. Customers stay on that side. It's really the whole idea."
+  ],
+  "hello": [
+   "Good day. Are you opening an account, or only warming up?"
+  ],
+  "again": [
+   "Welcome back. Your money asked after you."
+  ],
+  "bye": [
+   "Mind how you go. And what you carry."
+  ],
+  "hiLike": [
+   "A pleasure, as ever. Have a pen. They're not supposed to leave, but have a pen."
+  ],
+  "hiHate": [
+   "I'll have to ask you to use the other bank."
+  ],
+  "hiFear": [
+   "Please. There's a button. I haven't pressed it. I'm only mentioning it."
+  ],
+  "call": [
+   "Yes, hello, Corner Savings, on Larkin Street. I pressed the button, but I also wanted to call."
+  ]
+ },
+ "hub": [
+  [
+   "Is my money safe here?",
+   "safe"
+  ],
+  [
+   "Anybody making big deposits?",
+   "big"
+  ],
+  [
+   "You run this alone?",
+   "alone"
+  ]
+ ],
+ "nodes": {
+  "safe": {
+   "say": [
+    "There are three safes, one lock, one alarm, and me. I'd rank us in that order."
+   ]
+  },
+  "big": {
+   "say": [
+    "I couldn't possibly say. I could say that some people bring in a great many twenties every Wednesday, and that Wednesday comes right after Tuesday."
+   ],
+   "pick": [
+    [
+     "Tuesday night is sign night.",
+     "sign",
+     "",
+     "fact:signs"
+    ],
+    [
+     "That is how weeks work.",
+     "weeks"
+    ]
+   ]
+  },
+  "sign": {
+   "say": [
+    "I didn't hear that. I'm writing it down, but I didn't hear it."
+   ]
+  },
+  "weeks": {
+   "say": [
+    "It is. I've checked."
+   ],
+   "pick": [
+    [
+     "You're funny, Walter.",
+     "",
+     "",
+     "like+4"
+    ]
+   ]
+  },
+  "alone": {
+   "say": [
+    "We were four. Then they put in a machine, and it broke, and by then the other three had moved to Maine."
+   ]
+  }
+ },
+ "want": {
+  "kind": "plant",
+  "ask": "The branch had a plant. Head office says we may have another if one simply appears.",
+  "thanks": "It has simply appeared. I'll water it on the quarter.",
+  "like": 22
+ },
+ "news": [
+  [
+   0,
+   "Winston and I share a pew. He hums. I've come to rely on it."
+  ],
+  [
+   15,
+   "The combination is my mother's birthday. Oh dear. I shouldn't have said there was a combination."
+  ]
+ ]
+}

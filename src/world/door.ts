@@ -3,7 +3,7 @@ import { RAPIER, G, groups } from '../core/physics';
 import type { Builder } from './builder';
 import { material } from './materials';
 
-export interface DoorSpec { id: string; axis: 'x' | 'z'; wall: number; at: number; w: number; y0: number; y1: number; hinge: 1 | -1; swing: 1 | -1; color: number; panes: boolean; /** Direction that faces outdoors, for outside doors. These have a lock. */ out?: 1 | -1; locked?: boolean; }
+export interface DoorSpec { id: string; axis: 'x' | 'z'; wall: number; at: number; w: number; y0: number; y1: number; hinge: 1 | -1; swing: 1 | -1; color: number; panes: boolean; /** A cell door. */ bars?: boolean; /** Direction that faces outdoors, for outside doors. These have a lock. */ out?: 1 | -1; locked?: boolean; }
 const T = 0.045, OPEN = 1.65, SPEED = 3.4;
 /** A hinged door. It swings, stops against people instead of passing through them, and stays how you leave it. */
 export class Door {
@@ -18,10 +18,11 @@ export class Door {
     this.half = new THREE.Vector3(L / 2, H / 2, T / 2);
     const parts: { min: number[]; max: number[]; c: number }[] = [], add = (x0: number, y0: number, z: number, x1: number, y1: number, c: number) => parts.push({ min: [x0, y0, -z], max: [x1, y1, z], c });
     const c = s.color, dark = new THREE.Color(c).multiplyScalar(.82).getHex(), st = .12, mid = H * .42;
+    if (s.bars) { const r = .013; for (let x = .03; x < L; x += (L - .06) / 7) add(x - r, 0, r, x + r, H, c); for (const y of [.02, H * .5, H - .06]) add(0, y, .02, L, y + .04, c); add(L - .17, H * .5 - .12, .04, L - .02, H * .5 + .1, dark); } else {
     add(0, 0, T / 2, st, H, c); add(L - st, 0, T / 2, L, H, c); add(st, 0, T / 2, L - st, .22, c); add(st, H - st, T / 2, L - st, H, c); add(st, mid, T / 2, L - st, mid + st, c);
     add(st, .22, T / 2 - .012, L - st, mid, dark);
     if (!s.panes) add(st, mid + st, T / 2 - .012, L - st, H - st, dark);
-    else { add(L / 2 - .012, mid + st, .012, L / 2 + .012, H - st, c); add(st, (mid + st + H - st) / 2 - .012, .012, L - st, (mid + st + H - st) / 2 + .012, c); }
+    else { add(L / 2 - .012, mid + st, .012, L / 2 + .012, H - st, c); add(st, (mid + st + H - st) / 2 - .012, .012, L - st, (mid + st + H - st) / 2 + .012, c); } }
     const geo = new THREE.BufferGeometry(), pos: number[] = [], nor: number[] = [], col: number[] = [], tc = new THREE.Color();
     const push = (g: THREE.BufferGeometry, color: number) => { const q = g.toNonIndexed(), p = q.attributes.position, n = q.attributes.normal; tc.set(color); for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(tc.r, tc.g, tc.b); } };
     for (const p of parts) push(new THREE.BoxGeometry(p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]).translate((p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, 0), p.c);

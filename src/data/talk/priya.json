@@ -1,51 +1,227 @@
 {
  "lines": {
-  "hello": ["If you're bleeding, sit down. If you're not, I'm off duty.", "I've been awake for nineteen hours. Use small words."],
-  "again": ["Still alive? Good. That's my whole bar.", "You again. Vitals look fine."],
-  "nice": ["I'd blush, but I've no blood pressure left."],
-  "niceNo": ["Visiting hours are over."],
-  "flirtYes": ["That's either charm or low blood sugar. Mine, I mean."],
-  "flirtHot": ["Ask me again after I've slept. I'm serious. Write it down."],
-  "flirtNo": ["I've had three proposals this week and all of them were on morphine."],
-  "insult": ["I got called worse at four this morning by a man with a fork in him."],
-  "threatYes": ["Okay. I'm putting my hands where you can see them. Okay."],
-  "threatNo": ["I know eleven ways to put you on the ground, and I'd have to do the paperwork for all of them."],
-  "bribeYes": ["I took an oath about harm. Not about seeing things."],
-  "bribeNo": ["Buy a first aid kit. You're going to need it."],
-  "robYes": ["Take it. I just want to go to bed."],
-  "robNo": ["Absolutely not. I worked a double for this."],
-  "comeYes": ["Walk me to the corner. If I fall asleep, steer."],
-  "comeNo": ["I'm going to bed, not for a walk."],
-  "go": ["Goodnight. Or good morning."],
-  "giveYes": ["You have no idea how much I needed that."],
-  "giveNo": ["I'd only lose it in the locker."],
-  "helped": ["Thanks. I'm supposed to be the one who does that."],
-  "hiLike": ["Oh, thank God, somebody who isn't bleeding."],
-  "hiHate": ["If you get hurt, go to Boston."],
-  "hiFear": ["Please. I'm so tired. Just say what you want."],
-  "bye": ["Drink water. Sleep. Don't do anything stupid.", "Go home. Everybody go home."],
-  "tailed": ["I walk home at night for a living. I noticed you a block ago."]
+  "hello": [
+   "If you're bleeding, sit down. If you're not, I'm off duty.",
+   "I've been awake for nineteen hours. Use small words."
+  ],
+  "again": [
+   "Still alive? Good. That's my whole bar.",
+   "You again. Vitals look fine."
+  ],
+  "nice": [
+   "I'd blush, but I've no blood pressure left."
+  ],
+  "niceNo": [
+   "Visiting hours are over."
+  ],
+  "flirtYes": [
+   "That's either charm or low blood sugar. Mine, I mean."
+  ],
+  "flirtHot": [
+   "Ask me again after I've slept. I'm serious. Write it down."
+  ],
+  "flirtNo": [
+   "I've had three proposals this week and all of them were on morphine."
+  ],
+  "insult": [
+   "I got called worse at four this morning by a man with a fork in him."
+  ],
+  "threatYes": [
+   "Okay. I'm putting my hands where you can see them. Okay."
+  ],
+  "threatNo": [
+   "I know eleven ways to put you on the ground, and I'd have to do the paperwork for all of them."
+  ],
+  "bribeYes": [
+   "I took an oath about harm. Not about seeing things."
+  ],
+  "bribeNo": [
+   "Buy a first aid kit. You're going to need it."
+  ],
+  "robYes": [
+   "Take it. I just want to go to bed."
+  ],
+  "robNo": [
+   "Absolutely not. I worked a double for this."
+  ],
+  "comeYes": [
+   "Walk me to the corner. If I fall asleep, steer."
+  ],
+  "comeNo": [
+   "I'm going to bed, not for a walk."
+  ],
+  "go": [
+   "Goodnight. Or good morning."
+  ],
+  "giveYes": [
+   "You have no idea how much I needed that."
+  ],
+  "giveNo": [
+   "I'd only lose it in the locker."
+  ],
+  "helped": [
+   "Thanks. I'm supposed to be the one who does that."
+  ],
+  "hiLike": [
+   "Oh, thank God, somebody who isn't bleeding."
+  ],
+  "hiHate": [
+   "If you get hurt, go to Boston."
+  ],
+  "hiFear": [
+   "Please. I'm so tired. Just say what you want."
+  ],
+  "bye": [
+   "Drink water. Sleep. Don't do anything stupid.",
+   "Go home. Everybody go home."
+  ],
+  "tailed": [
+   "I walk home at night for a living. I noticed you a block ago."
+  ],
+  "patch": [
+   "Look at the wall. Read me the clock. Done.",
+   "I've seen worse tonight. Not much worse."
+  ],
+  "advice": [
+   "Sleep. Then sleep again."
+  ],
+  "unpaid": [
+   "I count those, you know."
+  ],
+  "out": [
+   "Desk's mine. Chairs are yours."
+  ]
  },
  "hub": [
-  ["Rough night?", "rough"],
-  ["I don't feel so great.", "hurt", "hurt"],
-  ["See any tow truck drivers in the ER?", "tow"]
+  [
+   "Rough night?",
+   "rough"
+  ],
+  [
+   "I don't feel so great.",
+   "hurt",
+   "hurt"
+  ],
+  [
+   "See any tow truck drivers in the ER?",
+   "tow"
+  ]
  ],
  "nodes": {
-  "rough": {"say": ["Two falls, a birth, and a man who swallowed a harmonica."], "pick": [["Is he okay?", "harm"], ["How do you do it?", "how"]]},
-  "harm": {"say": ["He's fine. He sounds better, honestly."]},
-  "how": {"say": ["Coffee, spite, and one good friend upstairs at number fourteen who yells at me to stretch."]},
-  "hurt": {"say": ["Hold still. Look up. Uh huh. Who did this, a door?"], "pick": [["Yes. A door.", "door", "", "heal;like+3"], ["You should see the door.", "joke", "", "heal;like+5"]]},
-  "door": {"say": ["Doors around here have fists. There. Keep it clean."]},
-  "joke": {"say": ["Ha. Okay, tough guy. There, you'll live. No heroics for a day."]},
-  "tow": {"say": ["Every winter. People come at them with shovels. Gus came in with a snow globe in his forehead. He asked if we could save the globe."], "pick": [["Do they ever talk?", "talk"], ["Poor Gus.", "", "", "like+2"]]},
-  "talk": {"say": ["Eddie did. The kid. He had a cut hand from a street sign. A street sign! I said, how do you cut your hand on a street sign? He cried."], "pick": [["He was carrying it.", "carry", "", "fact:signs;fact:eddie"], ["Poor kid.", "poor"]]},
-  "carry": {"say": ["...Oh. Oh, that makes much more sense than what he told me."]},
-  "poor": {"say": ["Yeah. Whatever he's into, he doesn't have the stomach for it."]}
+  "rough": {
+   "say": [
+    "Two falls, a birth, and a man who swallowed a harmonica."
+   ],
+   "pick": [
+    [
+     "Is he okay?",
+     "harm"
+    ],
+    [
+     "How do you do it?",
+     "how"
+    ]
+   ]
+  },
+  "harm": {
+   "say": [
+    "He's fine. He sounds better, honestly."
+   ]
+  },
+  "how": {
+   "say": [
+    "Coffee, spite, and one good friend upstairs at number fourteen who yells at me to stretch."
+   ]
+  },
+  "hurt": {
+   "say": [
+    "Hold still. Look up. Uh huh. Who did this, a door?"
+   ],
+   "pick": [
+    [
+     "Yes. A door.",
+     "door",
+     "",
+     "heal;like+3"
+    ],
+    [
+     "You should see the door.",
+     "joke",
+     "",
+     "heal;like+5"
+    ]
+   ]
+  },
+  "door": {
+   "say": [
+    "Doors around here have fists. There. Keep it clean."
+   ]
+  },
+  "joke": {
+   "say": [
+    "Ha. Okay, tough guy. There, you'll live. No heroics for a day."
+   ]
+  },
+  "tow": {
+   "say": [
+    "Every winter. People come at them with shovels. Gus came in with a snow globe in his forehead. He asked if we could save the globe."
+   ],
+   "pick": [
+    [
+     "Do they ever talk?",
+     "talk"
+    ],
+    [
+     "Poor Gus.",
+     "",
+     "",
+     "like+2"
+    ]
+   ]
+  },
+  "talk": {
+   "say": [
+    "Eddie did. The kid. He had a cut hand from a street sign. A street sign! I said, how do you cut your hand on a street sign? He cried."
+   ],
+   "pick": [
+    [
+     "He was carrying it.",
+     "carry",
+     "",
+     "fact:signs;fact:eddie"
+    ],
+    [
+     "Poor kid.",
+     "poor"
+    ]
+   ]
+  },
+  "carry": {
+   "say": [
+    "...Oh. Oh, that makes much more sense than what he told me."
+   ]
+  },
+  "poor": {
+   "say": [
+    "Yeah. Whatever he's into, he doesn't have the stomach for it."
+   ]
+  }
  },
  "news": [
-  [0, "If anybody asks, I'm asleep from eight to three. I'm asleep right now, in fact."],
-  [20, "Imani leaves her window cracked an inch for the cold. In this town. I've told her."]
+  [
+   0,
+   "If anybody asks, I'm asleep from eight to three. I'm asleep right now, in fact."
+  ],
+  [
+   20,
+   "Imani leaves her window cracked an inch for the cold. In this town. I've told her."
+  ]
  ],
- "want": {"kind": "coffeeCup", "ask": "Would you get me a coffee? Any coffee. I can't face another conversation about the weather with Tomás.", "thanks": "I love you. Not really. A little. Here, let me look at that eye.", "like": 22, "do": "heal"}
+ "want": {
+  "kind": "coffeeCup",
+  "ask": "Would you get me a coffee? Any coffee. I can't face another conversation about the weather with Tomás.",
+  "thanks": "I love you. Not really. A little. Here, let me look at that eye.",
+  "like": 22,
+  "do": "heal"
+ }
 }

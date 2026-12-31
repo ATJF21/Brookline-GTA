@@ -1,0 +1,105 @@
+{
+ "lines": {
+  "patch": [
+   "Hold still. Harder than that. There.",
+   "This will sting. That was me being kind, it'll sting a lot."
+  ],
+  "advice": [
+   "Drink water, sleep more, and stop jumping off roofs. That one's just for you.",
+   "Knees are not forever. Treat them like library books."
+  ],
+  "closing": [
+   "We don't close. Sit down."
+  ],
+  "unpaid": [
+   "Those are for patients. Come back and be one."
+  ],
+  "out": [
+   "That's the desk. The chairs are the part for you."
+  ],
+  "hello": [
+   "Are you bleeding, or just browsing?"
+  ],
+  "again": [
+   "You again. What did you fall off?"
+  ],
+  "bye": [
+   "Go gently. Really. Gently."
+  ],
+  "hiLike": [
+   "Ah, my best customer. I wish that were a compliment."
+  ],
+  "hiHate": [
+   "I'll treat you. I won't enjoy it."
+  ],
+  "call": [
+   "Police, please. The walk-in clinic on Larkin Street."
+  ]
+ },
+ "hub": [
+  [
+   "Busy day?",
+   "busy"
+  ],
+  [
+   "Do many people get hurt around here?",
+   "hurt"
+  ],
+  [
+   "Is there a night doctor?",
+   "night"
+  ]
+ ],
+ "nodes": {
+  "busy": {
+   "say": [
+    "Two snow shovels, one turkey, and a gentleman who fought a parking meter."
+   ],
+   "pick": [
+    [
+     "Who won?",
+     "won"
+    ]
+   ]
+  },
+  "won": {
+   "say": [
+    "The meter had better reach."
+   ]
+  },
+  "hurt": {
+   "say": [
+    "After a snowstorm, people come in with the same story. They dug a space. Somebody parked in it. I set a lot of fingers."
+   ]
+  },
+  "night": {
+   "say": [
+    "Priya, from eight. She's a nurse, and better at this than I am. Please don't tell her I said so. Please tell her."
+   ],
+   "pick": [
+    [
+     "I'll tell her.",
+     "",
+     "",
+     "like+3"
+    ]
+   ]
+  }
+ },
+ "want": {
+  "kind": "thermos",
+  "ask": "If you come across a thermos, a real one, I haven't had a hot coffee since March.",
+  "thanks": "Still hot. You have no idea what you've just done for medicine.",
+  "like": 22
+ },
+ "news": [
+  [
+   0,
+   "Priya counts the bandages. If one's missing she knows, and then I know."
+  ],
+  [
+   15,
+   "One of the tow men came in with a crushed toe. Said a sign fell on it. At half past one in the morning."
+  ]
+ ]
+}

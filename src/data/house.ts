@@ -6,12 +6,12 @@ import type { MatKey } from '../world/materials';
  */
 export type Opening =
   | { kind: 'gap'; at: number; w: number; h?: number }
-  | { kind: 'window'; at: number; w: number; sill?: number; h?: number; /** Left unlatched. */ loose?: boolean }
+  | { kind: 'window'; at: number; w: number; sill?: number; h?: number; /** Left unlatched. */ loose?: boolean; /** Plate glass that does not open. */ fixed?: boolean }
   | { kind: 'door'; at: number; w: number; h?: number; id: string; hinge: 1 | -1; swing: 1 | -1; color: number; front?: boolean; locked?: boolean };
 export interface WallSpec {
   /** Runs along this axis, */ axis: 'x' | 'z'; /** at this position on the other axis (centre of the wall), */ at: number;
   from: number; to: number; floor: 0 | 1; /** For outside walls, the direction that faces outdoors. */ outside?: 1 | -1;
-  openings?: Opening[]; /** Paint on the + side and - side. */ paint?: [number, number];
+  openings?: Opening[]; /** Paint on the + side and - side. */ paint?: [number, number]; /** How high it goes, if not to the ceiling. */ top?: number;
 }
 export interface RoomSpec { id: string; name: string; floor: 0 | 1; x: [number, number]; z: [number, number]; surface: MatKey; light?: number; }
 export const PAINT = { cream: 0xe9dfc8, sage: 0xb4bda3, blue: 0xa9b9c4, rose: 0xd3b3a5, white: 0xece9e2, ochre: 0xd8bd85, trim: 0xf1eee6 };

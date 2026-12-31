@@ -54,7 +54,7 @@ export class People implements Neighbours {
   get now() { return this.town.clock.time; }
   watched = (p: THREE.Vector3) => p.distanceTo(this.player.body.pos) < 60 && this.watching(p) && this.town.law.spotClear(this.player.chest, p.clone().setY(p.y + 1));
   /** Whose it is. Things on the cart are Tomás's, things the game made are nobody's, and the rest belongs to Peg. */
-  owner(t: Thing) { return !t.item || t.id.startsWith('extra') || t.id === 'nellJacket' ? '' : t.placed.in?.startsWith('cart') ? 'tomas' : 'peg'; }
+  shopOwner: (t: Thing) => string = () => ''; owner(t: Thing) { if (t.placed.of) return this.shopOwner(t); return !t.item || t.id.startsWith('extra') || t.id === 'nellJacket' ? '' : t.placed.in?.startsWith('cart') ? 'tomas' : 'peg'; }
   /** For the conditions and effects in the talk files. */
   get world(): World { const self = this, H = this.things.hands; return { get cash() { return H.cash; }, get night() { return self.town.law.night; }, get hurt() { return self.player.health < 90; }, facts: this.facts, knows: w => this.things.known.add(w), pay: n => { H.cash = Math.max(0, H.cash + n); }, heal: () => { this.player.health = 100; this.things.note('You feel better.'); }, give: k => { this.things.give(k); }, note: t => this.things.note(t), hush: (m: Mind) => { m.hush = this.now + SOCIAL.hushHours; const p = this.byId(m.spec.id); if (p) { p.watch.knows = []; p.watch.called = false; } }, mind: id => this.byId(id)?.heart }; }
   converse(p: Person) { this.gossip.drop(p); this.talk.open(p); }

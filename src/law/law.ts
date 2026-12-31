@@ -39,13 +39,14 @@ export class Law {
   /** Where she is, for anybody looking out. */
   get eyeOn() { return this.p.pos; }
   spotClear(a: THREE.Vector3, b: THREE.Vector3) { return this.los(a, b); }
-  private lightAt() { const p = this.p.pos, q = V(p.x, p.y + 1, p.z), roofed = this.indoors(p); let l = (1 - this.clock.dark) * (roofed ? .75 : 1); for (const o of this.lights.lamps) { if (!o.on) continue; const r = o.room; if (r && !(q.x > r[0] && q.y > r[1] && q.z > r[2] && q.x < r[3] && q.y < r[4] && q.z < r[5])) continue; l = Math.max(l, Math.min(1, 1.25 * (1 - o.at.distanceTo(q) / (r ? o.range * 1.3 : o.range * .75)))); } if (this.torch()) l = Math.max(l, .75); return THREE.MathUtils.clamp(l, .04, 1); }
+  private lightAt() { const p = this.p.pos, q = V(p.x, p.y + 1, p.z), roofed = this.indoors(p) || this.roofed(p); let l = (1 - this.clock.dark) * (roofed ? .75 : 1); for (const o of this.lights.lamps) { if (!o.on) continue; const r = o.room; if (r && !(q.x > r[0] && q.y > r[1] && q.z > r[2] && q.x < r[3] && q.y < r[4] && q.z < r[5])) continue; l = Math.max(l, Math.min(1, 1.25 * (1 - o.at.distanceTo(q) / (r ? o.range * 1.3 : o.range * .75)))); } if (this.torch()) l = Math.max(l, .75); return THREE.MathUtils.clamp(l, .04, 1); }
 
   // ---- where she should not be
+  /** The shop she has no business being in just now, if any. */ shop: () => string | null = () => null; roofed: (p: THREE.Vector3) => boolean = () => false;
   indoors(p: THREE.Vector3) { return p.x > HOUSE.x[0] - .1 && p.x < HOUSE.x[1] + .1 && p.z > HOUSE.z[0] - .1 && p.z < HOUSE.z[1] + .1 && p.y > .9 && p.y < HOUSE.eave; }
   get night() { const h = this.clock.hour; return h >= 22 || h < 6.4; }
   /** What she is doing wrong just by standing where she stands. */
-  get place(): 'trespass' | 'prowl' | null { if (this.off) return null; const p = this.p.pos; if (this.indoors(p)) return 'trespass'; if (p.x > -9.6 && p.x < 9.6 && p.z < -7.8 && p.z > -36) { if (p.y > 2.4) return 'prowl'; if (this.night && p.z < -9.6) return 'prowl'; } if (p.y > 3 && Math.abs(p.x) < 34 && (p.z > 8 || p.z < -8)) return this.clock.dark > .5 ? 'prowl' : null; return null; }
+  get place(): 'trespass' | 'prowl' | null { if (this.off) return null; const p = this.p.pos; if (this.indoors(p) || this.shop()) return 'trespass'; if (p.x > -9.6 && p.x < 9.6 && p.z < -7.8 && p.z > -36) { if (p.y > 2.4) return 'prowl'; if (this.night && p.z < -9.6) return 'prowl'; } if (p.y > 3 && Math.abs(p.x) < 34 && (p.z > 8 || p.z < -8)) return this.clock.dark > .5 ? 'prowl' : null; return null; }
 
   // ---- crimes
   /** Something against the law was just done. Whoever can see it will remember it. */

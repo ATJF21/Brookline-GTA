@@ -12,7 +12,7 @@ import type { Law } from './law';
 export class Alarm {
   on = false; state: 'quiet' | 'entry' | 'ringing' = 'quiet'; t = 0; private was = new Map<object, boolean>(); private tries = 0; private loop: { stop(): void } | null = null; private told = false; known: () => boolean = () => false; at = new THREE.Vector3(1.41, 2.4, -12.75); changed: () => void = () => {}; private tick = 0;
   constructor(private doors: Door[], private wins: Windows, private law: Law, private note: (t: string) => void) {}
-  private get watched() { return [...this.doors.filter(d => d.spec.out && d.spec.y0 < 2), ...this.wins.all.filter(w => w.s.lo < 4 && !w.loose)]; }
+  private get watched() { return [...this.doors.filter(d => d.spec.out && d.spec.id.startsWith('larkin14') && d.spec.y0 < 2), ...this.wins.all.filter(w => w.id.startsWith('larkin14') && w.s.lo < 4 && !w.loose)]; }
   arm(on: boolean) { this.on = on; this.stop(); this.tries = 0; for (const w of this.watched) this.was.set(w, w.open); this.changed(); }
   private stop() { this.state = 'quiet'; this.loop?.stop(); this.loop = null; this.t = 0; }
   acts(): Act[] {

@@ -4,7 +4,7 @@ import { YARD } from './street';
  * below it; `in` puts it inside a part of another thing; `hung` leaves it on the wall until somebody takes it.
  * Turn: 0 faces the street (+z), 90 faces east, 180 the back, -90 west.
  */
-export interface Placed { id: string; kind: string; at?: [number, number, number]; turn?: number; in?: string; hung?: boolean; lights?: string; /** Nell has it on when the game starts. */ worn?: boolean; money?: number; text?: string; }
+export interface Placed { id: string; kind: string; at?: [number, number, number]; turn?: number; in?: string; hung?: boolean; lights?: string; /** Nell has it on when the game starts. */ worn?: boolean; money?: number; text?: string; /** The shop or office it belongs to. */ of?: string; }
 const F0 = YARD + .9, F1 = YARD + 3.85, PORCH = YARD + .87;
 const p = (y: number) => (id: string, kind: string, x: number, h: number, z: number, turn = 0, o: Partial<Placed> = {}): Placed => ({ id, kind, at: [x, y + h, z], turn, ...o });
 const a = p(F0), b = p(F1), o = p(PORCH), g = p(YARD), put = (kind: string, where: string, ...ids: string[]): Placed[] => ids.map(id => ({ id, kind, in: where }));
@@ -49,6 +49,17 @@ export const LAMPS: Record<string, { at: [number, number, number]; color: number
 };
 /** Everything that can be read. All invented. */
 export const TEXTS: Record<string, { title: string; body: string }> = {
+  ida: { title: 'Ida\'s notebook', body: 'Sold today: one atlas, two mysteries, a cookbook with somebody\'s soup in it.\n\nMr. Carmody came in for a book on local streets. Bought all four copies. Paid cash. Did not ask what else we had, which is how I know he does not read.' },
+  tab: { title: 'The tab', body: 'Marcus: 41.00. Says he is good for it. He is good, anyway.\nGus: paid. New twenties again.\nRay: owes me one story about 1986.\nWinston: ginger ale, always exact.\n\nTwo of Carmody\'s men were in Tuesday, wet boots, a post digger in the truck. They left at quarter to one.' },
+  pawnSafe: { title: 'Slip of paper', body: 'Cass,\n\nIt is three, three, three. You said nobody would ever try it. I am writing it down so that somebody can.\n\nYour loving father' },
+  bankSafe: { title: 'Memorandum', body: 'To: all staff (Walter)\nFrom: the manager (Walter)\n\nThe combination remains 08-41-08, my mother\'s birthday, and is not to be written down.\n\nPlease shred this.' },
+  blotter: { title: 'The desk log', body: '1:10 AM. Caller on Larkin reports two men digging. Advised caller that digging is not a crime.\n1:55 AM. Same caller reports a NEW SIGN.\n2:06 AM. Same caller reports a tow.\n6:20 AM. Same caller reports no sign.\n\nNote in the margin: \u201cShe is right. Who do I tell? K.\u201d' },
+  poster: { title: 'The Long Winter of Mrs. Pell', body: 'SHE LEFT IT FOR ONE NIGHT.\n\nA silent picture. Six reels, one car, and all the snow in Massachusetts.\n\n\u201cI cried at the parking meter.\u201d A real customer' },
+  eyes: { title: 'Eye chart', body: 'E, in every direction. The bottom row is either letters or a very small fence.' },
+  boardpolice: { title: 'Notices', body: 'OVERNIGHT PARKING. No more than one hour on any street between 2 and 6 in the morning. Every night of the year.\n\nLOST: one snow shovel, blue. FOUND: one snow shovel, blue. Please be the same person.\n\nTURKEYS. Do not feed, chase, or apologize to them.' },
+  boardclinic: { title: 'Notices', body: 'Please wait to be seen. If you are bleeding on something, tell somebody.\n\nSHOVELING: lift with your knees. If your knees are why you came, sit down.\n\nFlu shots Thursdays. Priya does them. You will not feel it. She is not joking.' },
+  boardbank: { title: 'Notices', body: 'Corner Savings is open nine to five.\n\nPens are attached for a reason.\n\nLarge deposits of new bills must be recorded by the manager. The manager would like you to know that he does.' },
+  ticket: { title: 'Admit one', body: 'THE LONG WINTER OF MRS. PELL\nA silent picture in six reels.\n\nGood for today, any showing. No refunds on account of weather, parking, or the ending.' },
   alarm: { title: 'Beacon Alarm Company', body: 'Dear Ms. Halloran,\n\nAs you asked, your keypad code is now 06-14.\n\nOur technician reports that the contact on the kitchen side window has come off again, so that window is NOT protected. The upstairs windows never were. He also reports that Chowder ate his sandwich.\n\nPlease destroy this letter.' },
   note: { title: 'Notebook', body: 'Milk. Onions. Lightbulb for landing.\n\nPlumber says the pipe is fine and the plumber is wrong.\n\nSafe: same as the year we bought the house, 19-73. Stop writing this down, Peg.' },
   tow: { title: 'Carmody & Daughters Towing', body: 'Dear Neighbor,\n\nYour vehicle was relocated for its own comfort at 2:14 AM. You may visit it at our yard between 7 and 7:30, weekdays, with exact change.\n\nTow: $190. Storage: $50. Handling: $35. Kindness: free of charge.\n\nWarmly,\nWhit Carmody' },

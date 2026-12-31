@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { ALARMING, HOUSEHOLD } from '../data/law';
 import { PLANS, SPOTS, WAYS, type Plan } from '../data/plans';
+import { VENUES } from '../data/venues';
 import { LAMPS } from '../data/things';
 import type { Crime, Law, Noise } from '../law/law';
 import type { Alarm } from '../law/alarm';
@@ -11,6 +12,8 @@ import type { Things } from '../things/things';
 import type { Clock } from '../world/clock';
 import type { Person } from './person';
 
+/** Who looks after which place. */
+const KEEPS: Record<string, string> = Object.fromEntries(VENUES.flatMap(v => v.keepers.map(k => [k, v.id])));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const DOING = { talk: 'chatting', phone: 'on the phone', sweep: 'sweeping', read: 'reading', drink: 'having a drink', play: 'playing', look: 'waiting', tend: 'minding the cart', sit: 'sitting' };
 /** What people need to know about the world around them. */
@@ -55,7 +58,8 @@ export class Watch {
     const L = this.w.law, b = this.p.body, v = this.vis = L.sight(this.eye, b.yaw); if (v > 0) this.notice = Math.min(1.3, this.notice + (.1 + v) * dt * 1.7); else this.notice = Math.max(0, this.notice - dt * .3); this.sees = v > 0 && this.notice >= 1; const place = L.place;
     if (v > 0 && (place || L.level)) L.seen = Math.max(L.seen, Math.min(1, this.notice)); if (this.home) this.signs(); if (!this.sees) return; this.lastSaw = this.p.N.player.body.pos.clone(); if (this.p.busyMind || this.quiet) return;
     if (this.called && L.level && this.gap <= 0 && this.mode !== 'calling') { this.look = L.clothes(); this.call(); return; }
-    if (place && (this.home || place === 'prowl') && this.mode !== 'warning' && this.mode !== 'calling' && this.gap <= 0) {
+    const shop = L.shop(), mine = shop ? KEEPS[this.id] === shop : this.home;
+    if (place && (mine || place === 'prowl') && this.mode !== 'warning' && this.mode !== 'calling' && this.gap <= 0) {
       if ((L.night && this.home) || this.warned > 2 || this.knows.length) { L.commit(place, this.p.N.player.body.pos); this.saw(L.crimes.find(c => c.kind === place && !c.reported)!, true); this.shout(); this.call(); }
       else { this.mode = 'warning'; this.t = 0; this.warned++; this.p.say(place === 'prowl' ? 'seen' : 'out', true); if (b.mode === 'sit') b.stand(); }
     }
@@ -67,7 +71,7 @@ export class Watch {
   // ---- doing
   private errands(list: Job[]) { this.jobs = list; this.mode = list.length ? 'errand' : 'free'; this.t = 0; }
   private inside(d: Door): THREE.Vector3 { const s = d.spec, c = d.centre, k = -(s.out ?? 1) * .75; return s.axis === 'x' ? V(c.x, s.y0, c.z + k) : V(c.x + k, s.y0, c.z); }
-  private outer() { return this.w.doors.filter(d => d.spec.out); }
+  private outer() { return this.w.doors.filter(d => d.spec.out && d.spec.id.startsWith('larkin14')); }
   private lamp(id: string, on: boolean) { const T = this.w.things; for (const k of T.knobs) if ((k.def.kind === 'light' || k.def.kind === 'lamp') && k.host.placed.lights === id && k.on !== on) { k.flip(); return; } }
   private tv(on: boolean) { for (const k of this.w.things.knobs) if (k.def.kind === 'tv' && k.on !== on) k.flip(); }
   private lampAt(id: string) { const T = this.w.things; return T.knobs.find(k => (k.def.kind === 'light') && k.host.placed.lights === id)?.at ?? null; }

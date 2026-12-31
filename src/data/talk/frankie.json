@@ -1,0 +1,119 @@
+{
+ "lines": {
+  "sold": [
+   "There you go. Coaster. I said coaster.",
+   "Cheers. Don't drive on it."
+  ],
+  "advice": [
+   "Third stool. It doesn't wobble."
+  ],
+  "closing": [
+   "Last call was a minute ago. Out you get."
+  ],
+  "unpaid": [
+   "Hey! That's not a sample!"
+  ],
+  "out": [
+   "Other side of the bar, friend. Your side's the one with the stools."
+  ],
+  "hello": [
+   "What are you having?",
+   "We've got three taps and two of them are good."
+  ],
+  "again": [
+   "Same again? It's what the good ones say."
+  ],
+  "bye": [
+   "Mind the step. Everybody finds it once."
+  ],
+  "hiLike": [
+   "There's my favorite. Sit, sit."
+  ],
+  "hiHate": [
+   "You're cut off. You were cut off before you came in."
+  ],
+  "hiFear": [
+   "I keep a bat back there. I'm only saying."
+  ],
+  "call": [
+   "Yeah, police? The Short Ninth, on Harvard. Bring somebody big."
+  ]
+ },
+ "hub": [
+  [
+   "Why the Short Ninth?",
+   "ninth"
+  ],
+  [
+   "Do the tow drivers drink here?",
+   "tow"
+  ],
+  [
+   "Quiet tonight.",
+   "quiet"
+  ]
+ ],
+ "nodes": {
+  "ninth": {
+   "say": [
+    "My grandfather left a ball game in the ninth to beat the traffic. You can guess. He opened a bar so nobody would ever have to leave early again."
+   ],
+   "pick": [
+    [
+     "That's a good reason.",
+     "",
+     "",
+     "like+3"
+    ]
+   ]
+  },
+  "tow": {
+   "say": [
+    "Tuesdays. Gus is all right. The other two never take their gloves off, and they pay with new twenties."
+   ],
+   "pick": [
+    [
+     "What time do they leave?",
+     "time",
+     "",
+     "fact:signs"
+    ],
+    [
+     "Everybody likes new twenties.",
+     "new"
+    ]
+   ]
+  },
+  "time": {
+   "say": [
+    "Quarter to one. Every Tuesday. Then I hear digging. In November. Who digs in November?"
+   ]
+  },
+  "new": {
+   "say": [
+    "Sure. Lena pays with the same ones. Numbers in a row. I notice, it's a job thing."
+   ]
+  },
+  "quiet": {
+   "say": [
+    "Don't say that out loud. That's how you get a bachelor party."
+   ]
+  }
+ },
+ "want": {
+  "kind": "baseball",
+  "ask": "I had a baseball behind the bar. Signed. Somebody took it to settle an argument. I'd take any baseball, honestly.",
+  "thanks": "Would you look at that. I'll sign it myself, who's going to know.",
+  "like": 22
+ },
+ "news": [
+  [
+   0,
+   "Ray's got a story about 1986 he's never finished. I don't think it ends."
+  ],
+  [
+   15,
+   "A fellow asked if I'd sell. Said he was buying the whole row. He had very clean boots."
+  ]
+ ]
+}

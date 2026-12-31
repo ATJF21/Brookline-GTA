@@ -9,6 +9,7 @@ import type { Door } from '../world/door';
 import type { Windows } from '../world/window';
 import { loadModel, mesh, move, shape, type Model, type Shape } from './models';
 import { MADE } from './made';
+import { FITTINGS } from './fittings';
 import type { Fx } from './fx';
 import type { Act, Target } from './types';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -42,7 +43,7 @@ export class Part implements Target {
   }
   acts(): Act[] {
     const A = this.all, L: Act[] = [], n = this.name, held = A.hands.held;
-    if (this.locked) { if (this.def.combo && A.known.has(this.def.lock!)) L.push({ label: 'Dial 19-73', run: () => { this.locked = false; audio.play('lock', this.at); A.touch(this.host); setTimeout(() => this.toggle(), 250); } }); else L.push({ label: 'Try the handle', run: () => { audio.play('rattle', this.at); A.note(this.def.combo ? 'It needs a combination. Somebody must have written it down.' : 'Locked.'); } }); return L; }
+    if (this.locked) { if (this.def.combo && A.known.has(this.def.lock!)) L.push({ label: `Dial ${COMBO[this.def.lock!]}`, run: () => { this.locked = false; audio.play('lock', this.at); A.touch(this.host); setTimeout(() => this.toggle(), 250); } }); else L.push({ label: 'Try the handle', run: () => { audio.play('rattle', this.at); A.note(this.def.combo ? 'It needs a combination. Somebody must have written it down.' : 'Locked.'); } }); return L; }
     const o = { label: `${this.open ? 'Close' : 'Open'} ${n}`, run: () => this.toggle() }; if (this.def.rooms && this.open && held) L.push({ label: `Put ${held.name.toLowerCase()} in`, run: () => { if (this.put(held)) A.hands.release(held); else A.note('No room for that in here.'); } }); L.push(o); return L;
   }
   /** Find a free spot for something and put it there. */
@@ -58,11 +59,11 @@ export class Knob implements Target {
   on = false; id: string; at: THREE.Vector3; name: string; size = .1; private loop: { stop(): void } | null = null; private extra: THREE.Mesh | null = null; private clock = 0;
   constructor(public host: Thing, public def: SwitchDef, i: number, private all: Things) { this.id = `${host.id}.s${i}`; this.name = def.name; this.at = host.root.localToWorld(V(...def.at)); if (def.kind === 'light' || def.kind === 'lamp') this.on = !!all.lights.get(host.placed.lights!)?.on; this.look(); }
   own = (h: number) => this.host.own(h);
-  acts(): Act[] { if (this.def.kind === 'keypad') return this.all.keypad(); if (this.def.kind === 'tv' && this.host.broken) return []; const k = this.def.kind; return [{ label: k === 'light' ? `${this.on ? 'Turn off' : 'Turn on'} the ${ROOM[this.host.placed.lights!] ?? ''} light` : k === 'flush' || k === 'bell' ? this.def.on : `${this.on ? this.def.off : this.def.on}`, run: () => this.flip() }]; }
+  acts(): Act[] { if (this.def.kind === 'keypad') return this.all.keypad(); if (this.def.kind === 'tv' && this.host.broken) return []; const k = this.def.kind; return [{ label: k === 'light' ? `${this.on ? 'Turn off' : 'Turn on'} the ${ROOM[this.host.placed.lights!] ?? ''} light`.replace('  ', ' ') : k === 'flush' || k === 'bell' ? this.def.on : `${this.on ? this.def.off : this.def.on}`, run: () => this.flip() }]; }
   flip() { const k = this.def.kind; if (k === 'flush') { audio.play('flush', this.at); this.all.happened('flush', this.at); return; } if (k === 'bell') { audio.play('bell', this.at.clone().add(V(0, 0, -1.5)), 1.4); this.all.happened('bell', this.at); return; } audio.play(k === 'tap' ? 'click' : 'switch', this.at, .7); this.set(!this.on); this.all.touch(this.host); }
   set(on: boolean) {
-    this.on = on; this.loop?.stop(); this.loop = null; const k = this.def.kind; if (k === 'light' || k === 'lamp') { const l = this.all.lights.get(this.host.placed.lights!); if (l) l.on = on; }
-    if (on) { if (k === 'tap') this.loop = audio.loop('water', this.at, .5); if (k === 'tv') this.loop = audio.loop('tv', this.at, .8); if (k === 'burner') this.loop = audio.loop('sizzle', this.at, .5); if (k === 'fan') this.loop = audio.loop('fan', this.all.fanAt, .5); } this.look();
+    this.on = on; this.loop?.stop(); this.loop = null; const k = this.def.kind; if (k === 'film') this.all.film(on); if (k === 'light' || k === 'lamp') { const l = this.all.lights.get(this.host.placed.lights!); if (l) l.on = on; }
+    if (on) { if (k === 'tap') this.loop = audio.loop('water', this.at, .5); if (k === 'tv') this.loop = audio.loop('tv', this.at, .8); if (k === 'juke') this.loop = audio.loop('radio', this.at, .9); if (k === 'burner') this.loop = audio.loop('sizzle', this.at, .5); if (k === 'fan') this.loop = audio.loop('fan', this.all.fanAt, .5); } this.look();
   }
   /** Sounds only exist once the browser allows them, so restart any that should be running. */
   wake() { if (this.on) this.set(true); }
@@ -74,6 +75,7 @@ export class Knob implements Target {
   }
   step(dt: number) { if (!this.on) return; if (this.def.kind === 'tap' && this.extra) this.extra.scale.x = this.extra.scale.z = 1 + Math.sin((this.clock += dt) * 31) * .12; if (this.def.kind === 'fan') this.all.spin(dt); }
 }
+const COMBO: Record<string, string> = { safe: '19-73', bank: '08-41-08', pawn: '3-3-3' };
 const ROOM: Record<string, string> = { hall: 'hall', living: 'living room', dining: 'dining room', kitchen: 'kitchen', study: 'study', landing: 'landing', bath: 'bathroom', bed1: 'bedroom', bed2: 'bedroom', bed3: 'bedroom', porch: 'porch' }, WATER = new THREE.MeshStandardMaterial({ color: 0xcfe6ee, transparent: true, opacity: .55, roughness: .05, envMapIntensity: 1.4 });
 
 export class Thing implements Target {
@@ -87,7 +89,7 @@ export class Thing implements Target {
   own = (h: number): boolean => this.cols.has(h) || !!this.host?.own(h) || this.parts.some(p => p.collider?.handle === h);
   /** Ways this can lie on a shelf: turn, width, height, depth. Upright first, then flat. */
   get fit(): [THREE.Quaternion, number, number, number][] { const e = this.ext, q0 = new THREE.Quaternion(), ry = new THREE.Quaternion().setFromAxisAngle(Y, Math.PI / 2), rx = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2), rz = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2), w = 2.02; const L: [THREE.Quaternion, number, number, number][] = [[q0, e.x * w, e.y * w, e.z * w], [ry, e.z * w, e.y * w, e.x * w], [rx, e.x * w, e.z * w, e.y * w], [rz, e.y * w, e.x * w, e.z * w], [ry.clone().multiply(rx), e.y * w, e.z * w, e.x * w], [ry.clone().multiply(rz), e.z * w, e.x * w, e.y * w]]; return this.item?.lie ? [...L.slice(2), ...L.slice(0, 2)] : L; }
-  glow(on: boolean) { this.root.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!m?.emissive) return; if (!o.userData.own) { (o as THREE.Mesh).material = m.clone(); o.userData.own = true; } const q = (o as THREE.Mesh).material as THREE.MeshStandardMaterial, lamp = this.kind.model === 'modern_ceiling_lamp_01' ? (o as THREE.Mesh).geometry.boundingBox!.max.y < .54 : this.kind.model === 'desk_lamp_arm_01' && (o as THREE.Mesh).geometry.boundingBox!.max.x < .05; if (lamp) { q.emissive.set(0xffd9a0); q.emissiveMap = q.map; q.emissiveIntensity = on ? 1.7 : 0; } }); }
+  glow(on: boolean) { this.root.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!m?.emissive) return; if (!o.userData.own) { (o as THREE.Mesh).material = m.clone(); o.userData.own = true; } const q = (o as THREE.Mesh).material as THREE.MeshStandardMaterial, lamp = this.kind.model === 'modern_ceiling_lamp_01' ? (o as THREE.Mesh).geometry.boundingBox!.max.y < .54 : this.kind.model === '#tube' ? (o as THREE.Mesh).geometry.boundingBox!.min.y < .02 : this.kind.model === 'desk_lamp_arm_01' && (o as THREE.Mesh).geometry.boundingBox!.max.x < .05; if (lamp) { q.emissive.set(0xffd9a0); q.emissiveMap = q.map; q.emissiveIntensity = on ? 1.7 : 0; } }); }
 
   // ---- being an item
   /** Take it out of wherever it is now. */
@@ -106,8 +108,9 @@ export class Thing implements Target {
   smash(push = V()) { const it = this.item!, col = it.breaks === 'glass' ? 0xb9cdd2 : TINT[this.placed.kind] ?? 0xe9e6de; const p = this.root.getWorldPosition(V()); this.all.fx.shatter(p, this.ext.clone().multiplyScalar(1.6), col, it.size === 'big' ? 36 : 22, .035 + Math.max(this.ext.x, this.ext.y) * .28, push); audio.play(it.breaks === 'glass' ? 'glass' : 'smash', p); this.all.happened('smash', p); if (this.all.hands.held === this) this.all.hands.held = null; this.gone(); }
   acts(): Act[] {
     const A = this.all, H = A.hands, L: Act[] = []; if (!this.item) { if (this.kind.hide) return [{ label: 'Hide inside', run: () => A.hide(this) }]; if (this.kind.sells) return A.sell(this); return this.seatActs(); }
-    const it = this.item, take: Act = { label: H.held ? `Swap for ${this.name.toLowerCase()}` : `Pick up ${this.name.toLowerCase()}`, run: () => H.take(this) };
+    const it = this.item, price = A.priced(this), take: Act = { label: price.length ? `Pick it up without paying` : H.held ? `Swap for ${this.name.toLowerCase()}` : `Pick up ${this.name.toLowerCase()}`, run: () => H.take(this) };
     if (it.straight) return [{ label: it.money ? `Take $${this.placed.money ?? it.money}` : `Take ${this.name.toLowerCase()}`, run: () => H.pocket(this) }];
+    if (price.length) return [...price, ...(it.use === 'read' ? [A.useAct(this)!] : []), take];
     if (it.sound === 'cloth' && this.where === 'world') { const s = this.all.under(this); if (s) return [s.seatActs()[0], take]; }
     if (this.kind.seats && this.upright() && this.where === 'world') L.push(...this.seatActs()); if (it.use === 'radio' || it.use === 'ring' || it.use === 'boil') { const u = A.useAct(this); if (u) L.push(u); } if (it.use === 'read') { L.push(A.useAct(this)!, take); if (it.size === 'pocket') L.push({ label: 'Pocket it', run: () => H.pocket(this) }); return L; }
     if (it.use === 'boil' || it.use === 'ring') { L.unshift(take); } else L.push(take); if (it.size === 'pocket') L.push({ label: 'Pocket it', run: () => H.pocket(this) }); if (it.use === 'eat' || it.use === 'drink' || it.use === 'wear') L.push(A.useAct(this)!); return [...new Set(L)];
@@ -177,7 +180,7 @@ export class Things {
     if (k.model === 'modern_ceiling_lamp_01') { s.max.y = .75; for (const q of s.pieces) { const a = q.geo.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); if (y > 1.1) a.setY(i, y - .42); else if (y > .6) a.setY(i, .6 + (y - .6) * .16); } } } // a shorter cord, for low ceilings
     if (k.item) { const c = s.min.clone().add(s.max).multiplyScalar(-.5); move(s, c.x, c.y, c.z); } this.shapes.set(kind, s); return s;
   }
-  private model(k: Kind) { if (k.model === '#none') return MADE.mat(); if (k.model[0] === '#') { let m = this.models.get(k.model); if (!m) this.models.set(k.model, m = MADE[k.model.slice(1)]()); return m; } return this.models.get(k.model)!; }
+  private model(k: Kind) { if (k.model === '#none') return MADE.mat(); if (k.model[0] === '#') { let m = this.models.get(k.model); if (!m) this.models.set(k.model, m = (MADE[k.model.slice(1)] ?? FITTINGS[k.model.slice(1)])()); return m; } return this.models.get(k.model)!; }
   /** Put everything where the data says it starts. */
   build() { for (const p of THINGS) { const t = this.spawn(p); if (p.worn) { t.leave(); t.where = 'worn'; } } this.world.step(); const bad: string[] = []; for (const p of THINGS) if (p.in) { const part = this.parts.get(p.in); if (!part) throw new Error(`${p.id}: no such place as ${p.in}`); const t = this.map.get(p.id)!; if (!part.put(t, true)) bad.push(`${p.id} does not fit in ${p.in} (${t.ext.toArray().map(v => (v * 2).toFixed(2))})`); } if (bad.length) throw new Error(bad.join('\n')); for (const t of this.all) { t.dirty = false; for (const k of t.knobs) k.look(); } }
   spawn(p: Placed): Thing {
@@ -190,7 +193,7 @@ export class Things {
     const m = this.model(k); for (const d of k.parts ?? []) { const q = new Part(t, d, shape(m, n => d.nodes.includes(n)), this); t.parts.push(q); this.parts.set(q.id, q); } if (m.has('toggle')) { const g = mesh(shape(m, n => n === 'toggle'), false); g.name = 'toggle'; t.root.add(g); } if (p.kind === 'fan') { this.blades = mesh(shape(m, n => n === 'ceiling_fan_blades')); t.root.add(this.blades); } (k.switches ?? []).forEach((d, i) => t.knobs.push(new Knob(t, d, i, this)));
     if (k.hide) { t.size = .35; t.at.copy(t.root.localToWorld(V(0, k.model === '#dumpster' ? .8 : 1.45, .35))); } if (k.sells) { t.size = .45; t.at.copy(t.root.localToWorld(V(...k.sells.at))); } if (k.seats) t.size = .3; if (k.seats?.length) t.at.copy(t.root.localToWorld(V(...k.seats[0].at))); return t;
   }
-  byLight(id?: string) { return id ? this.all.filter(t => t.placed.kind === 'ceilingLamp' && t.placed.lights === id) : []; }
+  byLight(id?: string) { return id ? this.all.filter(t => (t.placed.kind === 'ceilingLamp' || t.placed.kind === 'tubeLamp') && t.placed.lights === id) : []; }
   spin(dt: number) { if (this.blades) this.blades.rotation.y += dt * 7; }
   /** The one channel on the air: an invented harbor forecast. */
   tvPicture() { if (!this.tv) { const c = document.createElement('canvas'); c.width = 160; c.height = 120; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; this.tv = { c: c.getContext('2d')!, t, n: 0 }; } return this.tv.t; }
@@ -203,6 +206,7 @@ export class Things {
 
   /** Put something back where it started the game. */
   putBack(t: Thing) { const p = t.placed; t.stop(); if (this.hands.held === t) this.hands.release(t); this.hands.pockets = this.hands.pockets.filter(i => i !== t); if (p.in) { const h = this.parts.get(p.in); if (h?.put(t, true)) return; } const at = p.at ?? [0, 1.3, -14]; t.loosen(V(...at), new THREE.Quaternion().setFromAxisAngle(Y, (p.turn ?? 0) * Math.PI / 180).multiply(t.lie), V(0, -.05, 0)); }
+  /** Bandages: false when there is nothing to mend. */ mend: () => boolean = () => false; /** What can be done with something that has a price on it. */ priced: (t: Thing) => Act[] = () => []; /** The film projector was switched. */ film: (on: boolean) => void = () => {};
   snowy: () => boolean = () => false; dig: () => void = () => {};
   /** The seat a cushion is lying on, if any. */
   under(c: Thing) { for (const t of this.all) if (t !== c && t.kind.seats && !t.item) for (const s of t.kind.seats) { const q = t.root.localToWorld(V(...s.at)); if (Math.hypot(q.x - c.at.x, q.z - c.at.z) < .45 && c.at.y > q.y - .1 && c.at.y < q.y + .6) return t; } return null; }
@@ -219,9 +223,10 @@ export class Things {
       case 'ring': return i.on || i.timer > 0 ? { label: 'Stop the alarm', run: () => { i.stop(); audio.play('click', at); } } : { label: 'Set to ring in ten seconds', run: () => { i.timer = 10; audio.play('click', at); } };
       case 'radio': return { label: i.on ? 'Turn off music' : 'Play music', run: () => { audio.play('switch', at); if (i.on) i.stop(); else { i.on = true; i.loop = audio.loop('radio', at, .7); } } };
       case 'boil': return { label: i.timer > 0 ? 'Switch off' : 'Boil', run: () => { audio.play('switch', at); if (i.timer > 0) i.stop(); else { i.timer = 14; i.loop = audio.loop('sizzle', at, .6); } } };
-      case 'read': return { label: 'Read', run: () => { const k = i.placed.text ?? i.item!.text ?? 'book1'; audio.play('page', at); this.read(k); if (k === 'note') this.known.add('safe'); if (k === 'alarm') this.known.add('alarm'); this.saveSoon(); } };
+      case 'read': return { label: 'Read', run: () => { const k = i.placed.text ?? i.item!.text ?? 'book1'; audio.play('page', at); this.read(k); if (k === 'note') this.known.add('safe'); if (k === 'alarm') this.known.add('alarm'); if (k === 'bankSafe') this.known.add('bank'); if (k === 'pawnSafe') this.known.add('pawn'); this.saveSoon(); } };
       case 'dig': return this.snowy() ? { label: 'Shovel', run: () => { if (this.player.busy > 0) return; this.act('sweep', .5); this.player.busy = .55; audio.play('scrape', at, .35); this.dig(); this.happened('dig', at); } } : null;
       case 'sweep': return { label: 'Sweep up', run: () => { this.act('sweep', .5); audio.play('cloth', at); const n = this.fx.sweep(this.player.pos.clone().addScaledVector(this.player.forward, .7), 1.3); this.note(n ? 'Swept up.' : 'Nothing to sweep here.'); this.saveSoon(); } };
+      case 'heal': return { label: `Bandage yourself (${i.left} left)`, run: () => { if (!this.mend()) { this.note('Nothing to bandage.'); return; } audio.play('cloth', at); if (H.held === i) this.act('use', 0); i.left--; if (i.left <= 0) { if (H.held === i) H.release(i); i.gone(); } else this.touch(i); } };
       case 'wear': return { label: 'Put it on', run: () => { audio.play('cloth', at, 1.2); this.wear(i); } };
       default: return null;
     }

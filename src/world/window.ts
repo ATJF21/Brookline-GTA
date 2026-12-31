@@ -5,14 +5,14 @@ import { glass, material } from './materials';
 import type { Fx } from '../things/fx';
 import type { Act, Target } from '../things/types';
 /** Double-hung sash windows. The lower half slides up, latches from inside, and either pane can be broken. Drawn as three shared meshes. */
-export interface WindowSpec { id: string; axis: 'x' | 'z'; wall: number; a: number; c: number; lo: number; hi: number; out: 1 | -1; latched: boolean; }
+export interface WindowSpec { id: string; axis: 'x' | 'z'; wall: number; a: number; c: number; lo: number; hi: number; out: 1 | -1; latched: boolean; /** Plate glass. */ fixed?: boolean; mid?: number; }
 export class Pane implements Target {
   open = false; latched: boolean; broken = [false, false]; t = 0; at: THREE.Vector3; size = .3; name = 'Window'; cols: (RAPIER.Collider | null)[] = [null, null]; mid: number; loose: boolean;
-  constructor(public s: WindowSpec, public id: string, private set: Windows) { this.latched = s.latched; this.loose = !s.latched; this.mid = (s.lo + s.hi) / 2; const u = (s.a + s.c) / 2; this.at = s.axis === 'x' ? new THREE.Vector3(u, s.lo + .3, s.wall) : new THREE.Vector3(s.wall, s.lo + .3, u); }
+  constructor(public s: WindowSpec, public id: string, private set: Windows) { this.latched = s.latched; this.loose = !s.latched; this.mid = s.mid ?? (s.lo + s.hi) / 2; const u = (s.a + s.c) / 2; this.at = s.axis === 'x' ? new THREE.Vector3(u, s.lo + (s.fixed ? .8 : .3), s.wall) : new THREE.Vector3(s.wall, s.lo + (s.fixed ? .8 : .3), u); }
   own = (h: number) => this.cols.some(c => c?.handle === h);
   outside(p: THREE.Vector3) { return ((this.s.axis === 'x' ? p.z : p.x) - this.s.wall) * this.s.out > 0; }
   acts(): Act[] {
-    const who = this.set.who(), out = this.outside(who), L: Act[] = [], reach = this.broken[0] || this.broken[1];
+    const who = this.set.who(), out = this.outside(who), L: Act[] = [], reach = this.broken[0] || this.broken[1]; if (this.s.fixed) return this.broken[0] ? [] : [{ label: 'Break with your elbow', run: () => this.smash(0, out ? -this.s.out : this.s.out) }];
     if (this.open) L.push({ label: 'Close window', run: () => this.toggle() }); else if (!this.latched) L.push({ label: 'Open window', run: () => this.toggle() });
     if (!this.open && (!out || reach)) L.push({ label: this.latched ? (out ? 'Reach in and unlatch' : 'Unlatch') : 'Latch', run: () => { this.latched = !this.latched; audio.play('latch', this.at); this.set.changed(this.id); } });
     if (this.latched && !out && !this.open) L.unshift({ label: 'Open window', run: () => { this.latched = false; audio.play('latch', this.at); this.toggle(); } }); if (this.latched && out && !reach) L.push({ label: 'Try the window', run: () => audio.play('rattle', this.at) });

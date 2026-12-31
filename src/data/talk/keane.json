@@ -1,0 +1,129 @@
+{
+ "lines": {
+  "confess": [
+   "Well, that saves everybody's knees. Sit down.",
+   "I respect it. I'm still writing it up."
+  ],
+  "towed": [
+   "Carmody's yard. They always have it before I've finished the form.",
+   "Your car's gone to Carmody's. Yes, I know. Everybody knows."
+  ],
+  "ban": [
+   "No more than an hour on any street, two to six in the morning. Every night. Snow or no snow, holiday or not.",
+   "Two to six, off the street. I don't make the rule, I just hear about it."
+  ],
+  "advice": [
+   "Go home."
+  ],
+  "closing": [
+   "We don't close."
+  ],
+  "unpaid": [
+   "That's evidence. Put it down."
+  ],
+  "out": [
+   "That side of the desk's for people with a badge. Out."
+  ],
+  "last": [
+   "I will do the paperwork. Don't make me do the paperwork."
+  ],
+  "hello": [
+   "Larkin Street station. Is it an emergency, or is it parking?"
+  ],
+  "again": [
+   "Is it still parking?"
+  ],
+  "bye": [
+   "Mind the ice on the step. That's official."
+  ],
+  "hiLike": [
+   "Sit down. Want a coffee? It's bad."
+  ],
+  "hiHate": [
+   "Keep your hands where I can see them."
+  ],
+  "call": [
+   "Keane, at the desk. Send somebody up here. Yes, here."
+  ],
+  "intruder": [
+   "In a police station? Really?"
+  ]
+ },
+ "hub": [
+  [
+   "What about the signs on Larkin?",
+   "signs"
+  ],
+  [
+   "Quiet night?",
+   "quiet"
+  ],
+  [
+   "Anybody in the cells?",
+   "cells"
+  ]
+ ],
+ "nodes": {
+  "signs": {
+   "say": [
+    "Officially, a sign is a sign. Unofficially, I have a drawer full of letters from Peg Halloran, and I've started believing the drawer."
+   ],
+   "pick": [
+    [
+     "What would you need?",
+     "need",
+     "",
+     "fact:signs"
+    ],
+    [
+     "Then do something.",
+     "do"
+    ]
+   ]
+  },
+  "need": {
+   "say": [
+    "Something on paper. A ledger, a photograph with a clock in it. Somebody who works there. Bring me that, and I'll wake up a judge."
+   ]
+  },
+  "do": {
+   "say": [
+    "I've got six men for the whole town, and three of them are afraid of the turkeys."
+   ]
+  },
+  "quiet": {
+   "say": [
+    "One stolen snow shovel, one found snow shovel. I'm letting them work it out."
+   ]
+  },
+  "cells": {
+   "say": [
+    "Empty. Try a bunk if you like, people do. The door sticks. Then it doesn't."
+   ],
+   "pick": [
+    [
+     "Maybe later.",
+     "",
+     "",
+     "like+2"
+    ]
+   ]
+  }
+ },
+ "want": {
+  "kind": "crossword",
+  "ask": "Somebody walked off with the station's crossword. In a police station. I'd like one. Any one.",
+  "thanks": "Seven letters, uninvited guest. Huh. Thanks. I owe you a slow response time.",
+  "like": 20
+ },
+ "news": [
+  [
+   0,
+   "Abby Stein writes to us weekly. With footnotes."
+  ],
+  [
+   15,
+   "Osei's a good kid. Lind's quicker. Quan will talk you to death. Pick your officer."
+  ]
+ ]
+}

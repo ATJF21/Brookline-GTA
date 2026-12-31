@@ -1,0 +1,116 @@
+{
+ "lines": {
+  "sold": [
+   "Good choice. Somebody loved that one, you can tell by the soup.",
+   "Eight dollars, and it comes with a pressed flower in it. No extra."
+  ],
+  "advice": [
+   "The case on the left by the back. Nobody ever looks low. Look low.",
+   "Read something with a boat in it. You look like you need a boat."
+  ],
+  "closing": [
+   "That's the lights. Finish your page and go home."
+  ],
+  "unpaid": [
+   "You still have my book! I know all of them, you know!"
+  ],
+  "out": [
+   "That's the back. The back is for boxes and for me."
+  ],
+  "hello": [
+   "Everything here has been read once and survived. Look around."
+  ],
+  "again": [
+   "You came back. The books noticed."
+  ],
+  "bye": [
+   "Bring it back if it's bad. I'll be very surprised."
+  ],
+  "hiLike": [
+   "I put something aside for you. It's terrible. You'll love it."
+  ],
+  "hiHate": [
+   "Not in my shop, thank you."
+  ],
+  "call": [
+   "Police? It's Ida, at the bookstore on Harvard Street. Somebody's in my shop."
+  ]
+ },
+ "hub": [
+  [
+   "How's business?",
+   "biz"
+  ],
+  [
+   "Does Whit Carmody read?",
+   "whit"
+  ],
+  [
+   "What's the best thing in here?",
+   "best"
+  ]
+ ],
+ "nodes": {
+  "biz": {
+   "say": [
+    "Slow, then rain, then a crowd that drips. I love rain."
+   ]
+  },
+  "whit": {
+   "say": [
+    "He bought every copy I had of the old street atlas. The one that shows where the signs used to be."
+   ],
+   "pick": [
+    [
+     "All of them?",
+     "all",
+     "",
+     "fact:signs"
+    ],
+    [
+     "Maybe he likes maps.",
+     "maps"
+    ]
+   ]
+  },
+  "all": {
+   "say": [
+    "All I had on the shelf. I never said all I had."
+   ]
+  },
+  "maps": {
+   "say": [
+    "He held it upside down, dear."
+   ]
+  },
+  "best": {
+   "say": [
+    "A repair manual for a car nobody makes. A man wrote poems in it. Good ones, near the gearbox."
+   ],
+   "pick": [
+    [
+     "That's lovely.",
+     "",
+     "",
+     "like+4"
+    ]
+   ]
+  }
+ },
+ "want": {
+  "kind": "mantelClock",
+  "ask": "My mantel clock stopped in March and I've been late since. If you ever see a good one.",
+  "thanks": "Listen to that. It ticks like it means it. Thank you.",
+  "like": 22
+ },
+ "news": [
+  [
+   0,
+   "Abby comes in at eleven and re-shelves things. I let her. It's free."
+  ],
+  [
+   15,
+   "Two men asked me whether the back door opens onto the alley. I said it opens onto a very large dog."
+  ]
+ ]
+}
