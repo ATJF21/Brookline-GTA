@@ -1,3 +1,4 @@
+import { LEADS, partnerSpec } from '../data/leads';
 import { audio } from '../core/audio';
 import { Voices, voices } from '../core/voices';
 import { script, type Line } from '../data/script';
@@ -5,9 +6,10 @@ import type { People } from '../people/people';
 import type { PersonSpec } from '../data/people';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 /** The page for recording voices: pick somebody, press Record, read the line. */
+const WHEN: Record<string, string> = { talk: 'Making conversation', swap: 'Taking over', come: 'Asked to come along', wait: 'Asked to wait', hurt: 'Hurt', police: 'Police about', shots: 'Shots fired', back: 'Catching up' };
 export class Booth {
   private root = document.getElementById('booth')!; private who!: PersonSpec; private lines: Line[] = []; private at = 0; private missing = false; private mic: MediaStream | null = null; private rec: MediaRecorder | null = null; private bits: Blob[] = []; private rows: HTMLElement[] = []; private meter = 0; private cast: { spec: PersonSpec; police: boolean; lines: Line[] }[]; onClose: () => void = () => {};
-  constructor(people: People) { this.cast = people.people.map(p => ({ spec: p.spec, police: !!p.duty, lines: script(p.spec, !!p.duty) })); addEventListener('keydown', e => this.key(e), true); }
+  constructor(people: People) { this.cast = [...Object.values(LEADS).map(l => ({ spec: { ...partnerSpec(l), id: l.id }, police: false, lines: Object.entries(l.lines).flatMap(([k, L]) => L.map(text => ({ when: WHEN[k], text }))) })), ...people.people.filter(p => p !== people.partner).map(p => ({ spec: p.spec, police: !!p.duty, lines: script(p.spec, !!p.duty) }))]; addEventListener('keydown', e => this.key(e), true); }
   get open() { return !this.root.hidden; }
   show() { audio.start(); audio.pause(false); this.root.hidden = false; this.pick(this.who ?? this.cast[0].spec); }
   close() { this.halt(); this.mic?.getTracks().forEach(t => t.stop()); this.mic = null; cancelAnimationFrame(this.meter); this.root.hidden = true; this.onClose(); }

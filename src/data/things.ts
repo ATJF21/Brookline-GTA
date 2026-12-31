@@ -14,7 +14,7 @@ export const THINGS: Placed[] = [
   o('porchBench', 'bench', -2.35, 0, -11.2), o('gnome', 'gnome', 1.05, .4, -11.15, 20), o('porchPot', 'clayPot', 3.75, .2, -11.1), o('porchPlant', 'plant', -4.05, .2, -11.05),
   g('patioTable', 'patioTable', -1.5, 0, -30), g('patio1', 'patioChair', -1.5, .5, -31.1, 180), g('patio2', 'patioChair', -1.45, .5, -28.95), o('can', 'wateringCan', -2.35, .2, -25.4, 90), g('trash1', 'trash', 4.75, .4, -25.4), g('trash2', 'trash', 5.0, .4, -26.1, 80),
   g('spade', 'spade', 6.4, .2, -31.5, 0), g('shedPot1', 'clayPot', 6.1, .2, -32.0), g('shedPot2', 'clayPot', 6.45, .2, -32.05), g('football', 'football', 7.6, .3, -30.2, 30), g('shedBox', 'carton', 8.7, .4, -31.9, 8), g('shedLadder', 'ladder', 8.4, 0, -29.6, 0), g('shedSaw', 'saw', 8.7, .7, -31.9, 60),
-  g('dumpster', 'dumpster', 3.2, 0, -40.35), { id: 'nellJacket', kind: 'jacket', at: [0, -5, 0], worn: true },
+  g('dumpster', 'dumpster', 3.2, 0, -40.35), { id: 'nellJacket', kind: 'jacket', at: [0, -5, 0], worn: true }, { id: 'dezJacket', kind: 'jacketBlue', at: [0, -5, 0], worn: true },
   // ---- the sidewalks
   g('cart', 'coffeeCart', 12, 0, 7.72, 180), ...put('coffeeCup', 'cart.cup', 'cartCup1', 'cartCup2'), { id: 'cartCash', kind: 'cash', in: 'cart.till', money: 40 }, g('benchS', 'bench', -17, 0, 7.75, 180), g('benchE', 'bench', 19, 0, -7.75), g('benchW', 'bench', -23.5, 0, -7.75),
   // ---- front hall

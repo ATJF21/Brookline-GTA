@@ -25,6 +25,7 @@ export class Player {
     const k = this.kcc = world.createCharacterController(.015); k.setUp({ x: 0, y: 1, z: 0 }); k.setMaxSlopeClimbAngle(.87); k.setMinSlopeSlideAngle(.9); k.enableAutostep(.3, .1, false); k.enableSnapToGround(.3); k.setSlideEnabled(true);
     this.probe = new Probe(world, () => this.collider);
   }
+  private sole = 0;
   get speed() { return Math.hypot(this.vel.x, this.vel.z); }
   get forward() { return new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   teleport(x: number, y: number, z: number, yaw = 0) { this.pos.set(x, y, z); this.prev.copy(this.pos); this.vel.set(0, 0, 0); this.yaw = this.prevYaw = yaw; this.mode = 'air'; this.move = null; this.seat = null; this.busy = 0; this.face = null; this.fists = false; this.push.set(0, 0, 0); this.crash = 0; this.collider.setEnabled(true); this.setStance('stand', true); this.fallFrom = y; this.airTime = 0; this.sync(); }
@@ -47,6 +48,8 @@ export class Player {
       case 'down': this.vel.set(0, 0, 0); this.jumpBuffer = 0; break;
       default: this.stepFree(dt, input, want, crouch, crawl);
     }
+    // A crowd can press somebody a few centimetres into the ground, and the mover cannot get them out again.
+    if (this.mode === 'ground' && ++this.sole % 8 === 0) { const g = this.probe.ray(this.pos.x, this.pos.y + .42, this.pos.z, { x: 0, y: -1, z: 0 }, .42); if (g && g.normal.y > .9 && g.timeOfImpact > .1 && g.timeOfImpact < .4) this.pos.y += .42 - g.timeOfImpact + .012; }
     this.turnRate = wrap(this.yaw - this.prevYaw) / dt; this.sync();
   }
 

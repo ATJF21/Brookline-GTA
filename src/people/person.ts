@@ -32,7 +32,7 @@ export class Person implements Target {
     this.f.others = () => N.all.filter(o => o !== this.f); this.f.suffered = (h, o) => this.hurt(h, o); this.f.rose = () => this.rose(); this.f.landed = (o, r) => { if (r === 'down' && o === this.foe) { this.beat = 1.8; this.say('win'); } }; this.watch = new Watch(this, N.town);
   }
   /** What to call them before they have been introduced. */
-  get stranger() { return this.spec.job === 'Passing through' || this.runner; }
+  get stranger(): boolean { return this.spec.job === 'Passing through' || this.runner; }
   /** Here for the marathon, and only for the marathon. */
   get runner() { return this.spec.job === 'Running the marathon'; } race: ((dt: number) => void) | null = null; /** Until when they have shouted enough. */ cheered = 0;
   /** One step of running towards a place, round whatever is in the way. */

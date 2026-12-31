@@ -19,6 +19,7 @@ import { DogBody } from './dogbody';
 import { Talk } from './talk';
 import { Gossip } from './gossip';
 import { gunPose } from './guns';
+import { Partner } from './partner';
 import type { Mind, World } from './mind';
 import type { Deed } from '../data/social';
 import { SOCIAL } from '../data/social';
@@ -49,6 +50,7 @@ export class People implements Neighbours {
     let n = 0; const made = await Promise.all(PEOPLE.map(async s => { const a = await Avatar.load(`./people/${s.model}.glb`, this.player.av); progress(++n / PEOPLE.length); return [s, a] as const; }));
     for (const [s, a] of made) { this.scene.add(a.root, a.blob); if (DYE[s.id]) a.dye(...DYE[s.id]); const p = new Person(s, a, this.physics, this); p.f.crash = (at, v) => this.through(at, v); this.people.push(p); }
     for (const o of await Promise.all(OFFICERS.map(async s => [s, await Avatar.load(`./people/${s.model}.glb`, this.player.av)] as const))) { this.scene.add(o[1].root, o[1].blob); const p = new Officer(o[0], o[1], this.physics, this); p.f.crash = (at, v) => this.through(at, v); this.officers.push(p); this.people.push(p); }
+    { const a = await Avatar.load('./people/dez.glb', this.player.av, true); this.scene.add(a.root, a.blob); this.partner = new Partner(a, this.physics, this); this.partner.f.crash = (at, v) => this.through(at, v); this.people.push(this.partner); }
     const L = this.town.law, cam = V(); this.dispatch = new Dispatch(this.officers, L, this, p => (cam.copy(this.player.chest), L.spotClear(cam, p) && this.watching(p))); const body = await DogBody.load(); this.scene.add(body.root); this.dog = new Dog(body, this.physics, this.town, this.player, () => { const p = this.people.find(p => p.id === 'peg')!; return { pos: p.body.pos, home: L.indoors(p.body.pos), down: p.f.down }; }, () => this.mark()); this.muster();
   }
   /** Set by the game: could the player's camera see this place? */ watching: (p: THREE.Vector3) => boolean = () => true;
@@ -57,12 +59,13 @@ export class People implements Neighbours {
   /** Everybody dresses for the day. */
   dress(cold: number) { this.people.forEach((p, i) => { if (p.duty) return; let h = this.hats.get(p); if (h === undefined) { if (cold > 3) return; this.hats.set(p, h = hat(p.av, i * 7 + 1)); } if (h) h.visible = cold < 3 - (i % 4) * 1.6; }); }
   get here() { return this.people.filter(p => !p.away); }
+  /** The other lead. */ partner!: Partner;
   private muster() { this.all.length = 0; this.all.push(this.player, ...this.here.map(p => p.f)); }
   byId(id: string) { return this.people.find(p => p.id === id); }
   get now() { return this.town.clock.time; }
   watched = (p: THREE.Vector3) => p.distanceTo(this.player.body.pos) < 60 && this.watching(p) && this.town.law.spotClear(this.player.chest, p.clone().setY(p.y + 1));
   /** Whose it is. Things on the cart are Tomás's, things the game made are nobody's, and the rest belongs to Peg. */
-  shopOwner: (t: Thing) => string = () => ''; owner(t: Thing) { if (t.placed.of) return this.shopOwner(t); return !t.item || t.id.startsWith('extra') || t.id === 'nellJacket' ? '' : t.placed.in?.startsWith('cart') ? 'tomas' : 'peg'; }
+  shopOwner: (t: Thing) => string = () => ''; owner(t: Thing) { if (t.placed.of) return this.shopOwner(t); return !t.item || t.id.startsWith('extra') || t.id === 'nellJacket' || t.id === 'dezJacket' ? '' : t.placed.in?.startsWith('cart') ? 'tomas' : 'peg'; }
   /** For the conditions and effects in the talk files. */
   get world(): World { const self = this, H = this.things.hands; return { get cash() { return H.cash; }, get night() { return self.town.law.night; }, get hurt() { return self.player.health < 90; }, facts: this.facts, knows: w => this.things.known.add(w), pay: n => { H.cash = Math.max(0, H.cash + n); }, heal: () => { this.player.mendAll(); this.things.note('You feel better.'); }, give: k => { this.things.give(k); }, note: t => this.things.note(t), hush: (m: Mind) => { m.hush = this.now + SOCIAL.hushHours; const p = this.byId(m.spec.id); if (p) { p.watch.knows = []; p.watch.called = false; } }, mind: id => this.byId(id)?.heart }; }
   converse(p: Person) { this.gossip.drop(p); this.talk.open(p); }
@@ -74,19 +77,22 @@ export class People implements Neighbours {
     const L = this.town.law; for (const p of this.here) { if (p instanceof Officer) { const near = p.f.dist(this.player) < 2.5; if (p.id === c.victim ? near : p.f.down ? false : L.sight(p.f.chest.setY(p.body.pos.y + 1.6), p.body.yaw) > .12) { if (!c.reported) L.report([c], this.player.body.pos, L.clothes()); L.spot(); p.sees = true; } } else { const saw = p.watch.saw(c, p.id === c.victim && p.f.dist(this.player) < 14 && L.sight(p.watch.eye, null) > 0), d = AS[c.kind]; if (saw && d && c.kind !== 'threat' && c.kind !== 'robbery') p.heart.learn(d, c.victim || 'peg', this.now); } } this.lookouts?.crime(c);
   }
   lookouts: { crime(c: Crime): void } | null = null;
-  harmed(p: Person, o: Outcome, hurt: number) { if (o === 'miss' || hurt <= 0) return; if (p.f.dead) { this.seen('killed', p); this.town.law.commit('murder', p.f.chest, p.id); this.facts.add('killed:' + p.id); return; } for (const q of this.here) if (q !== p && q.foe === p.f && (p.state === 'fighting' || q.f.heldBy === p.f) && !q.duty) q.heart.learn('defended', q.id, this.now); p.heart.learn(p.f.cold ? 'floored' : 'hit', p.id, this.now); if (o === 'hit' || o === 'down') p.heart.like -= 3; this.town.law.commit(p.duty ? 'officer' : p.f.cold ? 'knockout' : 'assault', p.f.chest, p.id); }
+  harmed(p: Person, o: Outcome, hurt: number) { if (o === 'miss' || hurt <= 0 || p === this.partner) return; if (p.f.dead) { this.seen('killed', p); this.town.law.commit('murder', p.f.chest, p.id); this.facts.add('killed:' + p.id); return; } for (const q of this.here) if (q !== p && q.foe === p.f && (p.state === 'fighting' || q.f.heldBy === p.f) && !q.duty) q.heart.learn('defended', q.id, this.now); p.heart.learn(p.f.cold ? 'floored' : 'hit', p.id, this.now); if (o === 'hit' || o === 'down') p.heart.like -= 3; this.town.law.commit(p.duty ? 'officer' : p.f.cold ? 'knockout' : 'assault', p.f.chest, p.id); }
   arrested() { this.busted(); }
   hides() { return this.things.all.filter(t => t.kind.hide).map(t => ({ id: t.id, at: t.root.localToWorld(V(...t.kind.hide!)) })); }
   search(id: string) { const t = this.things.map.get(id), q = t?.parts[0]; if (q && q.to < .5) { q.jump(0); q.toggle(); } const i = this.inside(); if (i?.id !== id) return false; i.out(); return true; }
   /** Time has jumped: everybody is where the clock says. */
-  settle(quiet = true, work = true) { this.talk.close(); this.gossip.clear(); for (const p of this.people) if (!p.duty && (p.f.dead || this.graves.has(p.id))) { this.bury(p); } else if (!p.duty) { p.calmDown(); p.tag = null; p.heart.clock(this.now); if (p.stranger) { p.watch.trip = { from: 0, do: 'gone' }; p.leave(); } else p.watch.settle(quiet, HOUSEHOLD.has(p.id) && work); } this.brisk = 0; this.dog.settle(); this.arranged(); }
+  settle(quiet = true, work = true) { this.talk.close(); this.gossip.clear(); for (const p of this.people) if (!p.duty && (p.f.dead || this.graves.has(p.id))) { this.bury(p); } else if (!p.duty) { p.calmDown(); p.tag = null; p.heart.clock(this.now); if (p.stranger) { p.watch.trip = { from: 0, do: 'gone' }; p.leave(); } else p.watch.settle(quiet, HOUSEHOLD.has(p.id) && work); } this.brisk = 0; this.dog.settle(); this.arranged(); this.together(); }
+  /** Set by the game: the leads find each other again. */ together: () => void = () => {};
   /** Taken away. Strangers are replaced by other strangers; everybody else is gone for good. */
   private bury(p: Person) { if (p instanceof Officer) p.replace(); else { if (!p.stranger) this.graves.add(p.id); p.leave(); } }
   /** Set by the game: whatever else is on today. */ arranged: () => void = () => {};
   /** The dog's supper: anything to eat that is lying about near him. */
   private food() { let best: Things['all'][number] | null = null, d = 3.3; for (const t of this.things.all) if (t.item?.use === 'eat' && t.where === 'world') { const k = t.root.position.distanceTo(this.dog.pos); if (k < d && Math.abs(t.root.position.y - this.dog.pos.y) < .75) { best = t; d = k; } } return best && { at: best.root.position, name: best.name, gone: () => best!.gone() }; }
   /** Set by the game: a recorded voice, if there is one. */ voiced: (p: Person, text: string) => void = () => {};
-  say = (p: Person, text: string) => { const d = p.f.dist(this.player); if (this.talk.with && this.talk.with !== p && this.line && d > 3) return; if (d < 14) this.voiced(p, text); if (d < (p.chat ? SOCIAL.overhear : 16)) this.line = { who: p.met ? p.spec.name : '', text, t: 1.6 + text.length * .055 }; };
+  /** People know the lead they are dealing with by name. */
+  private named(t: string) { return this.partner.who === 'nell' ? t.replace(/\bNell\b/g, 'Dez').replace('She\'s got a gun', 'He\'s got a gun') : t; }
+  say = (p: Person, text: string) => { if (p !== this.partner) text = this.named(text); const d = p.f.dist(this.player); if (this.talk.with && this.talk.with !== p && this.line && d > 3) return; if (d < 14) this.voiced(p, text); if (d < (p.chat ? SOCIAL.overhear : 16)) this.line = { who: p.met ? p.spec.name : '', text, t: 1.6 + text.length * .055 }; };
   /** Somebody flying through the air takes the glass with them. */
   private through(at: THREE.Vector3, v: THREE.Vector3) { this.things.breakNear(at.clone().addScaledVector(v.clone().normalize(), .15), .42, v, 20); }
   get idle() { return !this.things.hands.held && this.things.hands.swing <= 0; }
