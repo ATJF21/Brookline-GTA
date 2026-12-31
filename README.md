@@ -29,10 +29,15 @@ That builds the game and opens it. `npm run dev` runs the version being worked o
 | Trolley | E gets on at a door, or hangs on to the back. Space lets go |
 | Picking a lock | Hold click to lift a pin, let go in the gap. E stops |
 | Held by an officer | Tap Space to break free |
-| F3, ` | Frame meter, debug menu: teleport, time of day, day and weather, make an object, see and change how a person feels, set the wanted level, ring the alarm |
-| Esc | Pause |
+| F3, ` | Frame meter, debug menu: teleport, time of day, day and weather, make an object, see and change how a person feels, set the wanted level, ring the alarm, start any mission |
+| T | Change between Nell and Dez |
+| A gun | Right click aims, click fires, R reloads, X puts it away |
+| M | Map. Click it to set a flag |
+| Esc | Pause, and the menu: missions, saved games, settings |
 
-The game saves by itself in the browser. Start over, on the first screen, erases it.
+The game saves by itself in the browser, also in the middle of a mission. There is room for three games, under Saved games in the menu.
+
+Chalk marks on the ground start missions, races and errands. The Missions page in the menu lists them all, with what is left to find, take back and buy.
 
 ## Voices
 
@@ -44,6 +49,7 @@ The game saves by itself in the browser. Start over, on the first screen, erases
 - `src/data/plans.ts`: where everybody is at each hour.
 - `src/data/venues.ts`: the places to go into: walls, rooms, things, hours, who works there. `prices.ts`: what things cost.
 - `src/data/school.ts`: the high school: walls, rooms, lights, things, and which days there are classes.
+- `src/data/missions.ts`, `side.ts`: what the missions, races and errands say, when and where they start, and what they pay. Also the slips, signs and places to buy. The rules of each are in `src/missions`.
 - `src/data/year.ts`: the days and their weather. `ban.ts`, `marathon.ts`, `winter.ts`: what happens on them.
 - `src/data/people.ts`, `locals.ts`: who they are. `social.ts`: what they remember, how they gossip, small talk.
 

@@ -11,22 +11,22 @@ const arms = (s: string): Piece[] => [{ bone: s + 'Arm', to: s + 'ForeArm', pare
 const legs = (s: string): Piece[] => [{ bone: s + 'UpLeg', to: s + 'Leg', parent: 'Hips', r: .075, kg: 8.5, cone: 1.05 }, { bone: s + 'Leg', to: s + 'Foot', parent: s + 'UpLeg', r: .052, kg: 4.5, hinge: [0, 2.35] }];
 const PIECES: Piece[] = [{ bone: 'Hips', to: 'Spine1', parent: null, r: .115, kg: 13 }, { bone: 'Spine1', to: 'Neck', parent: 'Hips', r: .125, kg: 21, cone: .62 }, { bone: 'Neck', to: 'Head', parent: 'Spine1', r: .1, kg: 5.5, cone: .7 }, ...arms('Left'), ...arms('Right'), ...legs('Left'), ...legs('Right')];
 const Q = () => new THREE.Quaternion(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LOOSE = groups(G.LIMB, G.WORLD | G.THIN | G.DOOR | G.PART | G.ITEM | G.PLAYER | G.PERSON), a = Q(), b = Q(), c = Q(), u = V();
-interface Limb { spec: Piece; body: RAPIER.RigidBody; parent: Limb | null; fp: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Quaternion; q1: THREE.Quaternion; }
+interface Limb { /** Where it hangs on its parent. */ hang: THREE.Vector3; spec: Piece; body: RAPIER.RigidBody; parent: Limb | null; fp: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Quaternion; q1: THREE.Quaternion; }
 
 export class Ragdoll implements Limp {
   limbs: Limb[] = []; private by = new Map<string, Limb>(); /** Seconds since the fall, and seconds of lying still. */ age = 0; still = 0; /** The hardest knock since last asked, metres a second. */ knock = 0; private vel = V(); alive = true;
   constructor(private world: RAPIER.World, private av: Avatar, v: THREE.Vector3, size: number) {
     av.root.updateMatrixWorld(true); const at = (n: string) => av.bone(n).getWorldPosition(V());
     for (const s of PIECES) {
-      const p = at(s.bone), q = av.bone(s.bone).getWorldQuaternion(Q()), end = at(s.to), L = p.distanceTo(end), par = s.parent ? this.by.get(s.parent)! : null, kg = s.kg * size;
+      const hang = V(), p = at(s.bone), q = av.bone(s.bone).getWorldQuaternion(Q()), end = at(s.to), L = p.distanceTo(end), par = s.parent ? this.by.get(s.parent)! : null, kg = s.kg * size;
       const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation(q).setLinvel(v.x, v.y, v.z).setLinearDamping(.08).setAngularDamping(2.2).setCcdEnabled(true).setAdditionalSolverIterations(4));
       const put = (d: RAPIER.ColliderDesc, x: number, y: number, z: number, m: number) => world.createCollider(d.setTranslation(x, y, z).setMass(m).setFriction(.75).setRestitution(.02).setCollisionGroups(LOOSE), body), inv = q.clone().invert(), dir = end.clone().sub(p).applyQuaternion(inv).normalize();
       if (s.bone === 'Hips') put(RAPIER.ColliderDesc.capsule(.07, s.r).setRotation(Q().setFromAxisAngle(V(0, 0, 1), Math.PI / 2)), 0, .01, 0, kg);
       else if (s.bone === 'Neck') put(RAPIER.ColliderDesc.ball(s.r), dir.x * (L + .06), dir.y * (L + .06), dir.z * (L + .06), kg);
       else if (s.bone === 'Spine1') put(RAPIER.ColliderDesc.capsule(.075, s.r).setRotation(Q().setFromAxisAngle(V(0, 0, 1), Math.PI / 2)), dir.x * L * .6, dir.y * L * .6, dir.z * L * .6, kg);
       else { const extra = s.to.endsWith('Hand') ? .1 : 0, len = L + extra; put(RAPIER.ColliderDesc.capsule(Math.max(.02, len / 2 - s.r), s.r).setRotation(Q().setFromUnitVectors(V(0, 1, 0), dir)), dir.x * len / 2, dir.y * len / 2, dir.z * len / 2, kg); if (s.to.endsWith('Foot')) { const t = at(s.to.replace('Foot', 'ToeBase')).sub(p).applyQuaternion(inv); put(RAPIER.ColliderDesc.ball(.04), t.x, t.y, t.z, .4); } }
-      if (par) { const o = p.clone().sub(par.p1).applyQuaternion(par.q1.clone().invert()), j = world.createImpulseJoint(RAPIER.JointData.spherical(o, V()), par.body, body, true); j.setContactsEnabled(false); }
-      const l: Limb = { spec: s, body, parent: par, fp: par ? par.spec.kg / (par.spec.kg + s.kg) : 1, p0: p.clone(), p1: p.clone(), q0: q.clone(), q1: q.clone() }; this.limbs.push(l); this.by.set(s.bone, l);
+      if (par) { const o = p.clone().sub(par.p1).applyQuaternion(par.q1.clone().invert()), j = world.createImpulseJoint(RAPIER.JointData.spherical(o, V()), par.body, body, true); j.setContactsEnabled(false); hang.copy(o); }
+      const l: Limb = { spec: s, body, hang, parent: par, fp: par ? par.spec.kg / (par.spec.kg + s.kg) : 1, p0: p.clone(), p1: p.clone(), q0: q.clone(), q1: q.clone() }; this.limbs.push(l); this.by.set(s.bone, l);
     }
     this.vel.copy(v); av.drop(this);
   }
@@ -49,7 +49,9 @@ export class Ragdoll implements Limp {
   }
   /** Read the bodies back after the physics step. */
   step(dt: number) {
-    this.age += dt; let fast = 0; for (const l of this.limbs) { l.p0.copy(l.p1); l.q0.copy(l.q1); const t = l.body.translation(), r = l.body.rotation(), v = l.body.linvel(); /* A crowd standing on somebody must not press them into the road. */ if (t.y < .03) { t.y = .05; l.body.setTranslation(t, true); l.body.setLinvel({ x: v.x * .5, y: Math.max(0, v.y), z: v.z * .5 }, true); } l.p1.set(t.x, t.y, t.z); l.q1.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.hypot(v.x, v.y, v.z)); }
+    this.age += dt; let fast = 0; for (const l of this.limbs) { l.p0.copy(l.p1); l.q0.copy(l.q1); const t = l.body.translation(), r = l.body.rotation(), v = l.body.linvel(); /* A crowd standing on somebody must not press them into the road. */ if (t.y < .03) { t.y = .05; l.body.setTranslation(t, true); l.body.setLinvel({ x: v.x * .5, y: Math.max(0, v.y), z: v.z * .5 }, true); } l.p1.set(t.x, t.y, t.z); l.q1.set(r.x, r.y, r.z, r.w);
+      // A leg that a crowd has pushed through a floor stays behind when the rest is dragged off: put it back in its joint.
+      if (l.parent) { const j = u.copy(l.hang).applyQuaternion(l.parent.q1).add(l.parent.p1); if (j.distanceToSquared(l.p1) > .04) { const w = l.parent.body.linvel(); l.p1.copy(j); l.body.setTranslation({ x: j.x, y: j.y, z: j.z }, true); l.body.setLinvel(w, true); l.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } } fast = Math.max(fast, Math.hypot(v.x, v.y, v.z)); }
     const v = this.chest.body.linvel(), d = Math.hypot(v.x - this.vel.x, v.y - this.vel.y + 9.81 * dt, v.z - this.vel.z); if (this.age > .05) this.knock = Math.max(this.knock, d); this.vel.set(v.x, v.y, v.z); this.still = fast < .35 ? this.still + dt : Math.max(0, this.still - dt * 2);
     if (this.still > 1.2 && !this.chest.body.isSleeping()) for (const l of this.limbs) l.body.sleep();
   }

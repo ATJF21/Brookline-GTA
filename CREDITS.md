@@ -25,6 +25,8 @@
 | Peg, Gus and Imani: body, skin, hair, clothes | `people/peg.glb`, `people/gus.glb`, `people/imani.glb` | The same MakeHuman data through `ara3d-data` 1.4.0. They borrow Nell's movements | CC0 |
 | The other 21 neighbours, 6 passers-by and 6 marathon runners: body, skin, hair, clothes | `people/*.glb`, `ptex/*.webp` | The same MakeHuman data through `ara3d-data` 1.4.0 | CC0 |
 | Officers Osei, Lind and Quan, and Nell's spare clothes | `people/osei.glb`, `people/lind.glb`, `people/quan.glb`, `people/nell_shirt.glb`, `people/nell_coat.glb`, `people/nell_cap.glb` | The same MakeHuman data through `ara3d-data` 1.4.0 | CC0 |
+| Dez and his spare clothes, and the four people met in the missions | `people/dez*.glb`, `people/carmody.glb`, `people/dolan.glb`, `people/sal.glb`, `people/preston.glb` | The same MakeHuman data through `ara3d-data` 1.4.0 | CC0 |
+| Sounds and all music | Made in code while the game runs, by `src/core/audio.ts` and `src/core/music.ts` | Written for this game | Own work |
 | Chowder the dog, his bones and movement | `people/chowder.bin` | Modelled in code for this game by `tools/dog.mjs` | Own work |
 | Nell: movement | `people/nell.glb` | Clips from `ara3d` 0.34.0 (Joshua Olatunde), MIT. Some, including Walk and Run, are retargeted from the CMU motion-capture database | MIT; CMU terms below |
 

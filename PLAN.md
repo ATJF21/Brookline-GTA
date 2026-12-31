@@ -21,7 +21,7 @@ They only want the van back. Then they find out that Carmody keeps two sets of b
 
 Five missions to start, each a small game with one rule: *The Van* (get it back out of the lot), *Sign Language* (move the
 signs so Carmody tows his own friends), *Last Trolley* (lift a phone between stops), *Hall Pass* (the high school), and
-*Five A.M.* (one night to fill his own street with cars). They are placeholders on paper only until milestone 8.
+*Five A.M.* (one night to fill his own street with cars). All five are in the game since milestone 8.
 
 ## Architecture
 
@@ -73,7 +73,9 @@ static geometry per material. Resolution scales down by itself when a machine fa
    grudges, Marathon Monday (`src/world/marathon.ts`), and eight invented places to go into (`src/data/venues.ts`).
 7. **Brookline High School and the blocks around it.** Open only at night and during breaks. No students, no weapons, no harm
    on school grounds. Invented interiors, never real floor plans or security details.
-8. **Guns, injury and death, sound, menus, saving, and five missions.**
+8. **Guns, injury and death, sound, menus, saving, and five missions.** A second lead, Dez, to change to at any time. Missions are data and small
+   modules run by one engine (`src/missions/missions.ts`), which puts the town back afterwards and saves in the middle. Three races and two errands use
+   the same engine. Slips to find, signs to take down and places to buy are in `src/town/town.ts` and `src/data/side.ts`.
 
 The debug menu grows with each milestone (teleport first; spawn, time, weather, person state, and missions as those arrive).
 
