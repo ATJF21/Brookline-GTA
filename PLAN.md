@@ -77,11 +77,18 @@ static geometry per material. Resolution scales down by itself when a machine fa
    modules run by one engine (`src/missions/missions.ts`), which puts the town back afterwards and saves in the middle. Three races and two errands use
    the same engine. Slips to find, signs to take down and places to buy are in `src/town/town.ts` and `src/data/side.ts`.
 
+**0.8.1, after two reviews of milestone 8.** Fixed: saves that cannot be opened are put aside and never overwritten; a goal and two signs that stood
+in the road; stuck cars and race rivals; skipped parts of a mission; the Hall Pass trophy and card; car doors against walls; towing after the yard is
+bought; the camera and parked cars; a first goal for a new player; school grounds; trolley seats; ice; the way to Brookline Hills. Still open: the two
+leads play the same, a thin crowd in Coolidge Corner and on Marathon Monday, dark streets at night, 127 MB to load before starting, faces that do not move.
+
 The debug menu grows with each milestone (teleport first; spawn, time, weather, person state, and missions as those arrive).
 
 ## Testing
 
 - `npm test` runs scripted play-tests in a real browser: real key presses, real physics, pass or fail on where you end up.
+- `node tests/missions.mjs review`, `node tests/save.mjs` and `node tests/road.mjs hours` hold on to what the reviews found: the last one lets
+  traffic run for 20 minutes and fails if anybody sits in the street.
 - `npm run shots` takes screenshots from fixed viewpoints and along scripted routes, to be looked at by eye.
 - `npm run perf` reports simulation cost per step, draw calls, and triangles.
 - Every milestone report says what was **not** tested.

@@ -17,7 +17,7 @@ export const CRIMES: Record<CrimeKind, { heat: number; name: string }> = {
 export const LEVELS = [1, 34, 70, 120, 185];
 /** For each level: officers sent, and seconds out of sight before they give up. */
 export const HUNT = [{ men: 0, cold: 0 }, { men: 1, cold: 26 }, { men: 2, cold: 36 }, { men: 3, cold: 48 }, { men: 3, cold: 62 }, { men: 3, cold: 80 }];
-export const CODE = '0614', FINE = 60;
+export const CODE = '0614', /** What it costs to be taken in, by how badly they wanted her. */ FINE = [60, 60, 120, 240, 480, 900];
 type Lines = Record<string, string[]>;
 export const SAY: Record<string, Lines> = {
   any: { gunpoint: ['Okay! Okay! Don\'t shoot!', 'Whoa. Easy. Easy.', 'Take it. Whatever you want.', 'Please. Please don\'t.'], gun: ['Is that a gun?', 'Gun! She\'s got a gun!', 'Oh no. No, no, no.'], heard: ['What was that?'], check: ['Who\'s there?'], nothing: ['Must be the pipes.'], broken: ['Somebody\'s been in here.'], out: ['Hey! You can\'t be in here!'], last: ['I mean it. Out. Now.'], intruder: ['There\'s somebody in the house!'], call: ['Police? I need somebody on Larkin Street. Now, please.'], still: ['Yes, they\'re still here!'], left: ['And stay out.'], stir: ['Mm?'], seen: ['I see you up there!'] },

@@ -80,7 +80,7 @@ export class Dispatch {
   report(was: number) { if (!was) { this.wait = 9; this.sent = 0; } }
   step(dt: number) {
     const L = this.law, here = this.officers.filter(o => !o.away && !o.f.dead); L.onScene = here.filter(o => o.job !== 'leaving').length; if (!L.level || this.rolling()) return; this.wait -= dt; if (this.wait > 0 || L.onScene >= HUNT[L.level].men) return; const o = here.find(o => o.job === 'leaving' && !o.f.down) ?? this.officers.find(o => o.away); if (!o) return; if (!o.away) { o.job = 'going'; this.wait = 5; return; }
-    const P = this.N.player.body.pos, ends = ways(this.N, P).map(e => ({ e, d: Math.hypot(e[0] - P.x, e[1] - P.z), hid: !this.looking(V(e[0], 1.2, e[1])) })).filter(x => x.d > 14 && (x.hid || x.d > 40)).sort((a, b) => +b.hid - +a.hid || a.d - b.d); const pick = ends[this.sent % Math.max(1, Math.min(2, ends.length))]; if (!pick) { this.wait = .5; return; } o.arrive(pick.e); this.sent++; this.wait = 5;
+    const P = this.N.player.body.pos, ends = ways(this.N, P).map(e => ({ e, d: Math.hypot(e[0] - P.x, e[1] - P.z), hid: !this.looking(V(e[0], 1.2, e[1])) })).filter(x => x.d > 14 && (x.hid || x.d > 40)).sort((a, b) => +b.hid - +a.hid || a.d - b.d); const pick = ends[this.sent % Math.max(1, Math.min(2, ends.length))]; if (!pick) { this.wait = .5; return; } o.arrive(pick.e); this.sent++; /* The worse it is, the sooner the next one is there. */ this.wait = [5, 5, 4.5, 3.5, 2.2, 1.2][L.level];
   }
   clear() { for (const o of this.officers) o.leaveNow(); this.wait = 0; }
 }

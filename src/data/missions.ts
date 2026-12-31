@@ -64,5 +64,5 @@ export const DAWN: MissionText = {
     five: ['Watch', 'It is five o\'clock.'],
   },
   extras: { six: 'All six cars', square: 'Every car square between its lines', ghost: 'Gus never gives you a second look' },
-  after: 'The whole block came out to look. Somebody brought coffee. By eight o\'clock the town had the books, the tow company had a new owner called "pending," and Whit Carmody had six tickets in his own name.',
+  after: 'The whole block came out to look. Somebody brought coffee. By eight o\'clock the town had the books, the tow company had a new owner called "pending," and Whit Carmody had a ticket for every one of those cars, in his own name.',
 };
