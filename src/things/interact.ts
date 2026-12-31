@@ -31,7 +31,7 @@ export class Interact {
     const p = this.p, eye = this.cam.cam.position, dir = this.dir, head = p.pos.clone().setY(p.pos.y + (p.stance === 'stand' ? 1.35 : p.stance === 'crouch' ? .8 : .4)); let best: Target | null = null, score = .42; if (p.mode !== 'ground') return null;
     const ray = new RAPIER.Ray(eye, dir), direct = this.T.world.castRay(ray, 6, true, undefined, undefined, p.collider)?.collider.handle, near: Target[] = [...this.T.targets(head, 2.05), ...this.more(head)]; for (const t of this.people()) if (t.at.distanceTo(head) < 2.1) near.push(t); for (const d of this.doors) { d.at.copy(d['d'].handleAt()); if (d.at.distanceTo(head) < 1.7) near.push(d); }
     for (const t of near) {
-      const to = t.at.clone().sub(eye), L = to.length(), off = Math.acos(THREE.MathUtils.clamp(to.dot(dir) / L, -1, 1)), a = Math.max(0, off - Math.atan(t.size / L) * .8), d = t.at.distanceTo(head), s = a + off * .35 + d * .05 - (direct !== undefined && t.own(direct) ? .08 : 0) - (t === this.focus ? .025 : 0); if (s >= score) continue;
+      const to = t.at.clone().sub(eye), L = to.length(), off = Math.acos(THREE.MathUtils.clamp(to.dot(dir) / L, -1, 1)), a = Math.max(0, off - Math.atan(t.size / L) * .8), d = t.at.distanceTo(head), s = a + off * .35 + d * .05 - (direct !== undefined && t.own(direct) ? .08 : 0) - (direct !== undefined && t.exact?.(direct) ? .05 : 0) - (t === this.focus ? .025 : 0); if (s >= score) continue;
       const line = t.at.clone().sub(head), hit = this.T.world.castRay(new RAPIER.Ray(head, line.clone().normalize()), Math.max(0, line.length() - .12), true, undefined, SEE, p.collider, undefined, c => !t.own(c.handle)); if (hit) continue; if (!t.acts().length) continue; score = s; best = t;
     }
     return best;

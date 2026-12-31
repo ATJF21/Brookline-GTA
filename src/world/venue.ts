@@ -24,7 +24,7 @@ function turned(v: Venue, w: WallSpec): WallSpec {
   return { ...w, axis, at: axis === 'x' ? az : ax, from: Math.min(a, c), to: Math.max(a, c), outside: w.outside ? (w.outside * out) as 1 | -1 : undefined, paint: out > 0 ? p : [p[1], p[0]], openings: w.openings?.map(o => o.kind === 'door' ? { ...o, at: P(o.at), hinge: (o.hinge * along) as 1 | -1, swing: (o.swing * out) as 1 | -1 } : { ...o, at: P(o.at) }) };
 }
 for (const v of VENUES) { OPEN.push(boxOf(v, [-Math.max(v.w, 9 * +!!v.within) + .2, -v.d + .2, Math.max(v.w, 9 * +!!v.within) - .2, 2.6])); }
-OPEN.push([34.4, -21, 37, -6.5], [61.8, -24, 63.8, -6.5], [115.2, -24, 119, -6.5], [-70, -32.2, -57, -29.4]);
+OPEN.push([64.3, -12, 71.8, -9.5], [34.4, -21, 37, -6.5], [61.8, -24, 63.8, -6.5], [115.2, -24, 119, -6.5], [-70, -32.2, -57, -29.4]);
 
 export function buildVenues(city: City, doors: Door[], wins: Windows) {
   for (const v of VENUES) {

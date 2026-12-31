@@ -110,7 +110,7 @@ export class Watch {
     }
     if (this.keep > 0) { this.keep -= dt; return true; }
     if (p.tag) return this.along(dt); const s = this.plan(); if (!s) return false; if (s !== this.stage) { this.stage = s; p.idleHands(); this.shift = 0; this.errands(this.chores(s)); return true; } if (s.do === 'round') return false;
-    if (s.do === 'gone') { const w = WAYS[s.way ?? 'nw']; this.t += dt; if (p.travel(V(w[0], .146, w[1]), false, 1.2) || (p.lost && this.t > 12 && !p.N.watched(b.pos))) p.leave(); return true; }
+    if (s.do === 'gone') { const w = WAYS[s.way ?? 'nw']; this.t += dt; if ((p.travel(V(w[0], .146, w[1]), false, 1.2) && (s.way !== 'se' || !p.N.watched(b.pos))) || (p.lost && this.t > 12 && !p.N.watched(b.pos))) p.leave(); return true; }
     if (s.do === 'be') { const q = SPOTS[s.at!], to = V(q[0] + this.shift, .15, q[1]); if (Math.hypot(to.x - b.pos.x, to.z - b.pos.z) > (this.spotted ? .7 : .4)) { this.spotted = 0; if (p.travel(to, false, .4)) this.spotted = 1; return true; } this.spotted = 1; if (!p.chat) p.f.square(q[2] * Math.PI / 180, .2); this.pastime(dt, s); return true; }
     const k = this.seat(); if (!k) return true; if (p.travel(k.at, false, .9) || p.lost) { b.sit(k.at, k.yaw, k.lie); this.mode = 'rest'; this.t = 0; audio.play('cloth', b.pos); for (const id of this.lit) this.lamp(id, false); this.lit = []; } return true;
   }

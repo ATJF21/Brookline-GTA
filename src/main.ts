@@ -53,7 +53,7 @@ import { material, MATS, type MatKey } from './world/materials';
 const STEP = 1 / 60, params = new URLSearchParams(location.search), test = params.has('test');
 export const PLACES: Record<string, [string, number, number, number, number]> = {
   street: ['Larkin Street', -20, .1, 1, Math.PI / 2], door: ['Front door', 2.35, 1.1, -9.9, Math.PI], landing: ['Upstairs landing', 2.3, 4.1, -14, 0], roof: ['House roof', -2, 9.2, -18, 0], yard: ['Back yard', 1, .3, -29, Math.PI], alley: ['Alley', -22, .3, -38.5, 0], flats: ['Flats roof', -20, 14.2, -30, Math.PI / 2], corner: ['Harvard and Beacon', -45, .3, 78, -2.2], theatre: ['Coolidge Corner Theatre', -42, .1, -11, -Math.PI / 2], stop: ['Trolley stop', -90, .4, 75, -2.2], babcock: ['Harvard and Babcock', -38, .3, -112, -.6], carmody: ['Carmody\'s tow yard', 53.6, .3, 88.5, Math.PI],
-  ...Object.fromEntries(VENUES.map(v => { const [x, z] = place(v, v.door[0], v.door[1] + 1); return [v.id, [v.name.split(',')[0], x, .3, z, (v.turn + 180) * Math.PI / 180]]; })),
+  ...Object.fromEntries(VENUES.map(v => { const [x, z] = place(v, v.door[0], v.door[1] + .3); return [v.id, [v.name.split(',')[0], x, .3, z, (v.turn + 180) * Math.PI / 180]]; })),
 };
 
 async function boot() {

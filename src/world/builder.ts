@@ -61,7 +61,7 @@ export class Builder {
   /** A round upright pole: pipes, posts, trunks. */
   pole(mat: MatKey, x: number, z: number, y0: number, y1: number, r0: number, r1 = r0, tint = 0xffffff, sides = 10, solid = true) {
     this.tube(mat, [x, y0, z], [x, y1, z], r0, r1, tint, sides);
-    if (solid) this.physics.createCollider(RAPIER.ColliderDesc.cylinder((y1 - y0) / 2, Math.max(r0, r1)).setTranslation(x, (y0 + y1) / 2, z).setCollisionGroups(groups(Math.max(r0, r1) > 0.2 ? G.WORLD : G.THIN)));
+    if (solid) this.physics.createCollider(RAPIER.ColliderDesc.cylinder((y1 - y0) / 2, Math.max(r0, r1)).setTranslation(x, (y0 + y1) / 2, z).setCollisionGroups(groups(Math.max(r0, r1) > 0.3 ? G.WORLD : G.THIN)));
   }
   tube(mat: MatKey, a: V3, c: V3, r0: number, r1: number, tint = 0xffffff, sides = 6) {
     const b = this.batch(mat), A = new THREE.Vector3(...a), C = new THREE.Vector3(...c), d = C.clone().sub(A), L = d.length(); d.normalize();

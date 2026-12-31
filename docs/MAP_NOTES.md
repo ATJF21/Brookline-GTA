@@ -20,4 +20,34 @@ to get the house, movement, and camera right before any real place is built. Rea
 **Choices**
 - Stacked front porches, a low hip roof, and rain pipes: common local features, sized so the house can be climbed.
 - The flats beside the house have no front doors on this street. Theirs are around the corner, on streets that do not exist yet.
-- The street and alley end at tall board fences. They come down when the next blocks are built.
+- The street and alley end at tall board fences. They came down in milestone 6.
+
+## Coolidge Corner (milestone 6)
+
+**Checked**
+- Street lines, building outlines, floors, heights, shop names and trolley tracks: OpenStreetMap data through Overture Maps, release
+  2026-12-16.0. © OpenStreetMap contributors, ODbL. `tools/map/fetch.py` gets it and `tools/city.py` turns it into the game's map.
+- The overnight ban: no more than one hour on any street, 2 to 6 a.m., every night. https://www.brooklinema.gov/2431/Parking
+
+**Not checked**
+- Photographs of each front. Fronts are drawn in the style of the block, not copied. Only the landmarks were shaped by hand: the half-timbered
+  row with the turret, the theatre, the bank corner and the trolley shelters. Colours and window counts are guesses.
+- Curb widths, crossings, signs and lamps are typical ones, not surveyed.
+
+**Changed**
+- The town is turned so that Harvard Street runs north and south, and tilted parts are straightened a little. Turn lanes on Beacon Street are left out.
+- Larkin Street is invented. It stands where the first block of Green Street is, joins Harvard Street, and takes the houses there with it.
+- The map stops after a few blocks each way. Streets go on past that, cars use them, and the player is turned back.
+- Real shop names are on real corners, and all of those shops are shut. They are scenery and nothing more.
+
+**Invented, every one of them, inside and out**
+- Second Thoughts (used books) and the Short Ninth (bar): on the east side of Harvard Street, where the map has other shops.
+- Feldman's Bakery & Deli and Brass Ring Loans (pawn shop): side by side on Larkin Street.
+- Corner Savings (bank), the Walk-In Clinic and the Larkin Street Station (police): farther down Larkin Street. The real police station is somewhere else.
+- The inside of the Coolidge Corner Theatre: a lobby and one hall that have nothing to do with the real rooms, and an invented film.
+- Carmody's tow yard, on an ordinary lot by Beacon Street.
+- The parking lots, snow, plow routes, turkeys and the chairs in the parking spaces.
+
+**Marathon Monday**
+- The real course does come down Beacon Street through Coolidge Corner, about two miles from its end. The start and finish lines here are for the player's own run
+  and are not real places on the course. No runner is a real person, and no race logo or sponsor is shown.

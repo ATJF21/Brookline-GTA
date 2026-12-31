@@ -13,7 +13,7 @@ const along = (k: { t: number; p: THREE.Vector3 }[], t: number) => { let i = 0; 
  */
 export class FollowCamera {
   yaw = 0; pitch = .16; dist = 3; readonly cam: THREE.PerspectiveCamera; private y = 0; private eye = 1.5; private shoulder = .4; private idle = 9; sensitivity = .0023; invertY = false; private ball = new RAPIER.Ball(.16);
-  head = new THREE.Vector3(); private init = false; private swing = false; private want = 2.9;
+  head = new THREE.Vector3(); private init = false; private swing = false; private want = 2.9; private duck = 0;
   /** Somebody she is talking to: stand so that both faces show, unless the mouse says otherwise. */ mate: THREE.Vector3 | null = null;
   /** Riding in something: watch it from behind and above, and drift round to follow where it goes. */ ride: { at: THREE.Vector3; yaw: number; speed: number; far: number; up: number } | null = null; private lift = 0;
   constructor(private world: RAPIER.World) { this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); }
@@ -39,6 +39,8 @@ export class FollowCamera {
     this.want += ((p.stance === 'stand' ? (p.fists ? 3.2 : this.mate ? 2.2 : 2.9) : 2.4) - this.want) * e(6); const want = this.want, end = (o: number) => this.head.clone().addScaledVector(right, o).addScaledVector(back, want), far = (o: number) => this.sweep(this.head, end(o), p.collider) / Math.hypot(o, want) * want;
     let best = 0, goal = 0; for (const o of p.fists || this.mate ? [.8, .45, .2, 0] : [.45, .3, .15, 0]) { const f = far(o); if (f > best * 1.12 + .05) { best = f; goal = o; } }
     this.shoulder += (goal - this.shoulder) * e(goal < this.shoulder ? 12 : 2.5);
+    // Jumping under a lintel: keep the view a little lower than her head, instead of being pushed up against it.
+    { let low = 0; if (p.mode === 'air' || this.duck > .01) { const h = this.head.y, need = Math.min(this.dist, 2.6) - .25; for (const d of [0, .12, .24, .36, .5, .64]) { this.head.y = h - d; if (this.sweep(this.head, end(this.shoulder), p.collider) >= need) { low = d; break; } } this.head.y = h; } this.duck += (low - this.duck) * e(low > this.duck ? 90 : 6); if (this.duck > .001) this.head.y -= this.duck; }
     const line = end(this.shoulder).sub(this.head), L = line.length(); line.divideScalar(L); const solid = this.sweep(this.head, end(this.shoulder), p.collider);
     // A rail or post right in front of the lens would fill the view, so come in front of it. Thin things farther off are ignored.
     const thin = this.sweep(this.head.clone().addScaledVector(line, solid), this.head, p.collider, groups(0xffff, G.THIN)), free = solid > 1.1 && thin < .55 ? Math.max(.9, solid - thin - .55) : solid;

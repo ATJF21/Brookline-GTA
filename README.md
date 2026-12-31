@@ -25,9 +25,11 @@ That builds the game and opens it. `npm run dev` runs the version being worked o
 | R, F | Grab somebody, then throw them. Shove. R on somebody lying down drags them |
 | Tab, 1 to 8 | Show pockets and clothes, take something out. With the panel open, G takes off the coat and H the cap |
 | Talking | E starts it. Wheel or number keys pick what to say, E says it, Q walks away |
+| Driving | E gets in, or pulls out whoever is in there. W A S D, Space for the handbrake, H for the horn, E gets out. F works the hook, the plow blade |
+| Trolley | E gets on at a door, or hangs on to the back. Space lets go |
 | Picking a lock | Hold click to lift a pin, let go in the gap. E stops |
 | Held by an officer | Tap Space to break free |
-| F3, ` | Frame meter, debug menu: teleport, time of day, make an object, see and change how a person feels, set the wanted level, ring the alarm |
+| F3, ` | Frame meter, debug menu: teleport, time of day, day and weather, make an object, see and change how a person feels, set the wanted level, ring the alarm |
 | Esc | Pause |
 
 The game saves by itself in the browser. Start over, on the first screen, erases it.
@@ -40,6 +42,8 @@ The game saves by itself in the browser. Start over, on the first screen, erases
 
 - `src/data/talk/*.json`: each person's conversations. A choice is `[what you say, where it goes, when it is there, what it does]`.
 - `src/data/plans.ts`: where everybody is at each hour.
+- `src/data/venues.ts`: the places to go into: walls, rooms, things, hours, who works there. `prices.ts`: what things cost.
+- `src/data/year.ts`: the days and their weather. `ban.ts`, `marathon.ts`, `winter.ts`: what happens on them.
 - `src/data/people.ts`, `locals.ts`: who they are. `social.ts`: what they remember, how they gossip, small talk.
 
 ## Tests

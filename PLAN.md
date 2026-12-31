@@ -10,7 +10,7 @@ build: there are no dead doors, no dummy buttons, no props that ignore you.
 
 Overnight street parking is banned, so every night the cars must vanish, and one man gets paid for each that doesn't.
 **Whit Carmody** owns Carmody & Daughters Towing. He sponsors the ice rink, remembers your birthday, and makes a fortune
-between 2 and 5 in the morning. Two small-time thieves cross him when he tows a van with their whole winter in the back:
+between 2 and 6 in the morning. Two small-time thieves cross him when he tows a van with their whole winter in the back:
 
 - **Nell Araujo**, 31. Used to work the night window at his impound lot. Knows the yard, the forms, and the lies.
   Better at quiet, climbing, and locks.
@@ -34,7 +34,7 @@ signs so Carmody tows his own friends), *Last Trolley* (lift a phone between sto
 | Things (M2) | `src/things` | Components: Openable, Lockable, Breakable, Carryable, Container, Climbable, Sittable, Switchable, Drivable, Talkable. |
 | People (M3, M5) | `src/people` | Bodies, ragdolls, schedules, memory, gossip, dialogue. |
 | Law (M4) | `src/law` | Noise, sight, witnesses, reports, police. |
-| City (M6) | `src/city` | Vehicles, trolleys, the overnight ban, weather, turkeys. |
+| Vehicles (M6) | `src/vehicles` | Cars, traffic, trolleys, the overnight ban. |
 | Missions (M8) | `src/missions` | A small state machine that runs mission data. |
 | Data | `src/data` | Houses, streets, materials, people, objects, dialogue, missions. |
 
@@ -68,7 +68,9 @@ static geometry per material. Resolution scales down by itself when a machine fa
 5. **Schedules, memory, dialogue** for 20 named adults and 6 kinds of stranger. `src/data/plans.ts` says where each person is by the hour, and people
    who are done for the day walk round the corner and are gone. A `Mind` (`src/people/mind.ts`) keeps what somebody saw or was told, and how they feel.
    Neighbours who stand together pass it on (`gossip.ts`). Conversations (`talk.ts`) come from JSON files. Voice-recording page in the game.
-6. **The rest of Coolidge Corner:** vehicles, trolleys, the overnight ban, weather, turkeys.
+6. **The rest of Coolidge Corner.** Streets and outlines from map data (`tools/city.py`), five kinds of car, traffic, a tow truck and a plow,
+   trolleys, police cars, the overnight ban (`src/vehicles/traffic.ts`), a year of weather in eight days (`src/data/year.ts`), turkeys that hold
+   grudges, Marathon Monday (`src/world/marathon.ts`), and eight invented places to go into (`src/data/venues.ts`).
 7. **Brookline High School and the blocks around it.** Open only at night and during breaks. No students, no weapons, no harm
    on school grounds. Invented interiors, never real floor plans or security details.
 8. **Guns, injury and death, sound, menus, saving, and five missions.**
