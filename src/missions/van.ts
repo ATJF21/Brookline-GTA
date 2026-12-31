@@ -28,7 +28,7 @@ export const van: Mission & { foresee: typeof foresee } = {
     { const m = M.prop(tag(M.data.tag as string)), p = v.world3(.25, 1.42, 1.28); m.position.copy(p); m.rotation.set(-.7, v.yaw, 0, 'YXZ'); m.scale.setScalar(1.5); d0 = m; }
     // The board with the keys on it.
     { const b = M.prop(new THREE.Group()), wood = new THREE.Mesh(new THREE.BoxGeometry(.05, .62, .95), new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: .9 })); b.add(wood); NUMBERS.forEach((n, i) => { const m = tag(n); m.rotation.y = -Math.PI / 2; m.position.set(-.03, i < 4 ? .13 : -.16, -.33 + (i % 4) * .22); b.add(m); }); b.position.copy(BOARD); }
-    for (const [i, [x, z]] of ([[57.2, 85.4], [39.5, 85.4], [62.4, 85.4]] as const).entries()) M.target('bang' + i, 'Fence', V(x, 1.2, z), () => M.W.player.pos.z > Y.z[1] + .1 ? [{ label: 'Bang on it', run: () => { audio.play('wood', V(x, 1.2, z), 1.2); audio.play('rattle', V(x, 1.2, z)); hear(V(x, 0, z - 2.5), 4.5); } }] : [], .5, true);
+    for (const [i, [x, z]] of ([[49.5, 85.4], [39.5, 85.4], [62.4, 85.4]] as const).entries()) M.target('bang' + i, 'Fence', V(x, 1.2, z), () => M.W.player.pos.z > Y.z[1] + .1 ? [{ label: 'Bang on it', run: () => { audio.play('wood', V(x, 1.2, z), 1.2); audio.play('rattle', V(x, 1.2, z)); hear(V(x, 0, z - 2.5), 4.5); } }] : [], .5, true);
     d = { loop: 0, at: V(LOOP[0][0], 0, LOOP[0][1]), look: null, seen: 0, van: v, cone, pool, truck: null, lost: 0, hook: 0, soon: 0, health: v.health, out: 0 };
     M.place('nell', [52, .2, 90.6, Math.PI], [57.6, .2, 87.4, Math.PI]);
   },

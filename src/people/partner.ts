@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
  * never calls the police on anybody.
  */
 export class Partner extends Person {
-  who: LeadId = 'dez'; coming = true; /** Kept from doing anything by whatever is being staged. */ hold = false; /** Where a mission wants them, and which way to look. */ post: { at: THREE.Vector3; yaw: number } | null = null; seatIn: Car | null = null; /** Set by the game. */ swap: () => void = () => {}; private far = 0; private nag = 6; private idle = 20; private line = 0;
+  who: LeadId = 'dez'; coming = true; /** Kept from doing anything by whatever is being staged. */ hold = false; /** Where a mission wants them, and which way to look. */ post: { at: THREE.Vector3; yaw: number } | null = null; seatIn: Car | null = null; /** Set by the game. */ swap: () => void = () => {}; private far = 0; private nag = 6; private idle = 20; private line = 0; /** Set by the game: what they have in mind for the two of them next. */ tell: () => string | null = () => null; asked = 0;
   constructor(av: Avatar, world: RAPIER.World, N: Neighbours) { super(partnerSpec(LEADS.dez), av, world, N); this.duty = true; this.met = true; this.become('dez'); }
   get lead() { return LEADS[this.who]; }
   get stranger() { return false; }
@@ -23,7 +23,7 @@ export class Partner extends Person {
   get mood() { return this.away ? 'not here' : this.f.down || this.f.heldBy ? super.mood : this.seatIn ? 'riding with you' : this.coming ? 'coming along' : 'waiting'; }
   acts(): Act[] {
     const f = this.f; if (this.away || this.N.player.holds) return []; if (f.rag) return super.acts(); if (f.down || this.hold) return []; const n = this.lead.name;
-    return [{ label: 'Talk', run: () => { this.chat2('talk'); this.av.gesture('talk'); f.square(f.bearing(this.N.player), 3); } }, { label: `Be ${n}`, run: () => this.swap() }, this.coming ? { label: 'Wait here', run: () => { this.coming = false; this.chat2('wait'); } } : { label: 'Come along', run: () => { this.coming = true; this.chat2('come'); } }];
+    return [{ label: 'Talk', run: () => { const h = this.tell(); if (h && this.asked++ % 3 === 0) this.speak(h); else this.chat2('talk'); this.av.gesture('talk'); f.square(f.bearing(this.N.player), 3); } }, { label: `Be ${n}`, run: () => this.swap() }, this.coming ? { label: 'Wait here', run: () => { this.coming = false; this.chat2('wait'); } } : { label: 'Come along', run: () => { this.coming = true; this.chat2('come'); } }];
   }
   gunpoint(first: boolean) { if (first) this.say('gunpoint', true); }
   scare() { /* not easily */ }

@@ -82,6 +82,7 @@ export class Car {
   get beacon() { return !!this.spec.gear && this.engine && !!this.driver || this.siren; }
   save() { const r = (n: number) => +n.toFixed(3); return { k: this.spec.id, c: this.paint, p: this.pos.toArray().map(r), q: this.quat.toArray().map(r), h: r(this.health), d: this.dents.map(d => [d.x, d.y, d.z, d.d]), l: +this.locked, t: this.trunk, b: [...this.broken], o: this.owner, m: +this.mine, w: +this.hot, f: this.ticket, g: +this.gone }; }
   load(d: ReturnType<Car['save']>) { this.set(V(...d.p as [number, number, number]), new THREE.Quaternion(...d.q as [number, number, number, number])); this.health = d.h; this.dents = d.d.map(([x, y, z, k]) => ({ x, y, z, d: k })); this.locked = !!d.l; this.trunk = d.t; this.broken = new Set(d.b); this.owner = d.o; this.mine = !!d.m; this.hot = !!d.w; this.ticket = d.f; this.touched = true; this.hide(!!d.g); if (!this.gone) this.wake(); }
+  /** Beaten out, painted, and new glass. */ mend() { this.health = 100; this.dents = []; this.broken.clear(); this.touched = true; this.rig?.wear(this); }
   free() { this.unhook(); this.world.removeVehicleController(this.ctl); this.world.removeRigidBody(this.body); }
 }
 const UP = new THREE.Vector3(0, 1, 0);

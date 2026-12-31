@@ -46,7 +46,8 @@ export class Traffic {
   /** Standing on a street, rather than on somebody's lot. */
   onStreet(c: Car) { if (c.gone || this.inYard(c)) return false; const n = this.cars.roads.locate(c.pos.x, c.pos.z); return n.d < 6.5 && c.pos.y < .6; }
   private stood(c: Car) { return this.clock.time - (this.parkedAt.get(c) ?? this.clock.time); }
-  offending(c: Car) { if (this.orders) return !c.driver && !c.towed && !c.gone && this.orders(c); return this.on && !c.driver && !c.towed && !c.spec.gear && this.onStreet(c) && (this.stood(c) > BAN.grace || this.locals.some(l => l.car === c)); }
+  /** Set by the game: streets that have been taken back from him. */ spared: (c: Car) => boolean = () => false;
+  offending(c: Car) { if (this.orders) return !c.driver && !c.towed && !c.gone && this.orders(c); return this.on && !c.driver && !c.towed && !c.spec.gear && !this.spared(c) && this.onStreet(c) && (this.stood(c) > BAN.grace || this.locals.some(l => l.car === c)); }
   impound(c: Car) { const Y = YARD_LOT, s = Y.slots.find(([x, z]) => this.cars.open(x, z, 2.6)) ?? Y.slots[9]; c.unhook(); c.set(V(s[0], 0, s[1]), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), s[2])); c.ticket = BAN.ticket; c.touched = true; if (!this.caught.includes(c)) this.caught.push(c); if (c.mine) { this.paid = false; this.shut(true); this.towedHers(); } }
   private shut(on: boolean) { for (const g of this.gate) { if (on) { if (g.open) g.toggle(); g.locked = true; } else { g.locked = false; if (!g.open) g.toggle(); } } }
   private tow(dt: number) {
