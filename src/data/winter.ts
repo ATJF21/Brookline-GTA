@@ -1,0 +1,6 @@
+/** What a dug-out space is worth. */
+export const WINTER = { /** Hours when the neighbours' cars are out at work. */ work: [9, 17] as [number, number], /** Seconds before somebody takes an empty space with nothing in it. */ patience: 45, grudge: 28 };
+export const SAVED: { shout: Record<string, string>; note: Record<string, string> } = {
+  shout: { any: 'Hey! Somebody dug that out, and it was not you.', peg: 'I am sixty-seven years old and I dug that space with a dustpan.', ray: 'There was a chair there. There was a chair there for a reason.', june: 'Did you just move my chair? Did you just move my chair?', abby: 'Wow. Okay. So we do not believe in the chair.', hal: 'That is my space. I dug it. My back is a legal document.', priya: 'The chair is not furniture. The chair is a contract.' },
+  note: { any: 'A note on the seat: "You moved the chair."', peg: 'A note on the seat, in beautiful handwriting: "I know your landlady. I AM your landlady."', ray: 'A note on the seat: "Chair was there. Now your windows are not. Ray."', june: 'A note on the seat: "Three hours of shoveling. Think about it while you sweep. J."', abby: 'A note on the seat: "sorry about the glass. actually no. A."', hal: 'A note on the seat: "Consider this an invoice. H."', priya: 'A note on the seat: "You broke the contract. I broke the windows. P."' },
+};

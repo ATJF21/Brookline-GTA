@@ -19,7 +19,7 @@ export class Player {
   mode: Mode = 'air'; stance: Stance = 'stand'; move: Move | null = null; ledge: Ledge | null = null; pole: Pole | null = null;
   collider: RAPIER.Collider; probe: Probe; private kcc: RAPIER.KinematicCharacterController; private height = STAND;
   airTime = 0; fallFrom = 0; landed = 0; shimmy = 0; climbing = 0; jumpBuffer = 0; coyote = 0; private regrab = 0; private letUp = false; private wedged = 0; turnRate = 0; seat: Seat | null = null; /** 0 to 1. Running uses it up. */ stamina = 1; /** Seconds left of running further after a meal. */ fed = 0; tired = false; /** Carrying something big. */ laden = false; /** Seconds the feet are planted, while picking something up. */ busy = 0;
-  /** Keep looking this way and step sideways, as in a fight. */ face: number | null = null; /** Fists up. */ fists = false; /** Slowed by hauling somebody along. */ haul = 1; /** Being shoved, or lunging: metres a second, dying away. */ push = new THREE.Vector3(); /** Natural speed of this person. */ pace = 1; /** Metres fallen in a landing too hard to stay standing. */ crash = 0;
+  /** Keep looking this way and step sideways, as in a fight. */ face: number | null = null; /** Fists up. */ fists = false; /** Slowed by hauling somebody along. */ haul = 1; /** Being shoved, or lunging: metres a second, dying away. */ push = new THREE.Vector3(); /** Natural speed of this person. */ pace = 1; /** Slowed by snow. */ wade = 1; /** Metres fallen in a landing too hard to stay standing. */ crash = 0;
   constructor(world: RAPIER.World, group = G.PLAYER) {
     this.collider = world.createCollider(RAPIER.ColliderDesc.capsule(STAND / 2 - R, R).setCollisionGroups(groups(group, 0xffff)));
     const k = this.kcc = world.createCharacterController(.015); k.setUp({ x: 0, y: 1, z: 0 }); k.setMaxSlopeClimbAngle(.87); k.setMinSlopeSlideAngle(.9); k.enableAutostep(.3, .1, false); k.enableSnapToGround(.3); k.setSlideEnabled(true);
@@ -72,7 +72,7 @@ export class Player {
       if (this.stance === 'crawl') { this.jumpBuffer = 0; this.setStance('crouch'); }
       else if (this.stance === 'stand' || this.setStance('stand')) { this.jumpBuffer = 0; if (this.tryClimb(moving ? want : this.forward, moving)) return; if (this.landed < .12) { this.vel.y = 4.7; this.mode = 'air'; this.coyote = 0; this.airTime = 0; this.fallFrom = this.pos.y; } }
     }
-    const top = this.stance === 'crawl' ? SPEED.crawl : this.stance === 'crouch' ? SPEED.crouch : sprint ? SPEED.run * this.pace : SPEED.walk, slow = (this.landed > .05 ? .35 : 1) * this.haul, acc = this.mode === 'ground' ? (moving ? 16 : 22) : 5;
+    const top = this.stance === 'crawl' ? SPEED.crawl : this.stance === 'crouch' ? SPEED.crouch : sprint ? SPEED.run * this.pace : SPEED.walk, slow = (this.landed > .05 ? .35 : 1) * this.haul * this.wade, acc = this.mode === 'ground' ? (moving ? 16 : 22) : 5;
     if (this.face !== null && this.mode === 'ground') { const d = wrap(this.face - this.yaw); this.yaw = wrap(this.yaw + THREE.MathUtils.clamp(d, -13 * dt, 13 * dt)); }
     else if (moving) { const a = Math.atan2(want.x, want.z), rate = this.stance === 'crawl' ? 3 : this.mode === 'air' ? 4 : 11, d = wrap(a - this.yaw); this.yaw = wrap(this.yaw + THREE.MathUtils.clamp(d, -rate * dt, rate * dt)); }
     const face = moving && this.mode === 'ground' && this.face === null ? this.forward.lerp(want, .55).normalize() : want, tx = face.x * top * slow, tz = face.z * top * slow, dx = tx - this.vel.x, dz = tz - this.vel.z, dl = Math.hypot(dx, dz), k = dl > 0 ? Math.min(1, acc * dt / dl) : 0;

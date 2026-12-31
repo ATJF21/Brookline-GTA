@@ -1,0 +1,6 @@
+import { openGame } from './lib.mjs';
+/** Pictures of the street in each kind of weather. `node tests/weather.mjs snow rain` */
+const S = { rain: [1, 15], start: [2, 13.2], storm: [2, 17.6], night: [2, 21], after: [3, 9], feb: [4, 11], april: [5, 11], july: [6, 13], oct: [7, 15] }, V = { street: { from: [-10, 1.8, 0], to: [-60, 5, -4] }, home: { from: [14, 2, 3], to: [-2, 2.6, -14] }, beacon: { from: [-60, 2.4, 96], to: [-110, 5, 64] } };
+const pick = process.argv.slice(2), views = (process.env.V ?? 'street,home').split(','), g = await openGame({ query: 'test' }); await g.page.evaluate(() => { game.step(3); });
+for (const s of Object.keys(S)) if (!pick.length || pick.includes(s)) for (const v of views) { console.log(s, v, await g.page.evaluate(([i, h, V]) => { game.clock.to(h); game.weather.choose(i); game.weather.settle(); game.traffic.settle(); game.step(30); const p = new game.THREE.Vector3(...V.from); game.clock.draw(p); game.lights.update(p, 1); game.weather.draw(p, 1); return JSON.stringify([+game.weather.deep.toFixed(2), +game.weather.cold.toFixed(1), +game.weather.ice(-30, 0).toFixed(2)]); }, [...S[s], V[v]])); await g.shot(`w_${s}_${v}`, V[v]); }
+console.log(g.errors.slice(0, 5)); await g.close();

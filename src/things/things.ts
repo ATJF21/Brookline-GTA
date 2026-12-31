@@ -203,6 +203,7 @@ export class Things {
 
   /** Put something back where it started the game. */
   putBack(t: Thing) { const p = t.placed; t.stop(); if (this.hands.held === t) this.hands.release(t); this.hands.pockets = this.hands.pockets.filter(i => i !== t); if (p.in) { const h = this.parts.get(p.in); if (h?.put(t, true)) return; } const at = p.at ?? [0, 1.3, -14]; t.loosen(V(...at), new THREE.Quaternion().setFromAxisAngle(Y, (p.turn ?? 0) * Math.PI / 180).multiply(t.lie), V(0, -.05, 0)); }
+  snowy: () => boolean = () => false; dig: () => void = () => {};
   /** The seat a cushion is lying on, if any. */
   under(c: Thing) { for (const t of this.all) if (t !== c && t.kind.seats && !t.item) for (const s of t.kind.seats) { const q = t.root.localToWorld(V(...s.at)); if (Math.hypot(q.x - c.at.x, q.z - c.at.z) < .45 && c.at.y > q.y - .1 && c.at.y < q.y + .6) return t; } return null; }
   /** Push cushions and other small things off a seat before sitting on it. */
@@ -219,6 +220,7 @@ export class Things {
       case 'radio': return { label: i.on ? 'Turn off music' : 'Play music', run: () => { audio.play('switch', at); if (i.on) i.stop(); else { i.on = true; i.loop = audio.loop('radio', at, .7); } } };
       case 'boil': return { label: i.timer > 0 ? 'Switch off' : 'Boil', run: () => { audio.play('switch', at); if (i.timer > 0) i.stop(); else { i.timer = 14; i.loop = audio.loop('sizzle', at, .6); } } };
       case 'read': return { label: 'Read', run: () => { const k = i.placed.text ?? i.item!.text ?? 'book1'; audio.play('page', at); this.read(k); if (k === 'note') this.known.add('safe'); if (k === 'alarm') this.known.add('alarm'); this.saveSoon(); } };
+      case 'dig': return this.snowy() ? { label: 'Shovel', run: () => { if (this.player.busy > 0) return; this.act('sweep', .5); this.player.busy = .55; audio.play('scrape', at, .35); this.dig(); this.happened('dig', at); } } : null;
       case 'sweep': return { label: 'Sweep up', run: () => { this.act('sweep', .5); audio.play('cloth', at); const n = this.fx.sweep(this.player.pos.clone().addScaledVector(this.player.forward, .7), 1.3); this.note(n ? 'Swept up.' : 'Nothing to sweep here.'); this.saveSoon(); } };
       case 'wear': return { label: 'Put it on', run: () => { audio.play('cloth', at, 1.2); this.wear(i); } };
       default: return null;

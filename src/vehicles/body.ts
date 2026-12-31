@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { outdoors } from '../world/weather';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { CarSpec } from '../data/cars';
 
@@ -64,10 +65,10 @@ export function buildBody(s: CarSpec, rough = false): CarBody {
 export const BOOM: [number, number] = [1.35, -.9];
 
 /** One material for every vehicle: paint, chrome, rubber and lamps are told apart corner by corner. */
-export function carMaterial(shared: { value: THREE.Vector3 }) {
+export function carMaterial(shared: { value: THREE.Vector3 }, sky = true) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 1.1 }), glow = { value: new THREE.Vector3() }, paint = { value: new THREE.Color(1, 1, 1) }; m.userData = { glow, paint };
   m.onBeforeCompile = s => { s.uniforms.uGlow = glow; s.uniforms.uPaint = paint; s.uniforms.uNight = shared;
     s.vertexShader = 'attribute vec4 surf; varying vec4 vSurf; varying vec3 vRow;\n#ifdef USE_INSTANCING\nattribute vec3 row;\n#endif\nuniform vec3 uPaint;\n' + s.vertexShader.replace('#include <color_vertex>', 'vSurf = surf;\n#ifdef USE_INSTANCING\nvRow = row; vColor.rgb = mix( color, instanceColor, surf.x );\n#else\nvRow = vec3( 0. ); vColor.rgb = mix( color, uPaint, surf.x );\n#endif');
     s.fragmentShader = 'varying vec4 vSurf; varying vec3 vRow; uniform vec3 uGlow;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurf.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.z;').replace('#include <emissivemap_fragment>', 'vec3 lamp = uGlow + vRow; totalEmissiveRadiance += vSurf.w > 2.5 ? diffuseColor.rgb * lamp.z : vSurf.w > 1.5 ? diffuseColor.rgb * lamp.y : vSurf.w > .5 ? diffuseColor.rgb * lamp.x : vec3( 0. );'); };
-  m.customProgramCacheKey = () => 'car'; return m;
+  m.customProgramCacheKey = () => 'car'; return sky ? outdoors(m, 'vSurf.x') : m;
 }

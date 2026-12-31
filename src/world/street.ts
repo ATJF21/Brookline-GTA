@@ -157,5 +157,5 @@ export function scatterLeaves(scene: THREE.Scene) {
     if (x > -4.6 && x < 4.6 && z < -7.9 && z > -26.9) continue; if (x > 5.3 && z < -26.8 && z > -33) continue; if (Math.abs(z) > 8.5 && (x < -9.7 || x > 9.7 || z > 0)) continue;
     o.position.set(x, y + .012 + r() * .01, z); o.rotation.set((r() - .5) * .5, r() * 6.28, (r() - .5) * .5); o.scale.setScalar(.7 + r() * .7); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(cols[Math.floor(r() * 6)]).multiplyScalar(.7 + r() * .5)); i++;
   }
-  im.receiveShadow = true; scene.add(im);
+  im.receiveShadow = true; im.name = 'litter'; scene.add(im);
 }

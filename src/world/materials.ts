@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadBytes } from '../core/bytes';
+import { outdoors } from './weather';
 /** Every surface in the game. `size` is how many metres one repeat of the texture covers. */
 export interface MatDef { tex?: string; size?: number; color?: number; rough?: number; metal?: number; normal?: number; inside?: boolean; lift?: boolean; /** Brightens a dark texture. */ gain?: number; }
 export const MATS = {
@@ -56,7 +57,7 @@ export function material(key: MatKey): THREE.MeshStandardMaterial {
   if (d.lift) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   if (key === 'lit') { m.emissive.set(0xffb868); m.emissiveIntensity = 0; }
   m.envMapIntensity = d.inside ? 0.8 : 1;
-  m.name = key; cache.set(key, m); return m;
+  if (!d.inside) outdoors(m); m.name = key; cache.set(key, m); return m;
 }
 let glassMat: THREE.MeshStandardMaterial | undefined;
 export function glass() {
