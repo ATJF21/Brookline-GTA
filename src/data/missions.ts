@@ -41,3 +41,16 @@ export const TROLLEY: MissionText = {
   extras: { still: 'He never sees you move', alone: 'Without a word from the other one', deft: 'The phone on the first try' },
   after: 'The passcode was 1234. There are two sets of books, and he has photographs of only one of them. The other set is somewhere "Whit keeps where people admire it."',
 };
+export const PASS: MissionText = {
+  id: 'pass', title: 'Hall Pass', hint: 'He gave the high school a trophy and wrote them a letter begging them never to weigh it. School is out until January. I left a mark on the front walk.', start: [-244.4, 369.2], day: 3, hour: 0.4, pay: 500, tune: 'halls',
+  brief: ['Carmody keeps his real books inside a trophy he gave the high school. It is winter break. There is one guard, one custodian on a floor polisher, and nobody else.', 'The hallway lights run on motion sensors. Move slowly and the hall stays dark. The other one of us is already in the office, with the loudspeaker, the bells and the lights. T changes over, any time.'],
+  stages: {
+    in: ['Get into the school', 'Drainpipe to the roof, the pool\'s side door, keys in Sal\'s van for the west door, or have the one inside open the loading door.'],
+    case: ['Find Carmody\'s trophy in the front hall', 'Crouch, or walk a few steps and stop. The dot on the ceiling goes from green to red before the lights trip.'],
+    find: ['Find the right trophy on the stage', 'Behind the theater curtain. His is heavy, and it does not ring.'],
+    run: ['Run', 'Up the east stairs, over the bridge, down through the gym. The gym floor is wet.'],
+    field: ['Catch the last D trolley', 'Down Tappan Street, round the glass building, to the platform. Before the doors close.'],
+  },
+  extras: { dark: 'Never trip a light', seen: 'Never be seen', back: 'Every trophy back where it was' },
+  after: 'Fourteen years of cars that were towed twice, paid for twice, and once in a while never towed at all. It is all in his handwriting. He has lovely handwriting.',
+};
