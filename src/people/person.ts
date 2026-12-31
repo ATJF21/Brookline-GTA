@@ -58,7 +58,7 @@ export class Person implements Target {
   idleHands() { this.carry(null); this.phone(false); this.chat = false; }
   /** Off the block, out of sight and out of reach. */
   leave() { this.idleHands(); this.away = true; this.tag = null; this.f.let(); this.f.heldBy?.let(); this.f.place(0, -40, 0, 0); this.body.collider.setEnabled(false); this.av.root.visible = this.av.blob.visible = false; this.state = 'walking'; this.foe = null; this.anger = this.fear = 0; this.f.health = this.f.max; }
-  arrive(at: [number, number]) { this.away = false; this.f.place(at[0], .2, at[1], at[0] < 0 ? Math.PI / 2 : -Math.PI / 2); this.route = null; this.lost = false; this.stuck = 0; this.watch.stage = null; this.watch.mode = 'free'; }
+  arrive(at: [number, number]) { this.away = false; this.f.place(at[0], .2, at[1], at[0] < 0 ? Math.PI / 2 : -Math.PI / 2); this.route = this.round = null; this.lost = false; this.stuck = 0; this.watch.stage = null; this.watch.mode = 'free'; }
   /** Keep talking for a little longer. */
   attend(t = 1) { this.state = 'talking'; this.talk = t; }
   acts(): Act[] {
@@ -101,8 +101,12 @@ export class Person implements Target {
     if (open(q) && Math.abs(q.y - p.y) < .9) { this.gone = 0; this.go(q, this.f.dist(o) > 2.6, .5); return true; } if (o !== this.N.player) return false;
     for (let i = T.length - 1; i >= Math.max(0, T.length - 60); i--) if (open(T[i])) { const t = T[Math.min(T.length - 1, T[i].distanceTo(p) < .7 ? i + 1 : i)], up = t.y - p.y; this.go(t, true, .25); if (up > .8 && Math.hypot(t.x - p.x, t.z - p.z) < 1.6 && this.spec.climbs && this.body.mode === 'ground') this.will.hits.add('Space'); return true; } return false;
   }
+  private jamT = 0; private jamAt = V(); private round: THREE.Vector3 | null = null; private roundT = 0;
   /** Go somewhere by the way through: stairs, doorways, round the furniture. Returns true once there. */
   travel(to: THREE.Vector3, run: boolean, near = .4): boolean {
+    // Getting nowhere for a while, behind a parked car, say: go round by some other way first.
+    if (++this.jamT > 480) { this.jamT = 0; if (this.jamAt.distanceTo(this.body.pos) < 1.8 && this.body.mode === 'ground') { const p = this.body.pos, a = this.N.rnd() * 6.283, d = 4 + this.N.rnd() * 6, n = this.N.town.nav.near(V(p.x + Math.cos(a) * d, p.y, p.z + Math.sin(a) * d), 2); if (n >= 0) { this.round = this.N.town.nav.point(n); this.roundT = 420; } } this.jamAt.copy(this.body.pos); }
+    if (this.round) { if (--this.roundT <= 0 || Math.hypot(this.round.x - this.body.pos.x, this.round.z - this.body.pos.z) < .8) this.round = null; else { near = 0; to = this.round; } }
     const p = this.body.pos, W = this.will, nav = this.N.town.nav; if (Math.hypot(to.x - p.x, to.z - p.z) < near && Math.abs(to.y - p.y) < 1.6) { this.route = null; this.lost = false; return true; } if (this.body.mode === 'sit') { this.body.stand(); return false; }
     this.stale += 1 / 60; if (!this.route || this.goal.distanceTo(to) > .9 || this.stale > 5) { this.goal.copy(to); this.stale = 0; this.route = nav.path(p, to, d => !d.locked || this.opens(d)); this.leg = 1; this.lost = !this.route; if (!this.route) this.stale = 3.5; } const R = this.route; if (!R) return false;
     while (this.leg < R.length - 1 && Math.hypot(R[this.leg].x - p.x, R[this.leg].z - p.z) < .3) this.leg++; if (this.leg >= R.length - 1 && Math.hypot(R[R.length - 1].x - p.x, R[R.length - 1].z - p.z) < .35) { this.route = null; return true; }

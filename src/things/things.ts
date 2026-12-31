@@ -26,7 +26,7 @@ export class Part implements Target {
     this.half = s.max.clone().sub(s.min).multiplyScalar(.5); this.mid = s.max.clone().add(s.min).multiplyScalar(.5); this.face = this.mid.clone().setZ(s.max.z); this.size = THREE.MathUtils.clamp(Math.min(this.half.x, this.half.y) * .8, .05, .25);
     this.collider = all.world.createCollider(RAPIER.ColliderDesc.cuboid(Math.max(.01, this.half.x - .005), Math.max(.01, this.half.y - .005), Math.max(.01, this.half.z - .005)).setCollisionGroups(groups(G.PART))); this.place();
   }
-  own = (h: number) => this.host.own(h); exact = (h: number) => this.collider?.handle === h;
+  own = (h: number) => this.host.own(h); exact = (h: number) => this.t < .3 && this.collider?.handle === h;
   get open() { return this.to > 0; }
   private set(t: number) { const d = this.def; if (d.slide) this.group.position.copy(this.rest).addScaledVector(V(...d.slide), t); else this.group.quaternion.setFromAxisAngle(d.hinge!.axis === 'x' ? V(1, 0, 0) : Y, d.hinge!.turn * t); this.group.updateMatrixWorld(true); }
   private box() { const c = this.mid.clone().sub(this.rest), q = this.group.getWorldQuaternion(new THREE.Quaternion()); return { c: this.group.localToWorld(c), q }; }

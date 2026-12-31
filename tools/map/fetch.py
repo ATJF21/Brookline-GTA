@@ -3,7 +3,8 @@ import pyarrow.fs as fs, pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.p
 from concurrent.futures import ThreadPoolExecutor
 u=urllib.parse.urlparse(os.environ.get('HTTPS_PROXY') or os.environ['https_proxy'])
 F=lambda: fs.S3FileSystem(anonymous=True,region='us-west-2',proxy_options={'scheme':u.scheme,'host':u.hostname,'port':u.port,**({'username':u.username,'password':u.password} if u.username else {})},tls_ca_file_path='/root/.ccr/ca-bundle.crt')
-t,ty=sys.argv[1:3]; f=F(); x0,x1,y0,y1=-71.1275,-71.1140,42.3390,42.3465
+# python3 fetch.py <theme> <type> [x0 x1 y0 y1]; without a box, Coolidge Corner. The high school: -71.1335 -71.1205 42.3290 42.3375
+t,ty=sys.argv[1:3]; f=F(); x0,x1,y0,y1=[float(a) for a in sys.argv[3:7]] or (-71.1275,-71.1140,42.3390,42.3465)
 L=[i.path for i in f.get_file_info(fs.FileSelector(f'overturemaps-us-west-2/release/2026-12-16.0/theme={t}/type={ty}')) if i.path.endswith('parquet')]; print(ty,len(L),flush=True)
 def look(p):
     P=pq.ParquetFile(p,filesystem=f); m=P.metadata; names=[m.schema.column(i).path for i in range(m.num_columns)]; ix={k:names.index('bbox.'+k) for k in('xmin','xmax','ymin','ymax')}; out=[]
