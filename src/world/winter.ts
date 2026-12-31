@@ -10,7 +10,7 @@ import type { Cars } from '../vehicles/cars';
 import { Driver } from '../vehicles/driver';
 import type { Traffic } from '../vehicles/traffic';
 import { along, type P } from '../vehicles/roads';
-import { CITY, onWalk } from './city';
+import { AREA, CITY, inPlay, onWalk } from './city';
 import type { Clock } from './clock';
 import type { Weather } from './weather';
 
@@ -25,7 +25,7 @@ export class Winter {
   get snowed() { return this.w.deep > .05 && this.w.snow < .3; }
   private stable() { const [x, z, a] = YARD_LOT.plow; this.plow.blade = 0; this.plow.engine = this.plow.lights = false; this.plow.place(x, 0, z, a); }
   // ---- the plow
-  private here(p: P) { const b = CITY.play; return p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]; }
+  private here(p: P) { return inPlay(p[0], p[1]); }
   private dirty(i: number) { const l = this.cars.roads.lanes[i]; let d = 0; for (const k of [.25, .5, .75]) { const q = along(l, l.len * k); if (this.here([q.x, q.z])) d += this.w.at(q.x, q.z) / 3; } return d; }
   private rounds(dt: number) {
     const c = this.plow; if (c.driver === 'player') return; if (!this.man) { if (c.touched || this.w.deep < .05 || c.dead || this.seen(c.pos) || (this.passes -= dt) > 0) return; const L = this.cars.roads.lanes, d = L.map((_, i) => this.dirty(i)); if (Math.max(...d) < .035) { this.passes = 20; return; } const starts = L.filter(l => this.here(l.pts[0]) && !this.seen(V(l.pts[0][0], 1, l.pts[0][1])) && Math.hypot(l.pts[0][0] - this.player.pos.x, l.pts[0][1] - this.player.pos.z) > 45 && this.cars.open(...l.pts[0], 9)); if (!starts.length) return; const s = starts.sort((a, b) => d[b.id] - d[a.id])[0]; c.place(s.pts[0][0], 0, s.pts[0][1], along(s, 1).yaw); this.man = new Driver(c, 'plow', this.traffic.street); this.man.hurry = .72; c.blade = 1; this.next(); return; }
@@ -37,7 +37,7 @@ export class Winter {
   catchUp() {
     const h = this.clock.hour, d = this.w.deep; if (this.man) { this.man.quit(); this.man = null; } if (!this.plow.touched) this.stable(); if (d < .05) return; const fresh = this.w.snow > .3 ? .035 : .004; for (const l of this.lines) for (let i = 0; i + 1 < l.p.length; i++) this.w.scrape(l.p[i], l.p[i + 1], l.r, .13, fresh); for (const n of this.cars.roads.nodes) this.w.clear(n.x, n.z, n.r + 1.2, fresh);
     if (this.w.snow < .3 && h > 8) for (const z of [-5.9, 5.9]) this.w.scrape([-34, z], [34, z], .5, 0, .012);
-    if (this.w.snow < .3 && (h > 8 || this.w.index > 3)) { for (let x = CITY.play[0]; x < CITY.play[2]; x += .4) for (let z = CITY.play[1]; z < CITY.play[3]; z += .4) if (onWalk(x, z) && onWalk(x + .75, z) && onWalk(x - .75, z) && onWalk(x, z + .75) && onWalk(x, z - .75)) this.w.clear(x, z, .3, .006 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * .03); }
+    if (this.w.snow < .3 && (h > 8 || this.w.index > 3)) { for (let x = AREA[0]; x < AREA[2]; x += .4) for (let z = AREA[1]; z < AREA[3]; z += .4) if (onWalk(x, z) && onWalk(x + .75, z) && onWalk(x - .75, z) && onWalk(x, z + .75) && onWalk(x, z - .75)) this.w.clear(x, z, .3, .006 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * .03); }
     if (this.snowed && h > 8) for (const s of this.spots()) this.space(s.at, s.yaw);
   }
   private space(at: P, yaw: number) { const f = [Math.sin(yaw), Math.cos(yaw)]; this.w.scrape([at[0] - f[0] * 1.9, at[1] - f[1] * 1.9], [at[0] + f[0] * 1.9, at[1] + f[1] * 1.9], .95, 0, .01); }

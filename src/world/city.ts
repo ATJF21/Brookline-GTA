@@ -3,15 +3,22 @@ import type { RAPIER } from '../core/physics';
 import data from '../data/city.json';
 import { SHOPS } from '../data/shops';
 import { Builder } from './builder';
+import { woodHouse } from './houses';
 import { lamp, rng, tree } from './street';
 import type { MatKey } from './materials';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export interface CityBuilding { p: P2[]; f: number; h: number; s: string; e: string; shop: number; near: number; id?: string; }
 interface Block { k: string; all: P2[][][]; walk?: P2[][][]; lot?: P2[][][]; grass?: P2[][][]; }
-export const CITY = data as unknown as { play: [number, number, number, number]; roads: { n: string; h: number; p: P2[] }[]; tracks: P2[][]; blocks: Block[]; buildings: CityBuilding[] };
+export const CITY = data as unknown as { /** Where the player can go: Coolidge Corner, and the streets round the high school. */ play: [number, number, number, number][]; roads: { n: string; h: number; p: P2[] }[]; tracks: P2[][]; blocks: Block[]; buildings: CityBuilding[] };
 const KERB = .15;
-interface Style { wall: MatKey; tint: number; trim: number; up: MatKey; upTint: number; }
+/** The box round everywhere the player can go. */
+export const AREA = CITY.play.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) as [number, number, number, number];
+/** Inside the part of town the player can go to, and at least so far from its edge. */
+export const inPlay = (x: number, z: number, m = 0) => CITY.play.some(b => x > b[0] + m && x < b[2] - m && z > b[1] + (b[1] === 206 ? -9 : m) && z < b[3] - (b[3] === 206 && x < -72 ? -9 : m));
+/** The nearest place that is. */
+export const back = (x: number, z: number): [number, number] => { let best = 1e9, r: [number, number] = [x, z]; for (const b of CITY.play) { const X = Math.max(b[0], Math.min(b[2], x)), Z = Math.max(b[1], Math.min(b[3], z)), d = Math.hypot(X - x, Z - z); if (d < best) { best = d; r = [X, Z]; } } return r; };
+export interface Style { wall: MatKey; tint: number; trim: number; up: MatKey; upTint: number; }
 const STYLE: Record<string, Style> = {
   brick: { wall: 'brick', tint: 0xf4e8df, trim: 0xd9d2c4, up: 'brick', upTint: 0xf4e8df }, brickDark: { wall: 'brickDark', tint: 0xf6e4d6, trim: 0xcfc8ba, up: 'brickDark', upTint: 0xf6e4d6 }, cream: { wall: 'brick', tint: 0xfff3d6, trim: 0xe8e0cc, up: 'stucco', upTint: 0xe6d9ba }, limestone: { wall: 'granite', tint: 0xe6dfcf, trim: 0xf1ecdf, up: 'granite', upTint: 0xe6dfcf },
   tudor: { wall: 'brickDark', tint: 0xf0dccb, trim: 0x4a3527, up: 'stucco', upTint: 0xe9dfc6 }, theatre: { wall: 'stucco', tint: 0xe2d2a8, trim: 0xf0e8d2, up: 'stucco', upTint: 0xe2d2a8 }, caststone: { wall: 'granite', tint: 0xe9e2d0, trim: 0xf6f0e2, up: 'granite', upTint: 0xe9e2d0 }, deco: { wall: 'granite', tint: 0xdcd5c4, trim: 0x55585c, up: 'granite', upTint: 0xdcd5c4 }, grey: { wall: 'granite', tint: 0xcfcfca, trim: 0xe4e3dc, up: 'granite', upTint: 0xcfcfca },
@@ -29,7 +36,7 @@ class Signs {
   finish(scene: THREE.Scene) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setIndex(this.idx); const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'signs'; scene.add(m); }
 }
 /** A wall: `u` metres along it, `v` up, `d` out of it. */
-class Wall {
+export class Wall {
   L: number; n: V3; flip = true; constructor(private b: Builder, public a: P2, public c: P2) { this.L = Math.hypot(c[0] - a[0], c[1] - a[1]); this.dir = [(c[0] - a[0]) / this.L, (c[1] - a[1]) / this.L]; this.n = [this.dir[1], 0, -this.dir[0]]; } dir: P2;
   /** Something solid standing out of the wall. */ b2(u0: number, u1: number, v0: number, v1: number, d0: number, d1: number) { this.b.hull([u0, u1].flatMap(u => [v0, v1].flatMap(v => [this.at(u, v, d0), this.at(u, v, d1)]))); }
   at(u: number, v: number, d = 0): V3 { return [this.a[0] + this.dir[0] * u + this.n[0] * d, v, this.a[1] + this.dir[1] * u + this.n[2] * d]; }
@@ -51,7 +58,7 @@ export class City {
   /** Everything near a place is drawn, and skipped, together. */
   at(x: number, z: number) { const S = 64, k = `${Math.floor(x / S)},${Math.floor(z / S)}`; let b = this.chunks.get(k); if (!b) this.chunks.set(k, b = new Builder(this.physics, this.scene)); return b; }
   build() {
-    const far = new Builder(this.physics, this.scene); far.box('asphalt', -300, -1, -250, 240, 0, 310, { faces: { px: null, nx: null, pz: null, nz: null, ny: null } });
+    const far = new Builder(this.physics, this.scene); far.box('asphalt', -430, -1, -250, 240, 0, 560, { faces: { px: null, nx: null, pz: null, nz: null, ny: null } });
     for (const k of CITY.blocks) this.block(k); this.rails(); this.paint(); this.furniture(); for (const [i, b] of CITY.buildings.entries()) if (b.near) this.building(b, i); else this.plain(far, b, i);
     // The shops along the Harvard Street end of the flats on Larkin Street.
     for (const [z0, z1, names] of [[-35.9, -8.8, SHOPS.larkin], [-53.9, -41.1, SHOPS.larkinN], [8.8, 21.8, SHOPS.larkinS]] as [number, number, string[]][]) { const w = new Wall(this.at(-36, (z0 + z1) / 2), [-34.02, z1], [-34.02, z0]); this.shops(w, 4.1, STYLE.limestone, names, 3, .34); w.box('granite', 0, w.L, 4.1, 4.3, 0, .5, 0xe6dfcf); w['b'].solidBox(-34.36, 0, z0, -34, 4.3, z1); }
@@ -62,6 +69,7 @@ export class City {
   private ring(b: Builder, r: P2[], y0: number, y1: number, m: MatKey, tint: number, out = 1) { const s = Math.sign(area(r)) * out; r.forEach((a, i) => { const c = r[(i + 1) % r.length], q: V3[] = [[c[0], y0, c[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [c[0], y1, c[1]]], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, u: V3 = [(c[0] - a[0]) / L, 0, (c[1] - a[1]) / L]; b.poly(m, s > 0 ? q : q.reverse(), tint, u, [0, 1, 0]); }); }
   /** A kerb round the edge, sloping very slightly so that it catches the light. */
   private block(k: Block) {
+    if (k.k === 'rail') { for (const r of k.all) this.at(-200, 460).floor('ballast', r, .03, 0xffffff, true); return; }
     for (const rings of k.all) {
       const r = rings[0], x = r.reduce((s, p) => s + p[0], 0) / r.length, z = r.reduce((s, p) => s + p[1], 0) / r.length, b = this.at(x, z), inn = inset(r, .17); this.ring(b, r, 0, KERB, 'granite', 0xc8c6c2);
       b.floor('granite', [r, inn], KERB + .003, 0xc8c6c2); if (k.k === 'median') { this.ring(b, inn, .03, KERB, 'granite', 0xb5b3ae, -1); b.floor('ballast', [inn], .03, 0xffffff); const v = [...r.map(p => [p[0], KERB, p[1]] as V3), ...inn.map(p => [p[0], KERB, p[1]] as V3), ...inn.map(p => [p[0], .03, p[1]] as V3), ...r.map(p => [p[0], 0, p[1]] as V3)], n = r.length, I: number[] = []; const strip = (o: number, q: number) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; I.push(o + i, o + j, q + j, o + i, q + j, q + i); } }; strip(0, n); strip(n, 2 * n); strip(3 * n, 0); b.solidTris(v, I); const V = inn.map(p => new THREE.Vector2(...p)), cw = THREE.ShapeUtils.isClockWise(V), T = THREE.ShapeUtils.triangulateShape(cw ? V.slice().reverse() : V, []); b.solidTris((cw ? inn.slice().reverse() : inn).map(p => [p[0], .03, p[1]] as V3), T.flat()); continue; }
@@ -74,7 +82,7 @@ export class City {
   private rails() {
     for (const t of CITY.tracks) for (let i = 0; i + 1 < t.length; i++) { const [a, c] = [t[i], t[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .05) continue; const steps = Math.max(1, Math.ceil(L / 40)); for (let q = 0; q < steps; q++) { const A: P2 = [a[0] + (c[0] - a[0]) * q / steps, a[1] + (c[1] - a[1]) * q / steps], C: P2 = [a[0] + (c[0] - a[0]) * (q + 1) / steps, a[1] + (c[1] - a[1]) * (q + 1) / steps], b = this.at(A[0], A[1]), w = new Wall(b, A, C); for (const s of [-.7175, .7175]) { const R = (d: number, y: number, m: MatKey, tint: number, h: number) => b.poly(m, [w.at(0, y, s + d - h), w.at(w.L, y, s + d - h), w.at(w.L, y, s + d + h), w.at(0, y, s + d + h)].reverse(), tint); R(0, .052, 'steel', 0xffffff, .035); w.quad('iron', 0, w.L, .02, .052, s + .035, 0x7a5a48); b.poly('iron', [w.at(0, .02, s - .035), w.at(w.L, .02, s - .035), w.at(w.L, .052, s - .035), w.at(0, .052, s - .035)].reverse(), 0x7a5a48); } } }
     // Sleepers, only where the track lies in ballast.
-    const med = CITY.blocks.filter(k => k.k === 'median').map(k => k.all[0][0]); for (const t of CITY.tracks) { let left = 0; for (let i = 0; i + 1 < t.length; i++) { const [a, c] = [t[i], t[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), d = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let s = left; for (; s < L; s += .65) { const x = a[0] + d[0] * s, z = a[1] + d[1] * s; if (!med.some(p => within(p, x, z))) continue; const b = this.at(x, z), q = (f: number, r: number, y: number): V3 => [x + d[0] * f - d[1] * r, y, z + d[1] * f + d[0] * r]; b.poly('planks', [q(-.11, -1.25, .042), q(-.11, 1.25, .042), q(.11, 1.25, .042), q(.11, -1.25, .042)], 0x6d6257); } left = s - L; } }
+    const med = CITY.blocks.flatMap(k => k.k === 'median' ? [k.all[0][0]] : k.k === 'rail' ? k.all.map(r => r[0]) : []); for (const t of CITY.tracks) { let left = 0; for (let i = 0; i + 1 < t.length; i++) { const [a, c] = [t[i], t[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), d = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let s = left; for (; s < L; s += .65) { const x = a[0] + d[0] * s, z = a[1] + d[1] * s; if (!med.some(p => within(p, x, z))) continue; const b = this.at(x, z), q = (f: number, r: number, y: number): V3 => [x + d[0] * f - d[1] * r, y, z + d[1] * f + d[0] * r]; b.poly('planks', [q(-.11, -1.25, .042), q(-.11, 1.25, .042), q(.11, 1.25, .042), q(.11, -1.25, .042)], 0x6d6257); } left = s - L; } }
   }
   /** Lines on the road: yellow down the middle, white at the crossings. */
   private paint() {
@@ -98,15 +106,17 @@ export class City {
     const w = 5.6; for (const u of [-w + .6, -w / 3, w / 3, w - .6]) { const [x, , z] = P(u, 0, .75); b.pole('iron', x, z, H, H + .5, .1, .08, 0x3c5a48); b.pole('iron', x, z, H + .5, 3.1, .06, .05, 0x3c5a48); for (const d of [-1, 1]) b.tube('iron', [x, 2.5, z], P(u, 3.02, .75 + d * .7) as V3, .025, .02, 0x3c5a48); }
     const y = 3.05, t = .95, v0 = -.75, v1 = 1.3, m = (v0 + v1) / 2, hip = 1; face('shingle', [P(-w, y, v0), P(w, y, v0), P(w - hip, y + t, m), P(-w + hip, y + t, m)], [-nx, 1, -nz], 0xd98a6a); face('shingle', [P(-w, y, v1), P(w, y, v1), P(w - hip, y + t, m), P(-w + hip, y + t, m)], [nx, 1, nz], 0xd98a6a); for (const o of [-1, 1]) face('shingle', [P(w * o, y, v0), P(w * o, y, v1), P((w - hip) * o, y + t, m)], [dx * o, 1, dz * o], 0xd98a6a);
     face('planks', [P(-w, y, v0), P(w, y, v0), P(w, y, v1), P(-w, y, v1)], [0, -1, 0], 0xb9c4b4); for (const v of [v0, v1]) face('planks', [P(-w, y - .14, v), P(w, y - .14, v), P(w, y, v), P(-w, y, v)], [nx * (v > 0 ? 1 : -1), 0, nz * (v > 0 ? 1 : -1)], 0x3c5a48); b.hull([P(-w, y, v0), P(w, y, v0), P(w, y, v1), P(-w, y, v1), P(-w + hip, y + t, m), P(w - hip, y + t, m)]);
-    const a = P(-1.5, 0, v0 - .02), c = P(1.5, 0, v0 - .02); this.signs.hang('Coolidge Corner', 2, s.side > 0 ? a.with(1, 2.62) as V3 : c.with(1, 2.62) as V3, s.side > 0 ? c.with(1, 2.62) as V3 : a.with(1, 2.62) as V3, .28, [-nx, 0, -nz]);
+    const a = P(-1.5, 0, v0 - .02), c = P(1.5, 0, v0 - .02); this.signs.hang(s.name, 2, s.side > 0 ? a.with(1, 2.62) as V3 : c.with(1, 2.62) as V3, s.side > 0 ? c.with(1, 2.62) as V3 : a.with(1, 2.62) as V3, .28, [-nx, 0, -nz]);
   }
 
   // ---- buildings
   /** A building far enough away that only its outline matters. */
   private plain(b: Builder, B: CityBuilding, i: number) {
+    if (B.s === 'house') { woodHouse(b, B, i, (a, c) => new Wall(b, a, c), () => {}, false); return; }
     const st = STYLE[B.s] ?? STYLE.brick, r = rng(i * 31 + 7), H = B.h; B.p.forEach((a, k) => { const c = B.p[(k + 1) % B.p.length], w = new Wall(b, a, c); w.quad(st.wall, 0, w.L, 0, H, 0, st.tint); if (B.e[k] === 'w' || w.L < 3) return; const n = Math.floor(w.L / 3), s = w.L / n; for (let f = 0; f < B.f; f++) for (let j = 0; j < n; j++) { const u = s * (j + .5), v = 1.4 + f * (H - 1.4) / B.f; w.quad(r() < .3 ? 'lit' : 'paint', u - .5, u + .5, v, v + 1.6, .03, 0x5a6066); } }); b.floor('concrete', [B.p], H, 0x8a8783);
   }
   private building(B: CityBuilding, i: number) {
+    if (B.s === 'house') { const b = this.at(B.p[0][0], B.p[0][1]); woodHouse(b, B, i, (a, c) => new Wall(b, a, c), (w, tint, st, y0, sh, floors, front, r) => { this.windows(w, 'clapboard', tint, st, y0, sh, floors, false, r, 'house'); void front; }, true); return; }
     const cx = B.p.reduce((s, p) => s + p[0], 0) / B.p.length, cz = B.p.reduce((s, p) => s + p[1], 0) / B.p.length, b = this.at(cx, cz), st = STYLE[B.s] ?? STYLE.brick, H = B.h, r = rng(i * 131 + 5), ground = B.shop ? 4.2 : 1.35, sh = (H - ground - (B.shop ? .7 : .5)) / Math.max(1, B.shop ? B.f - 1 : B.f), names = [...(B.id ? SHOPS[B.id] ?? [] : B.shop && this.spare < SHOPS.any.length ? [SHOPS.any[this.spare++]] : [])];
     B.p.forEach((a, k) => {
       const c = B.p[(k + 1) % B.p.length], w = new Wall(b, a, c), kind = B.e[k]; const solid = (u0: number, u1: number, v0: number) => b.solidTris([w.at(u0, v0), w.at(u1, v0), w.at(u1, H + .9), w.at(u0, H + .9)], [0, 2, 1, 0, 3, 2]); if (B.id === 'theatre' && kind === 'f' && w.L > 30) { const m = w.L / 2; solid(0, m - 3.6, -.2); solid(m + 3.6, w.L, -.2); solid(m - 3.6, m + 3.6, 2.7); } else solid(0, w.L, -.2);
@@ -169,14 +179,15 @@ export const near = (L: P2[], p: P2) => { let d = 1e9; for (let i = 0; i + 1 < L
 export const within = (p: P2[], x: number, z: number) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
 /** Painted crossings: from kerb to kerb, and how wide. */
 export const CROSSINGS: [P2, P2, number][] = ([['Harvard Street', -45.4, -131], ['Harvard Street', -45.2, -113], ['Harvard Street', -46, -7.6], ['Harvard Street', -46, 7.6], ['Harvard Street', -51.5, 71.4], ['Harvard Street', -75.2, 118.8], ['Larkin Street', -36.7, 0], ['Larkin Street', 81.4, -3.5], ['Larkin Street', 97, -5.2], ['Babcock Street', -36, -122], ['Babcock Street', 66.5, -124.7], ['John Street', 75.3, -115], ['John Street', 88.9, -14.5], ['John Street', 93.3, 6.8],
-  ['Beacon Street', -68, 71.7, 24], ['Beacon Street', -41, 88.7, 26], ['Pleasant Street', 97, 118.9], ['John Street', 112, 106], ['Centre Street', -167.6, -18.8], ['Beacon Street', 31, 132.8, 28.5]] as [string, number, number, number?][]).map(([n, x, z, across]) => {
+  ['Beacon Street', -68, 71.7, 24], ['Beacon Street', -41, 88.7, 26], ['Pleasant Street', 97, 118.9], ['John Street', 112, 106], ['Centre Street', -167.6, -18.8], ['Beacon Street', 31, 132.8, 28.5],
+  ['Greenough Street', -237.5, 393], ['Greenough Street', -205, 312], ['Greenough Street', -181.5, 247], ['Tappan Street', -229.5, 400], ['Tappan Street', -118, 400], ['Cypress Street', -90, 391.5], ['Davis Avenue', -99, 313.3], ['Stanton Road', -174, 253.8], ['Cypress Street', -90, 322]] as [string, number, number, number?][]).map(([n, x, z, across]) => {
   let best = 1e9, out: [P2, P2, number] = [[0, 0], [0, 0], 3]; for (const r of CITY.roads) if (r.n === n) for (let i = 0; i + 1 < r.p.length; i++) { const d = seg([x, z], r.p[i], r.p[i + 1]); if (d >= best) continue; best = d; const [a, c] = [r.p[i], r.p[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = -(c[1] - a[1]) / L, nz = (c[0] - a[0]) / L, t = ((x - a[0]) * (c[0] - a[0]) + (z - a[1]) * (c[1] - a[1])) / L / L, p: P2 = [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], s = nz > 0 ? 1 : -1, w = across ? across + r.h : r.h; out = [[p[0] - nx * s * r.h, p[1] - nz * s * r.h], [p[0] + nx * s * w, p[1] + nz * s * w], 3]; } return out; });
 
 export const PLATFORM = .32;
 /** A trolley platform: its middle, the way the track runs past, and which side of the track it is on. */
-export interface Stop { id: string; x: number; z: number; a: number; side: number; long: number; track: number; }
+export interface Stop { id: string; name: string; x: number; z: number; a: number; side: number; long: number; track: number; }
 const along = (L: P2[], x: number, z: number) => { let best = 1e9, r = { x, z, a: 0 }; for (let i = 0; i + 1 < L.length; i++) { const [a, c] = [L[i], L[i + 1]], d = seg([x, z], a, c); if (d < best) { const l = Math.hypot(c[0] - a[0], c[1] - a[1]), t = Math.max(0, Math.min(1, ((x - a[0]) * (c[0] - a[0]) + (z - a[1]) * (c[1] - a[1])) / l / l)); best = d; r = { x: a[0] + (c[0] - a[0]) * t, z: a[1] + (c[1] - a[1]) * t, a: Math.atan2(c[1] - a[1], c[0] - a[0]) }; } } return r; };
-export const STOPS: Stop[] = ([['west', -92, 73, 1, 1], ['east', -11, 122, 0, -1]] as [string, number, number, number, number][]).map(([id, x, z, track, side]) => { const p = along(CITY.tracks[track], x, z), o = 1.42 + 1.35; return { id, x: p.x - Math.sin(p.a) * side * o, z: p.z + Math.cos(p.a) * side * o, a: p.a, side, long: 24, track }; });
+export const STOPS: Stop[] = ([['west', -92, 73, 1, 1, 'Coolidge Corner'], ['east', -11, 122, 0, -1, 'Coolidge Corner'], ['hillsW', -118, 452, 2, -1, 'Brookline Hills'], ['hillsE', -118, 455, 3, 1, 'Brookline Hills']] as [string, number, number, number, number, string][]).map(([id, x, z, track, side, name]) => { const p = along(CITY.tracks[track], x, z), o = 1.42 + 1.35; return { id, name, x: p.x - Math.sin(p.a) * side * o, z: p.z + Math.cos(p.a) * side * o, a: p.a, side, long: 24, track }; });
 /** Everything that is walked on: pavements and crossings. */
 const WALKS = CITY.blocks.flatMap(k => k.walk ?? []); const boxes = WALKS.map(r => { const X = r[0].map(p => p[0]), Z = r[0].map(p => p[1]); return [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; });
 export const onWalk = (x: number, z: number) => WALKS.some((r, i) => { const b = boxes[i]; return x > b[0] && x < b[2] && z > b[1] && z < b[3] && within(r[0], x, z) && !r.slice(1).some(h => within(h, x, z)); });
@@ -189,5 +200,5 @@ export const onCrossing = (x: number, z: number) => CROSSINGS.some(([a, c, w]) =
 export const CITY_LAMPS: [number, number, 1 | -1, number][] = [], CITY_TREES: P2[] = [];
 {
   const taken = (x: number, z: number, r: number) => CITY_LAMPS.some(l => Math.hypot(l[0] - x, l[1] - z) < r) || CITY_TREES.some(t => Math.hypot(t[0] - x, t[1] - z) < r); let n = 0;
-  for (const r of CITY.roads) for (const s of [-1, 1] as const) { let run = 6; for (let i = 0; i + 1 < r.p.length; i++) { const [a, c] = [r.p[i], r.p[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), dx = (c[0] - a[0]) / L, dz = (c[1] - a[1]) / L; for (let u = 0; u < L; u += .5) { if ((run += .5) < 9.5) continue; const x = a[0] + dx * u - dz * s * (r.h + .75), z = a[1] + dz * u + dx * s * (r.h + .75); if (x < -190 || x > 126 || z < -140 || z > 204 || Math.abs(x) < 38 && z > -56 && z < 24) continue; if (!onWalk(x, z) || !onWalk(x - dz * s, z + dx * s) || !onWalk(x + dx * 2, z + dz * 2) || !onWalk(x - dx * 2, z - dz * 2) || CITY.blocks.some(k => k.k !== 'block' && within(k.all[0][0], x, z)) || taken(x, z, 7.5) || CROSSINGS.some(([p, q]) => seg([x, z], p, q) < 3)) continue; run = 0; if (n++ % 2) CITY_TREES.push([x, z]); else CITY_LAMPS.push([x, z, 1, Math.atan2(dz * s, -dx * s)]); } } }
+  for (const r of CITY.roads) for (const s of [-1, 1] as const) { let run = 6; for (let i = 0; i + 1 < r.p.length; i++) { const [a, c] = [r.p[i], r.p[i + 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), dx = (c[0] - a[0]) / L, dz = (c[1] - a[1]) / L; for (let u = 0; u < L; u += .5) { if ((run += .5) < 9.5) continue; const x = a[0] + dx * u - dz * s * (r.h + .75), z = a[1] + dz * u + dx * s * (r.h + .75); if (!inPlay(x, z, 2) || Math.abs(x) < 38 && z > -56 && z < 24) continue; if (!onWalk(x, z) || !onWalk(x - dz * s, z + dx * s) || !onWalk(x + dx * 2, z + dz * 2) || !onWalk(x - dx * 2, z - dz * 2) || CITY.blocks.some(k => k.k !== 'block' && within(k.all[0][0], x, z)) || taken(x, z, 7.5) || CROSSINGS.some(([p, q]) => seg([x, z], p, q) < 3)) continue; run = 0; if (n++ % 2) CITY_TREES.push([x, z]); else CITY_LAMPS.push([x, z, 1, Math.atan2(dz * s, -dx * s)]); } } }
 }

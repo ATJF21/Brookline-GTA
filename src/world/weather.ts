@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { HEAVY, YEAR, type Day } from '../data/year';
 import { STREET } from '../data/street';
-import { CITY, CITY_TREES } from './city';
+import { AREA, CITY_TREES } from './city';
 import type { Clock } from './clock';
 import { rng } from './street';
 
 /** The ground that weather keeps track of: x0, z0, width, depth. */
-const BOX = [CITY.play[0] - 14, CITY.play[1] - 14, CITY.play[2] - CITY.play[0] + 28, CITY.play[3] - CITY.play[1] + 28] as const, CELL = .4, NX = Math.ceil(BOX[2] / CELL), NZ = Math.ceil(BOX[3] / CELL), LOW = .25, SPAN = .9, N = YEAR.length, clamp = THREE.MathUtils.clamp;
+const BOX = [AREA[0] - 14, AREA[1] - 14, AREA[2] - AREA[0] + 28, AREA[3] - AREA[1] + 28] as const, CELL = .5, NX = Math.ceil(BOX[2] / CELL), NZ = Math.ceil(BOX[3] / CELL), LOW = .25, SPAN = .9, N = YEAR.length, clamp = THREE.MathUtils.clamp;
 const dug = new THREE.DataTexture(new Uint8Array(NX * NZ).fill(Math.round(LOW / SPAN * 255)), NX, NZ, THREE.RedFormat); dug.magFilter = dug.minFilter = THREE.LinearFilter; dug.unpackAlignment = 1; dug.needsUpdate = true;
 /** Shared by everything the sky can fall on. */
 const U = { wHigh: { value: null as THREE.Texture | null }, wDug: { value: dug as THREE.Texture }, wBox: { value: new THREE.Vector4(...BOX) }, wSky: { value: new THREE.Vector4(0, 0, 0, 0) } };
@@ -43,7 +43,7 @@ export class Weather {
   }
   /** Looks straight down at the town once, to learn what is under a roof. */
   survey(renderer: THREE.WebGLRenderer, still: THREE.Object3D[]) {
-    const S = 2048, rt = new THREE.WebGLRenderTarget(S, S, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), top = 60, cam = new THREE.OrthographicCamera(BOX[2] / 2, -BOX[2] / 2, BOX[3] / 2, -BOX[3] / 2, 0, 80), mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float y; void main(){ vec4 w = modelMatrix * vec4( position, 1. ); y = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying float y; void main(){ gl_FragColor = vec4( y ); }' });
+    const S = 3072, rt = new THREE.WebGLRenderTarget(S, S, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), top = 60, cam = new THREE.OrthographicCamera(BOX[2] / 2, -BOX[2] / 2, BOX[3] / 2, -BOX[3] / 2, 0, 80), mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float y; void main(){ vec4 w = modelMatrix * vec4( position, 1. ); y = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying float y; void main(){ gl_FragColor = vec4( y ); }' });
     cam.position.set(BOX[0] + BOX[2] / 2, top, BOX[1] + BOX[3] / 2); cam.up.set(0, 0, 1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); const s = new THREE.Scene(), skip = new Set(['bark', 'glass', 'signs']), was = still.filter(o => (o as THREE.Mesh).isMesh && !(o as THREE.InstancedMesh).isInstancedMesh && !o.matrixAutoUpdate && !skip.has(o.name)); for (const o of was) s.children.push(o); s.matrixWorldAutoUpdate = false; s.overrideMaterial = mat; const t = renderer.getRenderTarget(), c = renderer.getClearColor(new THREE.Color()), a = renderer.getClearAlpha(), cull = was.map(o => o.frustumCulled); was.forEach(o => { o.frustumCulled = false; }); const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(s, cam); renderer.setRenderTarget(t); renderer.setClearColor(c, a); renderer.shadowMap.enabled = sh; was.forEach((o, i) => { o.frustumCulled = cull[i]; }); s.children.length = 0; U.wHigh.value = rt.texture; this.rt = rt;
   }
   rt: THREE.WebGLRenderTarget | null = null;

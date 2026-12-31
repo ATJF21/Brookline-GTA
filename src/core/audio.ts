@@ -21,6 +21,7 @@ export class Audio {
       case 'step': H(0, .07, 260, .8, .35, 'lowpass', 90); H(.01, .04, 1900, .7, .04); break;
       case 'thud': T(0, .16, 120, .6, 'sine', 48); H(0, .08, 600, .6, .4, 'lowpass', 120); break;
       case 'punch': H(0, .05, 1500, .9, .9, 'bandpass', 500); T(0, .11, 165, .8, 'sine', 55); H(.01, .09, 420, .8, .5, 'lowpass', 120); break;
+      case 'knock': for (const d of [0, .17, .34]) { T(d, .07, 240, .5, 'triangle', 150); H(d, .04, 1100, 1.2, .3); } break;
       case 'wood': T(0, .09, 290, .4, 'triangle', 170); H(0, .05, 1300, 1.2, .3); break;
       case 'metal': for (const [f, k] of [[830, .22], [1730, .14], [2610, .1], [3890, .05]]) T(0, .45, f, k); H(0, .03, 3800, 1, .3); break;
       case 'china': for (const [f, k] of [[2100, .16], [3350, .12], [5100, .07]]) T(0, .13, f, k); H(0, .03, 5200, 1, .22); break;
@@ -80,5 +81,5 @@ export class Audio {
     return { stop: () => { clearInterval(timer); this.loops.delete(e); g.gain.setTargetAtTime(0, c.currentTime, .04); setTimeout(() => { for (const n of live) n.stop(); g.disconnect(); }, 250); }, move: q => { e.p.copy(q); }, set: (r, v2) => { e.v = v2; tune(r); } };
   }
 }
-export type Sound = 'step' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk' | 'crash' | 'horn' | 'gong' | 'chime' | 'starter' | 'gobble' | 'scrape';
+export type Sound = 'step' | 'knock' | 'thud' | 'wood' | 'metal' | 'china' | 'glass' | 'smash' | 'door' | 'latch' | 'lock' | 'rattle' | 'drawer' | 'slide' | 'switch' | 'click' | 'cloth' | 'whoosh' | 'eat' | 'drink' | 'flush' | 'squeak' | 'bell' | 'shutter' | 'strum' | 'crack' | 'page' | 'coin' | 'punch' | 'bark' | 'growl' | 'whine' | 'beep' | 'keys' | 'pick' | 'slip' | 'squawk' | 'crash' | 'horn' | 'gong' | 'chime' | 'starter' | 'gobble' | 'scrape';
 export const audio = new Audio();

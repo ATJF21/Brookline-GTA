@@ -12,7 +12,7 @@ import type { Cars } from '../vehicles/cars';
 import { along, nearest, type Track } from '../vehicles/roads';
 import type { Traffic } from '../vehicles/traffic';
 import type { Clock } from './clock';
-import { CITY, onWalk } from './city';
+import { inPlay, onWalk } from './city';
 import type { Weather } from './weather';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clockwise = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -29,7 +29,7 @@ export class Marathon {
     for (let i = 0; i < 6; i++) { const s = [nearest(this.line, ...RACE.water).s + 7, nearest(this.line, ...RACE.water).s + 9.4, nearest(this.line, ...RACE.water).s - 9, this.b + 3, this.b - 6, this.b - 8.2][i], q = this.kerb(s, 0); SPOTS['cheer' + i] = [q.x, q.z, q.yaw * 180 / Math.PI + 90]; }
     for (const [s, text, c] of [[this.a, 'START', '#1d4f8a'], [this.b, 'FINISH', '#8a2430']] as const) this.paint.push(this.stripe(s, text, c)); people.arranged = () => this.settle(); 
   }
-  private inside(s: number) { const q = along(this.line, s), b = CITY.play; return q.x > b[0] && q.x < b[2] && q.z > b[1] && q.z < b[3]; }
+  private inside(s: number) { const q = along(this.line, s); return inPlay(q.x, q.z); }
   /** The pavement on the near side, some way along. */
   private kerb(s: number, back = 0) { const q = along(this.line, s); let d = 4.5; while (d < 9 && !onWalk(q.x - Math.cos(q.yaw) * d, q.z + Math.sin(q.yaw) * d)) d += .1; d += .55 + back; return { x: q.x - Math.cos(q.yaw) * d, z: q.z + Math.sin(q.yaw) * d, yaw: q.yaw }; }
   get on() { const h = this.clock.hour; return this.weather.index === RACE.day && h >= RACE.from && h < RACE.to; }

@@ -1,4 +1,4 @@
-import { CITY, CROSSINGS, near, within } from '../world/city';
+import { CITY, CROSSINGS, inPlay, near, within } from '../world/city';
 /**
  * The road network, worked out from the street lines on the map: one lane each way, junctions where lines meet, and curves through
  * the junctions. Cars keep right.
@@ -8,7 +8,7 @@ export interface Track { pts: P[]; /** Distance along at each point. */ at: numb
 export interface Lane extends Track { id: number; road: number; dir: 1 | -1; from: number; to: number; next: { lane: number; turn: Track }[]; limit: number; }
 export interface Node { x: number; z: number; r: number; holder: string; until: number; roads: Set<number>; trolley: boolean; }
 export interface Spot { x: number; z: number; yaw: number; road: number; lane: number; s: number; len: number; }
-const EDGE = { x0: -285, z0: -225, x1: 236, z1: 296 };
+const EDGE = { x0: -395, z0: -225, x1: 236, z1: 296 };
 export const track = (pts: P[]): Track => { const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, at, len: at[at.length - 1] }; };
 /** A place some way along a line, and which way it runs there. */
 export const along = (t: Track, s: number): { x: number; z: number; yaw: number } => { let lo = 0, hi = t.at.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t.at[m] <= s) lo = m; else hi = m; } const a = t.pts[lo], b = t.pts[hi], k = (s - t.at[lo]) / Math.max(1e-6, t.at[hi] - t.at[lo]); return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; };
@@ -21,7 +21,7 @@ const bend = (a: P, da: P, b: P, db: P): P[] => { const L = Math.hypot(b[0] - a[
 export class Roads {
   lanes: Lane[] = []; nodes: Node[] = []; spots: Spot[] = [];
   constructor() {
-    const R = CITY.roads.map(r => { const t = track(r.p as P[]), ok = (p: P) => p[0] > EDGE.x0 && p[0] < EDGE.x1 && p[1] > EDGE.z0 && p[1] < EDGE.z1; let a = 0, b = t.len; while (a < b) { const q = along(t, a); if (ok([q.x, q.z])) break; a += 1; } while (b > a) { const q = along(t, b); if (ok([q.x, q.z])) break; b -= 1; } return { n: r.n, h: r.h, t: track(cut(t, a, b)), at: [] as { s: number; node: number }[] }; });
+    const R = CITY.roads.map(r => { const t = track(r.p as P[]), ok = (p: P) => p[0] > EDGE.x0 && p[0] < EDGE.x1 && p[1] > EDGE.z0 && (p[1] < EDGE.z1 || p[0] < 30 && p[1] < 500); let a = 0, b = t.len; while (a < b) { const q = along(t, a); if (ok([q.x, q.z])) break; a += 1; } while (b > a) { const q = along(t, b); if (ok([q.x, q.z])) break; b -= 1; } return { n: r.n, h: r.h, t: track(cut(t, a, b)), at: [] as { s: number; node: number }[] }; });
     const node = (x: number, z: number, i: number, k: number) => { let n = this.nodes.findIndex(q => Math.hypot(q.x - x, q.z - z) < 10); if (n < 0) { n = this.nodes.length; this.nodes.push({ x, z, r: 0, holder: '', until: 0, roads: new Set(), trolley: false }); } this.nodes[n].roads.add(i).add(k); this.nodes[n].r = Math.max(this.nodes[n].r, R[i].h, R[k].h); return n; };
     R.forEach((r, i) => R.forEach((q, k) => { if (k <= i) return; const meet = (x: number, z: number) => { const n = node(x, z, i, k); for (const w of [r, q]) { const s = nearest(w.t, this.nodes[n].x, this.nodes[n].z).s; if (!w.at.some(e => e.node === n)) w.at.push({ s, node: n }); } }; let hit = false; for (let a = 0; a + 1 < r.t.pts.length; a++) for (let b = 0; b + 1 < q.t.pts.length; b++) { const [p, p2, o, o2] = [r.t.pts[a], r.t.pts[a + 1], q.t.pts[b], q.t.pts[b + 1]], d = (p2[0] - p[0]) * (o2[1] - o[1]) - (p2[1] - p[1]) * (o2[0] - o[0]); if (Math.abs(d) < 1e-6) continue; const u = ((o[0] - p[0]) * (o2[1] - o[1]) - (o[1] - p[1]) * (o2[0] - o[0])) / d, v = ((o[0] - p[0]) * (p2[1] - p[1]) - (o[1] - p[1]) * (p2[0] - p[0])) / d; if (u < 0 || u > 1 || v < 0 || v > 1) continue; hit = true; meet(p[0] + (p2[0] - p[0]) * u, p[1] + (p2[1] - p[1]) * u); }
       if (hit) return; for (const [w, o] of [[r, q], [q, r]]) for (const e of [w.t.pts[0], w.t.pts[w.t.pts.length - 1]]) if (nearest(o.t, e[0], e[1]).d < 9) { const s = nearest(o.t, e[0], e[1]).s, c = along(o.t, s); meet(c.x, c.z); } }));
@@ -32,7 +32,7 @@ export class Roads {
     // The trolley crosses the junctions in the middle of Beacon Street.
     for (const n of this.nodes) if (CITY.tracks.some(t => near(t, [n.x, n.z]) < 20)) n.trolley = true;
     // Places to park: along both kerbs, clear of corners, crossings and hydrants.
-    for (const l of this.lanes) { const r = R[l.road]; if (r.n === 'Waldo Street') continue; const off = r.h - 1.02 - (r.n === 'Beacon Street' ? .5 : (r.h - 1.9) / 2); for (let s = 4; s < l.len - 4; s += 6.1) { const c = along(l, s), x = c.x - Math.cos(c.yaw) * off, z = c.z + Math.sin(c.yaw) * off; if (x < -186 || x > 122 || z < -136 || z > 200) continue; if (CROSSINGS.some(([a, b]) => near([a, b], [x, z]) < 5) || this.nodes.some(n => Math.hypot(n.x - x, n.z - z) < n.r + 7) || Math.hypot(x - 10.6, z + 4.95) < 5.2 || Math.hypot(x - 12, z - 6) < 0 || CITY.blocks.some(k => within(k.all[0][0], x, z))) continue; this.spots.push({ x, z, yaw: c.yaw, road: l.road, lane: l.id, s, len: 6.1 }); } }
+    for (const l of this.lanes) { const r = R[l.road]; if (r.n === 'Waldo Street') continue; const off = r.h - 1.02 - (r.n === 'Beacon Street' ? .5 : (r.h - 1.9) / 2); for (let s = 4; s < l.len - 4; s += 6.1) { const c = along(l, s), x = c.x - Math.cos(c.yaw) * off, z = c.z + Math.sin(c.yaw) * off; if (!inPlay(x, z, 6)) continue; if (CROSSINGS.some(([a, b]) => near([a, b], [x, z]) < 5) || this.nodes.some(n => Math.hypot(n.x - x, n.z - z) < n.r + 7) || Math.hypot(x - 10.6, z + 4.95) < 5.2 || Math.hypot(x - 12, z - 6) < 0 || CITY.blocks.some(k => within(k.all[0][0], x, z))) continue; this.spots.push({ x, z, yaw: c.yaw, road: l.road, lane: l.id, s, len: 6.1 }); } }
   }
   /** The lane somebody at this place would drive in. `yaw` is which way they face, if it matters. */
   locate(x: number, z: number, yaw?: number) { let best = 1e9, out = { lane: this.lanes[0], s: 0, d: 1e9 }; for (const l of this.lanes) { const n = nearest(l, x, z); let c = n.d; if (yaw !== undefined && n.d < 25) c += (1 - Math.cos(along(l, n.s).yaw - yaw)) * 6; if (c < best) { best = c; out = { lane: l, s: n.s, d: n.d }; } } return out; }

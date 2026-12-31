@@ -7,7 +7,7 @@ import type { Cars } from '../vehicles/cars';
 import type { Thing2 } from '../vehicles/driver';
 import { along } from '../vehicles/roads';
 import { STREET } from '../data/street';
-import { CITY, CITY_TREES } from '../world/city';
+import { CITY_TREES, inPlay } from '../world/city';
 import type { People } from './people';
 import { TurkeyBody } from './turkeybody';
 
@@ -62,7 +62,7 @@ export class Flock {
   fed(b: Turkey) { audio.play('eat', b.pos, .8); this.grudge = Math.max(0, this.grudge - .5); this.hot = 0; for (const x of this.birds) if (x.mood === 'chasing') { x.mood = 'standing'; x.t = 0; } b.mood = 'feeding'; b.t = 0; this.note(this.grudge > .1 ? 'It eats, and watches you while it eats.' : 'It eats. You are, for now, forgiven.'); this.mark(); }
   shoo(b: Turkey) { const p = this.people.player.body.pos; audio.play('cloth', p, 1); if (b.spec.tom && this.rnd() < .45 || this.grudge > .3) { this.say(b); this.cross(.12); this.note('It does not care to be shooed.'); return; } for (const x of this.birds) if (x.pos.distanceTo(b.pos) < 5) x.flee(p, 7); this.stay = Math.min(this.stay, 3); }
   /** Off to another piece of road, or the pavement beside it. */
-  private move() { const R = this.cars.roads.lanes.filter(l => { const m = along(l, l.len / 2), b = CITY.play; return m.x > b[0] + 25 && m.x < b[2] - 20 && m.z > b[1] + 20 && m.z < b[3] - 20; }), at = this.lead.pos; this.road = this.road ? this.rnd() < .4 : true; const l = R.map(l => { const s = this.rnd() * l.len, q = along(l, s); return { q, d: Math.hypot(q.x - at.x, q.z - at.z) }; }).filter(o => o.d > 6 && o.d < 34); const o = l[Math.floor(this.rnd() * l.length)]; if (!o) return; const side = this.road ? 1 : -1, off = this.road ? 1.2 : 4.6; void side; const c = V(o.q.x - Math.cos(o.q.yaw) * off * (this.road ? -1 : 1), 0, o.q.z + Math.sin(o.q.yaw) * off * (this.road ? -1 : 1)); this.birds.forEach((b, i) => { b.to.copy(c).add(V(Math.sin(i * 2.4) * (.6 + i * .35), 0, Math.cos(i * 2.4) * (.6 + i * .35))); b.mood = 'going'; b.t = 0; }); this.stay = (this.road ? T.block : T.graze) * (.6 + this.rnd()); this.spot++; }
+  private move() { const R = this.cars.roads.lanes.filter(l => { const m = along(l, l.len / 2); return inPlay(m.x, m.z, 22) && m.z < 206; }), at = this.lead.pos; this.road = this.road ? this.rnd() < .4 : true; const l = R.map(l => { const s = this.rnd() * l.len, q = along(l, s); return { q, d: Math.hypot(q.x - at.x, q.z - at.z) }; }).filter(o => o.d > 6 && o.d < 34); const o = l[Math.floor(this.rnd() * l.length)]; if (!o) return; const side = this.road ? 1 : -1, off = this.road ? 1.2 : 4.6; void side; const c = V(o.q.x - Math.cos(o.q.yaw) * off * (this.road ? -1 : 1), 0, o.q.z + Math.sin(o.q.yaw) * off * (this.road ? -1 : 1)); this.birds.forEach((b, i) => { b.to.copy(c).add(V(Math.sin(i * 2.4) * (.6 + i * .35), 0, Math.cos(i * 2.4) * (.6 + i * .35))); b.mood = 'going'; b.t = 0; }); this.stay = (this.road ? T.block : T.graze) * (.6 + this.rnd()); this.spot++; }
   *targets(head: THREE.Vector3): Iterable<Target> { if (this.cars.car) return; for (const b of this.birds) if (b.at.distanceTo(head) < 2.1 && b.mood !== 'roosting') yield b; }
   /** What a driver sees in the road. */
   things(): Thing2[] { return this.birds.filter(b => b.mood !== 'roosting' && !b.air).map(b => ({ x: b.pos.x, z: b.pos.z, r: .4, v: 0, who: b.id })); }
